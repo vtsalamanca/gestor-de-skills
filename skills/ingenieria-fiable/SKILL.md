@@ -1,9 +1,13 @@
 ---
 name: ingenieria-fiable
 description: Corrige funciones Python y otros programas del laboratorio, diagnostica fallos, diseña pruebas de regresión y verifica automatizaciones e integraciones. Prepara, prueba y verifica actualizaciones y publicación autorizada del complemento de habilidades. Presupuesto adicional cero.
-version: 0.1.0
+version: 0.1.1
 ---
 # Ingeniería fiable · metodología adaptada
+
+## Coordinación para código del laboratorio
+Antes de diagnosticar, corregir o probar una función Python, automatización, servicio o publicación de nuestro laboratorio Debian, leer también [control-laboratorio](../control-laboratorio/SKILL.md). Su procedimiento de arranque establece las herramientas y restricciones reales; esta habilidad establece las pruebas y la corrección. No aplicar esa lectura adicional a ejercicios de programación genéricos.
+
 
 ## Actualizar el complemento privado sin pedir archivos al usuario
 

@@ -142,9 +142,14 @@ def classify(item,manifests):
   text=b.decode().strip()
   exact=[t for t in parts if text and text in t]
   if not exact:continue
+  absolute_match=Path(path).is_absolute() and bool(re.search(r"(?<![\w./-])"+re.escape(path)+r"(?![\w./-])",pathinfo))
   explicit=path in pathinfo or f"/skills/{skill}/SKILL.md" in pathinfo
-  rows.append({"skill":skill,"manifest_sha256":hashlib.sha256(b).hexdigest(),"type":typ,"output_sha256":hashlib.sha256(exact[0].encode()).hexdigest(),"full_content":True,"path_confirmed":explicit})
- return list({(r["skill"],r["manifest_sha256"],r["type"],r["path_confirmed"]):r for r in rows}.values())
+  rows.append({"skill":skill,"manifest_sha256":hashlib.sha256(b).hexdigest(),"type":typ,"output_sha256":hashlib.sha256(exact[0].encode()).hexdigest(),"full_content":True,"path_confirmed":explicit,"exact_path_confirmed":absolute_match,"path_evidence":"exact_catalog_path" if absolute_match else "compatible_suffix" if explicit else "unconfirmed"})
+ strongest={}
+ for r in rows:
+  k=(r["skill"],r["manifest_sha256"],r["type"],r["path_confirmed"])
+  if k not in strongest or r["exact_path_confirmed"]:strongest[k]=r
+ return list(strongest.values())
 
 
 def main():

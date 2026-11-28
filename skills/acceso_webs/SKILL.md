@@ -1,9 +1,13 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.8
+version: 0.5.9
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
+
+## Coordinación para operaciones de nuestro laboratorio
+Si la consulta se refiere al Firefox/BrowserLearn de Debian, InfoJobs o un portal ya operado en el laboratorio, abrir también [control-laboratorio](../control-laboratorio/SKILL.md) antes de diagnosticar: la skill de web elige el método de acceso, la de control acredita herramientas, límites y procedimiento local. Si se retoma un incidente anterior, abrir además [bibliotecario-memoria](../bibliotecario-memoria/SKILL.md) y recuperar el expediente. No extender esta regla a consultas web externas sin relación con el laboratorio.
+
 
 ## Propósito
 Metodología transversal de investigación de fuentes web, autenticación autorizada, extracción y diseño de conectores. Generaliza el aprendizaje acumulado en proyectos anteriores sin incorporar dependencias, rutas o supuestos exclusivos de una web. La habilidad original «autenticarse» no fue localizada; no se afirma una migración íntegra.

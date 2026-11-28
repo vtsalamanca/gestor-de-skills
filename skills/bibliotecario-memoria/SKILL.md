@@ -1,9 +1,13 @@
 ---
 name: bibliotecario-memoria
-description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian (incluido EducamosCLM e InfoJobs); consulta el Bibliotecario y registra hitos autorizados en SQLite. Usa Control Debian y contrasta la última revisión.
-version: 0.3.11
+description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
+version: 0.3.12
 ---
 # Bibliotecario — memoria y documentación
+
+## Recuperación de procedimientos operativos
+Para recuperar un procedimiento de EducamosCLM, InfoJobs, BrowserLearn o un servicio del laboratorio, además de esta habilidad, leer [control-laboratorio](../control-laboratorio/SKILL.md) y su referencia operativa pertinente, aunque la consulta sea de solo lectura. Si la tarea consiste en continuar un incidente web, leer [acceso_webs](../acceso_webs/SKILL.md). Una consulta de memoria o aprendizaje conceptual que no pide operar ni recuperar un procedimiento de servicio no requiere esas lecturas adicionales.
+
 
 **Ejecución en Debian:** Python estándar + SQLite, sin API de pago. Primero comprobar las herramientas realmente expuestas por el chat. El catálogo visible y el backend local pueden diferir (p. ej., 81 funciones en ChatGPT frente a 82 en una instancia Debian): no fijar cifras ni presuponer métodos de Bibliotecario. Si no hay operaciones tipadas efectivamente anunciadas, utilizar la interfaz local autorizada `interfaz_chat.py` con JSON por stdin, recuperar `find/brief` y verificar `record_and_brief` con relectura. Si no aparecen, utilizar un canal alternativo autorizado sin simular acceso. GitHub→Issues→runner sigue como alternativa aprobada, con alcance restringido; Remote Desktop Commander queda para excepciones justificadas, solo en Debian. Nunca mezclar expedientes ni exponer credenciales.
 
