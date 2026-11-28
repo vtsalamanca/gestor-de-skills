@@ -1,6 +1,7 @@
 ---
 name: integrar-skills
-description: Planifica cómo incorporar una skill en ChatGPT, Codex, Claude, un agente local o GitHub Actions; comprueba compatibilidad, permisos, validación y coste sin instalar sin aprobación.
+description: Comprueba la versión efectiva, caché, marketplace, disponibilidad y lectura de skills en Codex y ChatGPT; planifica integración en agentes y GitHub Actions, compatibilidad, permisos y pruebas. No instala ni distribuye sin autorización.
+version: 0.1.0
 ---
 # Integrar skills por entorno
 

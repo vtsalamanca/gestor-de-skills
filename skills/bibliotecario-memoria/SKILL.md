@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
-description: Recupera trabajos y registra hitos autorizados en SQLite de Debian por el acceso realmente disponible, priorizando Control Debian cuando exponga la operación.
-version: 0.3.10
+description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian (incluido EducamosCLM e InfoJobs); consulta el Bibliotecario y registra hitos autorizados en SQLite. Usa Control Debian y contrasta la última revisión.
+version: 0.3.11
 ---
 # Bibliotecario — memoria y documentación
 
@@ -28,6 +28,12 @@ La implementación canónica verificable está en [tools/busqueda_fts5.py](tools
 ## Traspaso seguro entre conversaciones y agentes
 
 Para transferir avances sin delegar autoridad, consultar [traspaso-seguro.md](references/traspaso-seguro.md) y usar el script propio `tools/traspaso_seguro.py` con un JSON privado saneado. El recibo solo contiene hechos, evidencias y **autorizaciones históricas**; no constituye aprobación activa ni sustituye el control de permisos de la sesión receptora. Siempre reconciliar el destino antes de repetir una escritura.
+
+## Contexto compacto y traspaso por referencias
+
+Cuando el despliegue local lo admita, usar `compact_context` con el ID exacto del expediente y `budget_chars` (500–30000). Por defecto devuelve referencias, no textos. Para lectura local autorizada, `include_text:true` prioriza restricciones y pendientes vigentes; indica omisiones, redacciones, truncamiento y estado incompleto. El presupuesto mide caracteres serializados, no tokens; las restricciones históricas requieren revisión. No tomar el resumen por memoria completa.
+
+Para transferir referencias entre agentes, usar `context_handoff` con `work`, `sender`, `recipient` y presupuesto; el receptor usa `context_reconcile` con `work`, `recipient` y `envelope`. La reconciliación compara revisión y referencias con una nueva lectura del expediente; no delega permisos ni acredita identidad, recepción o activación de un agente. Consultar [contexto-operativo.md](references/contexto-operativo.md). Si la operación no existe, usar el protocolo `brief` anterior.
 
 ## Comportamiento al recuperar
 1. Identifica el tema real de la conversación, sin suponer ningún proyecto preexistente. Busca con `{"action":"find","title":"TÍTULO"}` mediante `interfaz_chat.py` y comprueba el **título de cada coincidencia**: una mención incidental a un proyecto en otro trabajo no significa que ambos sean el mismo.

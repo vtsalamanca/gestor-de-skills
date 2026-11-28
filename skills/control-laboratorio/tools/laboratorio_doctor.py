@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import subprocess
 import sqlite3
+from contextlib import closing
 from zoneinfo import ZoneInfo
 
 SERVICES=("control-debian-sustituto.service","control-debian-audit-retention.service")
@@ -140,12 +141,12 @@ def check_supervisor(home):
     if db.is_symlink() or db.stat().st_mode & 0o077:
         return result("error","supervisor ledger permissions unsafe")
     try:
-        with sqlite3.connect(f"file:{db}?mode=ro",uri=True,timeout=3) as connection:
+        with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True,timeout=3)) as connection:
             rows=connection.execute("SELECT state,COUNT(*) FROM operations GROUP BY state").fetchall()
         counts=dict(rows)
     except (sqlite3.Error,OSError):
         return result("error","supervisor ledger unreadable")
-    unsettled=sum(counts.get(s,0) for s in ("unknown","running"))
+    unsettled=sum(counts.get(s,0) for s in ("unknown","running","failed_effects_unknown"))
     status="warning" if unsettled else "ok"
     detail=(f"operations={sum(counts.values())}, unsettled={unsettled}, "
             f"failed_effects_unknown={counts.get('failed_effects_unknown',0)}; "

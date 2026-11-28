@@ -1,0 +1,126 @@
+"""Structured plan, retry, policy and accounting review. No execution or grant of permissions."""
+
+import re, json, argparse
+
+from pathlib import Path
+
+ID=re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$")
+
+def valid_id(s):return isinstance(s,str) and bool(ID.fullmatch(s))
+
+def next_steps(phases,states):
+ if not isinstance(phases,list) or not phases or not isinstance(states,dict): raise ValueError("invalid plan")
+ deps={}
+ for phase in phases:
+  if not isinstance(phase,dict) or not valid_id(phase.get("id")) or phase["id"] in deps: raise ValueError("duplicate/invalid phase")
+  ds=phase.get("depends_on")
+  if not isinstance(ds,list) or any(not valid_id(d) for d in ds) or len(set(ds))!=len(ds): raise ValueError("invalid dependencies")
+  deps[phase["id"]]=ds
+ if any(d not in deps for ds in deps.values() for d in ds): raise ValueError("unknown dependency")
+ visiting=set();done=set()
+ def visit(k):
+  if k in visiting:raise ValueError("dependency cycle")
+  if k in done:return
+  visiting.add(k)
+  for d in deps[k]:visit(d)
+  visiting.remove(k);done.add(k)
+ for k in deps:visit(k)
+ allowed=("pending","passed","failed","blocked","unknown","running")
+ if any(k not in deps or v not in allowed for k,v in states.items()):raise ValueError("invalid state")
+ s={k:states.get(k,"pending") for k in deps}
+ if any(s[k] in ("passed","running") and any(s[d]!="passed" for d in deps[k]) for k in deps):raise ValueError("active or passed phase with unmet dependency")
+ ready=[k for k in deps if s[k]=="pending" and all(s[d]=="passed" for d in deps[k])]
+ return {"ready":ready,"reconcile":[k for k in deps if s[k]=="unknown"],"blocked":[k for k in deps if s[k] in ("blocked","failed")],"running":[k for k in deps if s[k]=="running"],"waiting":[k for k in deps if s[k]=="pending" and k not in ready],"all_passed":all(v=="passed" for v in s.values())}
+def metrics(events):
+ if not isinstance(events,list):raise ValueError("invalid events")
+ seen={}; totals={}; unknown_cost=0; unknown_duration=0
+ for e in events:
+  if not isinstance(e,dict) or set(e)!={"id","tool","outcome","duration_ms","cost_micros"} or not valid_id(e["id"]) or not valid_id(e["tool"]):raise ValueError("invalid event")
+  if e["outcome"] not in ("passed","failed","blocked","unknown"):raise ValueError("invalid outcome")
+  for k in ("duration_ms","cost_micros"):
+   v=e[k]
+   if v is not None and (type(v) is not int or v<0):raise ValueError("invalid measurement")
+  if e["id"] in seen:
+   if seen[e["id"]]!=e:raise ValueError("event conflict")
+   continue
+  seen[e["id"]]=e
+  t=totals.setdefault(e["tool"],{"attempts":0,"outcomes":{},"measured_ms":0,"cost_micros_known":0,"unknown_cost":0,"unknown_duration":0})
+  t["attempts"]+=1;t["outcomes"][e["outcome"]]=t["outcomes"].get(e["outcome"],0)+1
+  if e["duration_ms"] is None:t["unknown_duration"]+=1;unknown_duration+=1
+  else:t["measured_ms"]+=e["duration_ms"]
+  if e["cost_micros"] is None:t["unknown_cost"]+=1;unknown_cost+=1
+  else:t["cost_micros_known"]+=e["cost_micros"]
+ return {"tools":totals,"events":len(seen),"unknown_cost":unknown_cost,"unknown_duration":unknown_duration,"cost_complete":unknown_cost==0}
+
+def decide(attempts, hypothesis, max_attempts=3):
+ if not valid_id(hypothesis) or type(max_attempts) is not int or not 1<=max_attempts<=10:raise ValueError("invalid policy")
+ seen=set()
+ for a in attempts:
+  if set(a)!={"id","hypothesis","state","reconciled"} or not valid_id(a["id"]) or a["id"] in seen or not valid_id(a["hypothesis"]) or a["state"] not in ("failed","unknown","passed","blocked") or type(a["reconciled"]) is not bool:raise ValueError("invalid attempt")
+  seen.add(a["id"])
+ if any(a["state"]=="unknown" and not a["reconciled"] for a in attempts):return "reconcile"
+ if any(a["state"]=="passed" for a in attempts):return "already_passed"
+ if any(a["state"]=="blocked" for a in attempts):return "blocked"
+ if len(attempts)>=max_attempts:return "budget_exhausted"
+ if any(a["hypothesis"]==hypothesis for a in attempts):return "new_hypothesis_required"
+ return "eligible_for_review"
+
+def assess(action,policy):
+ if not isinstance(action,dict) or set(action)!={"kind","scope","effect","cost"} or not valid_id(action["kind"]) or not valid_id(action["scope"]) or action["effect"] not in ("read","write","destructive","external") or action["cost"] not in ("zero","included","unknown","paid"):raise ValueError("invalid action")
+ if action["cost"] not in ("zero","included"):return "cost_blocked"
+ if action["effect"] in ("destructive","external"):return "explicit_authorization_required"
+ if (action["kind"],action["scope"],action["effect"]) not in policy:return "not_allowlisted"
+ return "eligible_for_review"
+
+def batch(tasks,states,capacity):
+ if type(capacity) is not int or not 1<=capacity<=16:raise ValueError("invalid capacity")
+ by={}
+ for t in tasks:
+  if set(t)!={"id","depends_on","resource","effect"} or not valid_id(t["id"]) or t["id"] in by or not valid_id(t["resource"]) or t["effect"] not in ("read","write","external"):raise ValueError("invalid task")
+  by[t["id"]]=t
+ f=next_steps([{"id":t["id"],"depends_on":t["depends_on"]} for t in tasks],states)
+ running=f["running"];used={by[k]["resource"] for k in running+f["reconcile"]}
+ if any(by[k]["effect"]!="read" for k in running):return {"selected":[],"state":"wait_exclusive","executed":False}
+ selected=[]
+ for k in f["ready"]:
+  t=by[k]
+  if t["effect"]!="read":continue
+  if t["resource"] in used or len(running)+len(selected)>=capacity:continue
+  used.add(t["resource"]);selected.append(k)
+ return {"selected":selected,"manual_mutations":[k for k in f["ready"] if by[k]["effect"]!="read" and by[k]["resource"] not in used],"held_mutations":[k for k in f["ready"] if by[k]["effect"]!="read" and by[k]["resource"] in used],"reconcile":f["reconcile"],"state":"ready" if selected else "no_parallel_read","executed":False}
+
+def validate(phases):
+ if not isinstance(phases,list) or not phases:raise ValueError("empty plan")
+ criteria=set()
+ for p in phases:
+  if set(p)!={"id","depends_on","criteria"} or not valid_id(p["id"]) or not isinstance(p["criteria"],list) or not p["criteria"]:raise ValueError("phase without criteria")
+  for c in p["criteria"]:
+   if set(c)!={"id","evidence_type","required"} or not valid_id(c["id"]) or c["id"] in criteria or c["evidence_type"] not in ("test","readback","external_confirmation","review") or type(c["required"]) is not bool:raise ValueError("invalid criterion")
+   criteria.add(c["id"])
+  if not any(c["required"] for c in p["criteria"]):raise ValueError("no required criterion")
+ flow=next_steps([{"id":p["id"],"depends_on":p["depends_on"]} for p in phases],{})
+ return {"phases":len(phases),"criteria":len(criteria),"initial_ready":flow["ready"],"state":"plan_valid_for_review","completed":False}
+
+
+def main():
+ ap=argparse.ArgumentParser(description=__doc__)
+ ap.add_argument("action",choices=("next","metrics","retry","policy","parallel","validate"))
+ ap.add_argument("--input",type=Path,required=True)
+ a=ap.parse_args()
+ try:
+  if a.input.is_symlink() or not a.input.is_file() or a.input.stat().st_size>2_000_000:raise ValueError("invalid input")
+  d=json.loads(a.input.read_text())
+  expected={"next":{"phases","states"},"metrics":{"events"},"retry":{"attempts","hypothesis","max_attempts"},"policy":{"action","policy"},"parallel":{"tasks","states","capacity"},"validate":{"phases"}}
+  if not isinstance(d,dict) or set(d)!=expected[a.action]:raise ValueError("invalid request")
+  if a.action=="next":r=next_steps(**d)
+  elif a.action=="metrics":r=metrics(**d)
+  elif a.action=="retry":r={"state":decide(**d),"automatic_retry":False}
+  elif a.action=="policy":
+   if not isinstance(d["policy"],list) or any(not isinstance(x,list) or len(x)!=3 or not valid_id(x[0]) or not valid_id(x[1]) or x[2] not in ("read","write") for x in d["policy"]):raise ValueError("invalid policy")
+   r={"state":assess(d["action"],{tuple(x) for x in d["policy"]}),"authorization_granted":False}
+  elif a.action=="parallel":r=batch(**d)
+  else:r=validate(**d)
+  print(json.dumps(r,ensure_ascii=False));return 0
+ except (ValueError,TypeError,KeyError,OSError) as exc:
+  print(json.dumps({"state":"invalid_request","error_type":type(exc).__name__}));return 2
+if __name__=="__main__":raise SystemExit(main())

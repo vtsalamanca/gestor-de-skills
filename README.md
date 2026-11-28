@@ -1,4 +1,4 @@
-# Gestor de Skills 0.4.61
+# Gestor de Skills 0.4.62
 
 Repositorio canónico independiente para skills transversales de ChatGPT y Codex.
 
@@ -14,6 +14,8 @@ Complemento privado con once skills especializadas. [Índice de activación y pr
 - `buscar-comparar-productos`: búsquedas desde Debian y comprobación opcional de descuentos mediante históricos públicos, sin base propia.
 - `ingenieria-fiable`: planificación, diagnóstico y verificación; incorpora el verificador estático y la nueva prueba de reparación antes/después vinculada a huellas SHA-256 de archivos; ambas son herramientas propias sin dependencias de terceros.
 - `bibliotecario-memoria`: recuperación y registro conservador de hitos, con recibos de traspaso entre agentes que no convierten autorizaciones antiguas en permisos vigentes.
+
+**Novedades 0.4.62:** herramientas locales de evidencias, planificación, auditoría, contexto compacto y control operativo; observación de Codex sin hooks persistentes. Integración local y pruebas no equivalen a homologación L4 ni publicación.
 
 **Novedades 0.4.61:** entrada pública verificada en formularios del navegador visual; evita consultar con caracteres perdidos.
 
@@ -50,11 +52,11 @@ El empaquetador obtiene un commit exacto, valida los manifiestos y las once skil
 
 ```powershell
 $commit = git rev-parse HEAD
-python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.61.zip"
+python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.62.zip"
 python -m unittest discover -s tests -v
 ```
 
-También se crea `dist/gestor-de-skills-0.4.61.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
+También se crea `dist/gestor-de-skills-0.4.62.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
 
 ### Publicación y verificación
 

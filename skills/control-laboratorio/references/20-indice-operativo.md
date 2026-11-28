@@ -13,16 +13,16 @@
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
 | `organizaciondeltrabajo` | 0.2.27 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.7 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
-| `bibliotecario-memoria` | 0.3.10 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
-| `ingenieria-fiable` | sin versión individual | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
-| `acceso_webs` | 0.5.7 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.8 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `bibliotecario-memoria` | 0.3.11 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
+| `ingenieria-fiable` | 0.1.0 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
+| `acceso_webs` | 0.5.8 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
 | `buscar-comparar-productos` | sin versión individual | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
 | `descubrir-skills` | sin versión individual | Buscar alternativas de habilidades | `skills/descubrir-skills/SKILL.md` | L0 |
 | `auditar-skills` | sin versión individual | Seguridad/coste/licencia de habilidades | `skills/auditar-skills/SKILL.md` | L0 |
 | `crear-skills` | sin versión individual | Diseñar habilidad y tests | `skills/crear-skills/SKILL.md` | L0 |
-| `integrar-skills` | sin versión individual | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
-| `inventariar-skills` | sin versión individual | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
+| `integrar-skills` | 0.1.0 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
+| `inventariar-skills` | 0.1.0 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
 
 ## Enrutamiento obligatorio por intención (mínimos observables)
 | Consulta de usuario | Skill principal | Añadir / procedimiento |

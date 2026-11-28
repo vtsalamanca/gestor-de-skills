@@ -1,0 +1,10 @@
+# Cierre con evidencias y aprendizaje revisable
+
+Herramienta propia `tools/control_evidencias.py`, sin hooks, red, cambios de permisos ni instalación de terceros. Linux/Debian: usa descriptores relativos, sin seguir enlaces, y rechaza archivos especiales, demasiado grandes o modificados durante la lectura.
+
+- `evaluate --root DIRECTORIO --input solicitud.json`: plan con task y criterios obligatorios/opcionales (id, required, evidence_types); recibos con task, criterion, state, type, artifact relativo y sha256. Tipos: test, readback, external_confirmation, review. Solo emite ready_for_review cuando todos los obligatorios tienen recibos válidos. Un recibo no acredita por sí mismo veracidad, vigencia, independencia ni entrega.
+- `learn --root DIRECTORIO --input solicitud.json`: events con event_id, scope, pattern_id, incident_id, rule, outcome, artifact, sha256, review. Requiere revisión explícita previa, no confundir texto reviewed con identidad o aprobación humana autenticada. Deduplica incidencias, rechaza evidencias reutilizadas entre incidencias y mantiene contradicciones. Tres incidencias independientes favorables y ninguna contradictoria son umbral orientativo para revisar una propuesta, no para instalarla. No modifica skills ni Bibliotecario.
+- `propose --root DIRECTORIO --input solicitud.json`: candidates, inventory, scope. Compara los candidatos con descripciones y reglas existentes revisadas (name, sha256, description, known_rules). Devuelve posibles duplicados, destinos dudosos y propuestas para revisión; no escribe instrucciones, no instala ni prueba identidad del revisor. La similitud léxica no es equivalencia semántica.
+- Mantener recibos privados locales, no publicar contenido sensible. No guardar trazas completas. Revisar personalmente significado y procedencia, especialmente antes de acciones externas. Sin permisos heredados ni cierre automático.
+
+Ejemplos de los esquemas y límites: tests/test_control_evidencias.py y batería experimental. Ejecutar solo sobre raíces y archivos autorizados. El sistema no sustituye el Supervisor ni las comprobaciones reales.

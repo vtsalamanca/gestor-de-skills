@@ -1,12 +1,16 @@
 ---
 name: control-laboratorio
-description: Habilidad principal para controlar, administrar, diagnosticar y mantener el laboratorio Debian del usuario mediante herramientas realmente conectadas; integra Control Debian, Bibliotecario, LAB-AUTH, proyectos, GitHub, automatizaciones, escritorio, Igor/Goose/Ollama y las demás skills. Usar cuando se pida actuar en el laboratorio, recuperar un procedimiento o resolver una incidencia operativa.
-version: 0.2.7
+description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones (EducamosCLM, Buscar Curro, ATE), BrowserLearn, Firefox, LAB-AUTH, GitHub y agentes Goose/Igor. Recupera procedimientos y controla cambios con Bibliotecario y especialistas cuando corresponda.
+version: 0.2.8
 ---
 
 # Control del laboratorio — entrada principal
 
 **Entrada de recuperación:** leer el [índice operativo y mapa de habilidades](references/20-indice-operativo.md) antes de elegir un procedimiento histórico; usar versiones y pruebas como evidencia, no como promesa de activación automática.
+
+## Evaluación operativa y entregas
+
+Para contrastar capacidades, diagnósticos, contratos MCP, agentes y entregas, consultar [evaluación operativa](references/evaluacion-operativa.md). La herramienta local `tools/evaluacion_operativa.py` complementa Doctor y Supervisor con análisis de recibos explícitos; no ejecuta, instala, elimina ni concede permisos. Separar evidencia de cada cliente y confirmación del destinatario.
 
 ## Misión, límites y activación
 Esta es la **habilidad de coordinación operativa** del laboratorio. Se activa ante referencias al laboratorio, Debian, Control Debian, Igor, Goose, Ollama, Bibliotecario, credenciales del laboratorio, LAB-AUTH, integración entre chats, tareas locales, navegador autenticado, programas, servicios, backups, sincronización GitHub/ChatGPT o diagnóstico de sus herramientas. Para cuestiones externas o triviales no conectadas al laboratorio, no activarla por rutina.
@@ -33,7 +37,7 @@ Esta es la **habilidad de coordinación operativa** del laboratorio. Se activa a
 ## Enrutamiento de herramientas
 - **Control Debian conectado:** usar primero una operación tipada, examinada y adecuada al objetivo. Las operaciones de ticket necesitan recoger su resultado. Para diagnóstico o terminal anfitrión, solo la capacidad autorizada disponible en la sesión; no asumir consola arbitraria ni root. Ver [02-control-debian.md](references/02-control-debian.md).
 - **Bibliotecario:** buscar por nombre exacto, breve, documento original, registrar una sola operación y verificar la lectura posterior. Ver [03-bibliotecario.md](references/03-bibliotecario.md).
-- **Portal autenticado / llavero:** LAB-AUTH y adaptador oficial; sesión vigente antes de iniciar otra; lectura mínima sin secretos; Thunderbird local para MFA cuando corresponda. Ver [04-lab-auth.md](references/04-lab-auth.md).
+- **Portal autenticado / llavero:** LAB-AUTH y adaptador oficial; sesión vigente antes de iniciar otra; lectura mínima sin secretos; Thunderbird local para MFA cuando corresponda. **Antes de solicitar desbloqueo humano, consultar el puente TPM2 local** (`~/.local/libexec/lab-auth-tpm/lab_auth_tpm.py status`), el servicio `lab-auth-tpm-unlock.service` y metadatos de la colección correcta. El TPM desbloquea «Credenciales del laboratorio», no «Login». Una ventana «Unlock Login Keyring» no demuestra que LAB-AUTH esté bloqueado. Para JCCM, `ate_keyring_continuidad.py --check` con `jccm_ready=true` y `jccm_source=lab` evita pedir «Login». Para InfoJobs comprobar la colección LAB y el adaptador, sin reiniciar sesión por una ventana ajena. Ver [04-lab-auth.md](references/04-lab-auth.md).
 - **Grabación de procedimientos web:** BrowserLearn instalado localmente en Debian con navegador separado; elegirlo solo para aprender recorridos repetibles y después de verificar permisos, consentimiento y ocultación de datos. No es una función MCP nueva ni está incluido como binario en este plugin. Ver [16-procedimientos-especializados.md](references/16-procedimientos-especializados.md) y `acceso_webs/references/browserlearn-laboratorio.md`.
 - **Tarea de Educamos / Buscar Curro / ATE:** separar colector local, estado privado, informe saneado y entrega ChatGPT; usar evidencia por fase y no repetir colectores sin motivo. Ver [05-automatizaciones.md](references/05-automatizaciones.md).
 - **Interfaz gráfica, software y mantenimiento:** servicios systemd de usuario, ventanas propias, procesos y límites de la sesión; comprobación antes/después. Ver [06-escritorio-y-mantenimiento.md](references/06-escritorio-y-mantenimiento.md).

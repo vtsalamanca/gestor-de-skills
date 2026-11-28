@@ -48,5 +48,6 @@ if __name__=="__main__":
     p.add_argument("--fuente-oficial",action="store_true")
     p.add_argument("--cache-vigente",action="store_true")
     p.add_argument("--inspeccion-autorizada",action="store_true")
+    p.add_argument("--lector-publico-externo",action="store_true")
     a=p.parse_args()
     print(json.dumps(recomendar(a.senal,vars(a)),ensure_ascii=False,indent=2))

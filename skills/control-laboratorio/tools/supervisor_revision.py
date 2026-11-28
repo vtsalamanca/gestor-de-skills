@@ -8,7 +8,6 @@ import sqlite3
 import subprocess
 import hashlib
 from contextlib import closing
-from contextlib import closing
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -31,6 +30,17 @@ def review(db_path, jobs, inspector):
                        "evidence":"valid" if found else "missing_or_stale",
                        "proof_sha":found})
     return output
+
+def terminal_uncertainty(db_path):
+    """Terminal failure is not proof of absence of partial effects; no replay."""
+    db_path=Path(db_path)
+    with closing(sqlite3.connect(db_path.resolve().as_uri()+"?mode=ro",uri=True)) as c:
+        c.execute("PRAGMA query_only=ON")
+        rows=c.execute("SELECT kind,created_at,attempts,proof_sha FROM operations WHERE state='failed_effects_unknown' ORDER BY created_at").fetchall()
+    return [{"kind":kind,"created_at":created,"attempts":attempts,
+             "failure_proof_recorded":bool(proof),"effects_known":False,
+             "automatic_retry":False,"next":"inspect_effects_before_any_new_operation"}
+            for kind,created,attempts,proof in rows]
 
 def proof_failed_run(key, created_at, journal_reader=None):
     """Hash independent evidence of a failed systemd job, never infer no effects.
@@ -126,5 +136,6 @@ def main():
                  "state":x["state"],"evidence":x["evidence"],
                  "reconciled":x["key"] in applied} for x in result],
       "reconciled_count":len(applied),
+      "terminal_effects_unknown":terminal_uncertainty(args.db),
       "no_effect_replayed":True},ensure_ascii=False))
 if __name__=="__main__":main()

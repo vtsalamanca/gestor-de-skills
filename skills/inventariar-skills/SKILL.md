@@ -1,6 +1,7 @@
 ---
 name: inventariar-skills
-description: Inventaría skills y plugins existentes, detecta duplicados, registra versiones y planifica actualizaciones seguras sin reinstalar ni actualizar automáticamente.
+description: Inventaría catálogos de skills y plugins, detecta duplicados y registra versiones con permiso. Para verificar la versión efectiva instalada o la lectura real en Codex, usa integrar-skills; no reinstala ni actualiza automáticamente.
+version: 0.1.0
 ---
 # Inventariar skills
 

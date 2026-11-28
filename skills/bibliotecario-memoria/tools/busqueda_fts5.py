@@ -59,6 +59,48 @@ def _sorted(jobs, ids, scope, limit, tokens, bm_scores=None):
                   (bm_scores or {}).get(j["id"],0.0)))
     return filtered[:limit]
 
+# Curated lexical groups, not embeddings. Only a confirmed single scope may
+# receive fallback results; never reorder or displace exact FTS results.
+_EXPANSIONS = (
+    frozenset(("habilidades","skills","skill")),
+    frozenset(("empleo","curro","trabajo","vacantes")),
+    frozenset(("memoria","recuerdo","contexto","recuperacion")),
+    frozenset(("navegador","navegacion","firefox","geckodriver")),
+    frozenset(("validacion","homologacion","verificacion","pruebas")),
+    frozenset(("actualizacion","version","publicacion","distribucion")),
+)
+_STOP = frozenset(("de","del","el","la","las","los","en","y","para","por","con","un","una"))
+
+def _scoped_expansion(jobs, events, scope, tokens):
+    if not scope or not scope.strip():
+        return []
+    # Expansion requires a full title or an explicitly confirmed alias.
+    # The original FTS path retains its historical substring filter.
+    scope_norm = normalize(scope).strip()
+    ids = {j["id"] for j in jobs if normalize(j["title"]).strip() == scope_norm}
+    if lookup_scope is not None:
+        home = getattr(b, "BASE", b.DB.parent)
+        try:
+            ids.update(lookup_scope(home / "proyectos_indice.sqlite3", scope))
+        except (OSError, sqlite3.Error):
+            return []
+    if len(ids) != 1:
+        return []
+    scoped = [j for j in jobs if j["id"] in ids]
+    if len(scoped) != 1:
+        return []
+    job = scoped[0]
+    terms = set(tokens) - _STOP
+    if not terms:
+        return []
+    available = set(_tokens(job["title"]))
+    for jid, detail in events:
+        if jid == job["id"]:
+            available.update(_tokens(detail))
+    def supported(t):
+        return t in available or any(t in group and bool(group & available) for group in _EXPANSIONS)
+    return [job] if all(supported(t) for t in terms) else []
+
 def find(term, limit=20, scope=None):
     if not isinstance(term,str) or len(term.strip())<2:
         raise ValueError("query_too_short")
@@ -84,7 +126,8 @@ def find(term, limit=20, scope=None):
                 events.extend((work,alias) for alias,work in confirmed_aliases(home/"proyectos_indice.sqlite3")
                               if work in allow)
             except (OSError,sqlite3.Error):
-                pass
+                import warnings
+                warnings.warn("Alias index unavailable; search limited to verified job data",RuntimeWarning)
         try:
             idx = sqlite3.connect(":memory:")
             try:
@@ -103,13 +146,15 @@ def find(term, limit=20, scope=None):
                 scores={}
                 for jid,score in matches:
                     scores[jid]=min(score,scores.get(jid,score))
-                return _sorted(jobs,scores,scope,limit,tokens,scores)
+                exact = _sorted(jobs,scores,scope,limit,tokens,scores)
+                return exact or _scoped_expansion(jobs,events,scope,tokens)
             finally:
                 idx.close()
         except sqlite3.OperationalError as exc:
             if "no such module: fts5" not in str(exc).lower():
                 raise
-            return _fallback(jobs,events,term,scope,limit,tokens)
+            exact = _fallback(jobs,events,term,scope,limit,tokens)
+            return exact or _scoped_expansion(jobs,events,scope,tokens)
     finally:
         source.close()
 

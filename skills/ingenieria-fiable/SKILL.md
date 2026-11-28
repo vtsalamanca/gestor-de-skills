@@ -1,6 +1,7 @@
 ---
 name: ingenieria-fiable
-description: Planifica, diagnostica, prueba y verifica cambios en programas, automatizaciones, integraciones y skills propias; úsala al mejorar código o resolver fallos técnicos, con presupuesto cero y evidencia de resultados.
+description: Corrige funciones Python y otros programas del laboratorio, diagnostica fallos, diseña pruebas de regresión y verifica automatizaciones e integraciones. Prepara, prueba y verifica actualizaciones y publicación autorizada del complemento de habilidades. Presupuesto adicional cero.
+version: 0.1.0
 ---
 # Ingeniería fiable · metodología adaptada
 
@@ -19,6 +20,22 @@ Ante cambios en Python o JavaScript/TypeScript, utilizar cuando aporte valor el 
 Para defectos reproducibles en código, antes de declarar **arreglado** utilizar, cuando el riesgo y el coste lo justifiquen, `tools/prueba_correccion.py` y `references/prueba-correccion.md`: ejecutar un test conocido que falle antes del cambio, repetirlo después, conservar un recibo local privado con código de salida y huellas SHA-256 de los archivos vigilados, y comprobar que no hayan cambiado posteriormente. La herramienta no ejecuta comandos automáticamente: requiere `record` con un comando de prueba explícito y autorizado. Un manifiesto coherente **no demuestra** que el test sea significativo, que cubra todas las dependencias ni que el sistema publicado esté reparado. No contiene archivos ni código de la habilidad comercial Proof of Fix de Agensi.
 
 Esta es una **adaptación propia** inspirada conceptualmente en el proyecto abierto Superpowers de Jesse Vincent: https://github.com/obra/superpowers (MIT). No se copia su sistema de arranque obligatorio, hooks, comandos, agentes externos ni sus permisos. No se instala Superpowers ni se ejecuta código de ese repositorio.
+
+## Control de cierre y aprendizaje revisable
+
+En trabajos con criterios verificables, usar [control-evidencias.md](references/control-evidencias.md) y `tools/control_evidencias.py` para validar recibos locales, no para afirmar automáticamente su veracidad. Las incidencias revisadas pueden generar propuestas de aprendizaje acotadas; nunca promocionarlas por frecuencia sin comprobar independencia, contradicciones, alcance y autorización. No registrar secretos ni trazas completas.
+
+## Planificación y reintentos controlados
+
+Para planes con dependencias, operaciones inciertas o varias herramientas, consultar [plan-operativo.md](references/plan-operativo.md) y usar `tools/plan_operativo.py` cuando aporte valor. Mantener coste y duración desconocidos como tales; no repetir una hipótesis fallida sin evidencia nueva, no reintentar efectos inciertos y no confundir elegibilidad con autorización. El planificador no ejecuta acciones.
+
+## Auditoría de cambios y versiones
+
+Cuando sea pertinente, consultar [auditoría de cambios](references/auditoria-cambios.md) y `tools/auditoria_cambios.py`: señales estáticas, integridad, impacto, vigencia, recibos de regresión, fuentes y paquetes. No confundir señal con vulnerabilidad ni integridad con autenticidad o publicación.
+
+## Observación de Codex
+
+Para evaluar eventos y lecturas de habilidades, consultar [observación local de Codex](references/observacion-codex.md). Distinguir metadatos, coincidencia de contenido y activación; no instalar hooks sin autorización específica.
 
 ## Regla previa obligatoria de eficiencia
 Antes de cada acción técnica, consultar `references/eficiencia-desarrollo.md` y comparar alternativas en coste monetario, créditos, tiempo humano, fiabilidad y número de operaciones. Priorizar análisis y pruebas locales, agrupar diagnósticos y reservar GitHub Actions para integración o ejecución remota justificada. Detener los bucles improductivos y no trasladar al usuario ediciones y ejecuciones repetitivas evitables.

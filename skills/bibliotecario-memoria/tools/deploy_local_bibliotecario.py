@@ -17,6 +17,7 @@ MAPPING={
  "busqueda_fts5.py":"busqueda.py",
  "knowledge_status.py":"knowledge_status.py",
  "vinculos_contexto.py":"vinculos_contexto.py",
+ "contexto_operativo.py":"contexto_operativo.py",
 }
 
 def patch_interface(text):
@@ -31,6 +32,24 @@ def patch_interface(text):
                                     req["status"],req["evidence_revision"],req["evidence_ordinal"],
                                     req["operation_id"])
 '''+needle,1)
+
+def patch_context_interface(text):
+    text=patch_interface(text)
+    block=''' if action in ("compact_context","context_handoff","context_reconcile"):
+  import contexto_operativo as co
+  snap=co.snapshot(b.DB,req["work"],knowledge_status.pending)
+  if action=="compact_context":
+   return co.compact(snap,req.get("budget_chars",6000),req.get("include_text",False))
+  if action=="context_handoff":
+   return co.handoff(co.compact(snap,req.get("budget_chars",6000),False),req["sender"],req["recipient"])
+  return co.reconcile(req["envelope"],snap,req["recipient"])
+'''
+    if block in text:return text
+    if any(x in text for x in ("compact_context","context_handoff","context_reconcile")):
+        raise ValueError("context_interface_conflict")
+    needle=' if action=="resume":'
+    if text.count(needle)!=1:raise ValueError("interface_unknown_version")
+    return text.replace(needle,block+needle,1)
 
 def patch_brief(text):
     if '"pending_knowledge":' in text:return text
@@ -49,7 +68,7 @@ def plan(source_dir,target_dir):
         path=target_dir/target
         if path.is_symlink():raise ValueError("symlink_destination")
         if not path.exists() or path.read_bytes()!=raw:changes[target]=raw
-    for name,transform in [('interfaz_chat.py',patch_interface),('resumen_trabajo.py',patch_brief)]:
+    for name,transform in [('interfaz_chat.py',patch_context_interface),('resumen_trabajo.py',patch_brief)]:
         path=target_dir/name
         if not path.is_file() or path.is_symlink():raise ValueError("unsafe_existing_module")
         old=path.read_text()

@@ -47,6 +47,21 @@ class TestRecuperacion(unittest.TestCase):
    x=m.review(p,{'educamos':{'report':'/no/such/report'}},lambda *args:None)
    self.assertEqual(x[0]['evidence'],'missing_or_stale')
    self.assertIsNone(x[0]['proof_sha'])
+ def test_terminal_uncertainty_is_visible_without_replay(self):
+  m=load('supervisor_revision')
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'ledger.db'
+   with closing(sqlite3.connect(p)) as c,c:
+    c.execute('create table operations(kind text,state text,created_at text,attempts int,proof_sha text)')
+    c.execute("insert into operations values('external','failed_effects_unknown','2026-11-20T12:45:09+00:00',1,?)",("a"*64,))
+    c.execute("insert into operations values('read','succeeded','2026-11-21T12:45:09+00:00',1,?)",("b"*64,))
+   before=p.read_bytes()
+   result=m.terminal_uncertainty(p)
+   self.assertEqual(len(result),1)
+   self.assertTrue(result[0]['failure_proof_recorded'])
+   self.assertFalse(result[0]['effects_known'])
+   self.assertFalse(result[0]['automatic_retry'])
+   self.assertEqual(p.read_bytes(),before)
  def test_proof_failed_requires_independent_correlated_log(self):
   m=load('supervisor_revision')
   key='daily:educamos:2026-11-20'

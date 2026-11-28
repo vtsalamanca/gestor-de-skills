@@ -8,7 +8,9 @@ from selector_metodos import catalogo,recomendar
 class TestModalidades(unittest.TestCase):
     def test_catalogo_ordenado(self):
         rows=catalogo()["modalidades"]
-        self.assertEqual(len(rows),9)
+        ids=[r["id"] for r in rows]
+        self.assertEqual(len(ids),len(set(ids)))
+        self.assertTrue(set(['M00_REUSO_VALIDADO', 'M10_FUENTE_ESTRUCTURADA', 'M20_HTTP_PUBLICO', 'M30_INSPECCION_SELECTIVA', 'M40_NAVEGADOR_DOM', 'M45_GRABAR_PROCEDIMIENTO_WEB', 'M50_NAVEGADOR_VISUAL', 'M55_RECUPERAR_CARGA_TRANSITORIA', 'M56_RECUPERAR_NAVEGACION_TRANSITORIA', 'M90_ALTERNATIVA_OFICIAL']).issubset(ids))
         self.assertEqual([r["orden"] for r in rows],sorted(r["orden"] for r in rows))
     def test_catalogo_sin_sitios(self):
         data=(ROOT/"references"/"modalidades.json").read_text().lower()

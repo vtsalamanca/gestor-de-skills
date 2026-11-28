@@ -1,5 +1,5 @@
 {
-  "version": "0.5.4",
+  "version": "0.5.6",
   "criterio": "Menor coste total para obtener datos verificables; los requisitos y permisos prevalecen sobre el orden. No implica acceso universal.",
   "modalidades": [
     {
@@ -55,6 +55,24 @@
       "capacidad_requerida": null
     },
     {
+      "id": "M25_LECTOR_PUBLICO_EXTERNO",
+      "orden": 25,
+      "nombre": "Lector externo público",
+      "coste": "bajo",
+      "requisitos": [
+        "origen permitido",
+        "coste cero",
+        "sin secretos"
+      ],
+      "confirma": "dato y frescura",
+      "siguiente": "M30_INSPECCION_SELECTIVA",
+      "senales": [
+        "CACHE_ANTIGUA",
+        "LECTURA_PUBLICA_INSUFICIENTE"
+      ],
+      "capacidad_requerida": "lector_publico_externo"
+    },
+    {
       "id": "M30_INSPECCION_SELECTIVA",
       "orden": 30,
       "nombre": "Diagnóstico selectivo de red, TLS, DOM y JS",
@@ -98,10 +116,19 @@
       "orden": 45,
       "nombre": "Aprender manualmente procedimientos web con BrowserLearn instalado en Debian",
       "coste": "alto_puntual",
-      "requisitos": ["instalación local verificada", "consentimiento explícito para grabar", "Chromium aislado", "sin secretos en artefactos", "no automatizar el login"],
+      "requisitos": [
+        "instalación local verificada",
+        "consentimiento explícito para grabar",
+        "Chromium aislado",
+        "sin secretos en artefactos",
+        "no automatizar el login"
+      ],
       "confirma": "grabación manual reproducida en fixture y contenido saneado",
       "siguiente": "M50_NAVEGADOR_VISUAL",
-      "senales": ["PROCEDIMIENTO_WEB_REPETIBLE", "GRABACION_GUI_AUTORIZADA"],
+      "senales": [
+        "PROCEDIMIENTO_WEB_REPETIBLE",
+        "GRABACION_GUI_AUTORIZADA"
+      ],
       "capacidad_requerida": "browserlearn_local"
     },
     {

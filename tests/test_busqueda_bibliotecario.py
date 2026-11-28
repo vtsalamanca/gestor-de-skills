@@ -62,6 +62,27 @@ class TestFTS(unittest.TestCase):
         self.assertEqual([j['id'] for j in matches],['e'])
     def test_unknown_alias_not_guessed(self):
         self.assertEqual(self.module.find('GeckoDriver',scope='Other-Unrelated'),[])
+    def test_scoped_concept_fallback(self):
+        self.assertEqual([x["id"] for x in self.module.find("navegador",scope="browserlearn")],["e"])
+
+    def test_unscoped_concept_not_expanded(self):
+        self.assertEqual(self.module.find("navegador"),[])
+
+    def test_scoped_multi_record(self):
+        self.assertEqual([x["id"] for x in self.module.find("llavero geckodriver",scope="browserlearn")],["e"])
+
+    def test_unknown_concept_not_inferred(self):
+        self.assertEqual(self.module.find("navegador astronomia",scope="browserlearn"),[])
+
+    def test_partial_unique_title_not_expanded(self):
+        self.assertEqual(self.module.find("navegador",scope="llavero"),[])
+
+    def test_full_title_expands(self):
+        self.assertEqual([x["id"] for x in self.module.find("navegador",scope="Acceso web y llavero seguro")],["e"])
+
+    def test_ambiguous_scope_not_expanded(self):
+        self.assertEqual(self.module.find("navegador",scope="e"),[])
+
     def test_no_scope_guessing(self):
         self.assertEqual(self.module.find('InfoJobs',scope='Unknown'),[])
     def test_literal_fts_injection_resistance(self):

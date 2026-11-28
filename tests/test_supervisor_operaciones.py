@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import tempfile
@@ -102,11 +103,12 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(self.db.stat().st_mode&0o777,0o600)
         self.assertEqual(self.db.parent.stat().st_mode&0o777,0o700)
         restored=Path(self.tmp.name)/"restored.sqlite3"
-        with sqlite3.connect(self.db) as source, sqlite3.connect(restored) as dest:
+        with closing(sqlite3.connect(self.db)) as source, closing(sqlite3.connect(restored)) as dest:
             source.backup(dest)
-        self.assertEqual(sqlite3.connect(restored).execute("PRAGMA integrity_check").fetchone()[0],"ok")
-        self.assertEqual(sqlite3.connect(restored).execute(
-            "SELECT state FROM operations WHERE key='task-restore'").fetchone()[0],"succeeded")
+        with closing(sqlite3.connect(restored)) as connection:
+            self.assertEqual(connection.execute("PRAGMA integrity_check").fetchone()[0],"ok")
+            self.assertEqual(connection.execute(
+                "SELECT state FROM operations WHERE key='task-restore'").fetchone()[0],"succeeded")
 
     def test_symlink_rejected(self):
         if not hasattr(Path,"symlink_to"):

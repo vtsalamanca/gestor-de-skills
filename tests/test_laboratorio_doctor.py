@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import sqlite3
+from contextlib import closing
 import os
 from pathlib import Path
 import tempfile
@@ -97,7 +98,7 @@ class DoctorTests(unittest.TestCase):
     def test_supervisor_unknown_is_warning(self):
         db=self.home/".local/state/control-laboratorio/operaciones.sqlite3"
         db.parent.mkdir(mode=0o700,parents=True)
-        with sqlite3.connect(db) as connection:
+        with closing(sqlite3.connect(db)) as connection, connection:
             connection.execute("CREATE TABLE operations (state TEXT)")
             connection.execute("INSERT INTO operations VALUES ('unknown')")
         os.chmod(db,0o600)
@@ -106,6 +107,15 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("unsettled=1",item["detail"])
         db.unlink()
         self.assertEqual(doctor.check_supervisor(self.home)["status"],"unknown")
+
+    def test_supervisor_uncertain_effects_is_warning(self):
+        db=self.home/".local/state/control-laboratorio/operaciones.sqlite3"
+        db.parent.mkdir(mode=0o700,parents=True)
+        with closing(sqlite3.connect(db)) as connection, connection:
+            connection.execute("CREATE TABLE operations (state TEXT)")
+            connection.execute("INSERT INTO operations VALUES ('failed_effects_unknown')")
+        os.chmod(db,0o600)
+        self.assertEqual(doctor.check_supervisor(self.home)["status"],"warning")
 
     def test_symlink_report_rejected(self):
         destination=self.home/"doctor.json"
