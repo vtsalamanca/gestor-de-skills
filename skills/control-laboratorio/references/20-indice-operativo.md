@@ -1,6 +1,6 @@
 # Índice operativo del Gestor de Skills (punto de entrada ligero)
 
-**Vigente:** 2026-11-23 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
+**Vigente:** 2026-11-29 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
 
 ## Algoritmo de entrada (30 segundos, sin cargar manuales enteros)
 1. Identificar la tarea y su proyecto exacto; cargar `organizaciondeltrabajo` si no es trivial.
@@ -13,7 +13,7 @@
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
 | `organizaciondeltrabajo` | 0.2.28 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.10 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `control-laboratorio` | 0.2.11 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.12 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.1 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `acceso_webs` | 0.5.9 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
@@ -23,6 +23,9 @@
 | `crear-skills` | sin versión individual | Diseñar habilidad y tests | `skills/crear-skills/SKILL.md` | L0 |
 | `integrar-skills` | 0.1.0 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
 | `inventariar-skills` | 0.1.0 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
+
+## Conversaciones independientes
+Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-laboratorio` → [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md), más `acceso_webs` si procede. Apertura y respuesta visible acreditadas; extracción literal completa solo cuando se verifica.
 
 ## Enrutamiento obligatorio por intención (mínimos observables)
 | Consulta de usuario | Skill principal | Añadir / procedimiento |

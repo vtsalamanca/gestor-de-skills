@@ -20,3 +20,6 @@ organizaciondeltrabajo planifica; ingenieria-fiable prueba; bibliotecario-memori
 
 ## Evidencia completa
 Regresar con quién recibió el encargo, versión y canal, inicio y final reales, salida o artefacto, comprobación, gasto/cuota, pendientes. Cuando una delegación se queda «pending», no afirmar que se completó.
+
+
+Para abrir conversaciones normales y recuperar sus respuestas mediante Firefox autorizado, consultar [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md). CDC no sustituye la apertura.

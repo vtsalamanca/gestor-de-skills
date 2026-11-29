@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
-description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas.
-version: 0.2.10
+description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
+version: 0.2.11
 ---
 
 # Control del laboratorio — entrada principal
@@ -11,6 +11,9 @@ En recuperación de EducamosCLM o InfoJobs abrir [bibliotecario-memoria](../bibl
 
 
 **Entrada de recuperación:** leer el [índice operativo y mapa de habilidades](references/20-indice-operativo.md) antes de elegir un procedimiento histórico; usar versiones y pruebas como evidencia, no como promesa de activación automática.
+
+## Conversaciones ChatGPT
+Abrir chats, enviar y recuperar respuestas: [procedimiento](references/22-conversaciones-chatgpt.md). Verificar cada efecto.
 
 ## Evaluación operativa y entregas
 
