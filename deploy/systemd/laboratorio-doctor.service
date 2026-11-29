@@ -3,6 +3,8 @@ Description=Doctor del laboratorio (comprobacion de solo lectura)
 
 [Service]
 Type=oneshot
+# Warnings are valid diagnostic results; errors (2) remain failures.
+SuccessExitStatus=1
 ExecStart=/usr/bin/python3 %h/proyectos/gestor-de-skills/skills/control-laboratorio/tools/laboratorio_doctor.py --save
 WorkingDirectory=%h
 NoNewPrivileges=true

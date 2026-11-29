@@ -60,3 +60,8 @@ Revisar un grupo muy extenso no equivale a desinstalarlo: distinguir conectores 
 
 ## Aceptación y vuelta atrás
 Comprobar 1 registro por nombre efectivamente anunciado, integridad SHA del TSV, fecha con zona, recuento, permisos 0600 de JSON/Markdown, tabla legible y ausencia de duplicados. Ante error no reemplazar el inventario previo; corregir la captura y volver a comprobar. Mantener en GitHub solo código genérico y guías, sin publicar el snapshot del usuario.
+
+## Contratos e integridad
+
+Comparar capturas completas con `tools/auditar_contratos_mcp.py`, TSV nombre y SHA-256 del descriptor completo. Los cambios de descripción abreviada no prueban un cambio de contrato.
+Mantener la captura privada y las pruebas históricas separadas de las actuales. El Doctor verifica inventario, journal y recibos de las tres tareas. La integridad exige un manifiesto privado revisado, no renovar hashes automáticamente. Un aviso no equivale a fallo del diagnóstico ni a entrega acreditada.
