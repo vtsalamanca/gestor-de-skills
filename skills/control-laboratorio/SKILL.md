@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
-version: 0.2.11
+version: 0.2.12
 ---
 
 # Control del laboratorio — entrada principal
@@ -66,3 +66,5 @@ Para el **inventario individual MCP**, leer [17-inventario-operativo.md](referen
 - No elevar privilegios, desactivar sandbox, editar políticas MCP, manipular permisos generales o evadir CAPTCHA/anti-bot por conveniencia. Ante rechazo: localizar si es permiso local, MCP, plataforma, red, sitio o autenticación; corregir dentro del alcance permitido.
 - Nunca borrar perfiles, resguardos, procesos ajenos, bases privadas o ramas con cambios sin inventario, autorización específica y rollback verificado. Respetar las ventanas y sesiones abiertas por el titular.
 - No confundir PROBADO LOCALMENTE, VALIDADO E2E, PROGRAMADO, ENTREGADO, PUBLICADO o CARGADO EN CHAT NUEVO. Ante evidencia insuficiente, mantener explícitamente pendiente y ofrecer el paso comprobable.
+
+- **LAB-HOOKS:** [23-lab-hooks.md](references/23-lab-hooks.md): seguimiento y cierre.

@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.29
+version: 0.2.30
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -108,3 +108,5 @@ Se realizaron demasiados ciclos manuales de editar Python en GitHub → commit �
 ## Referencias operativas
 - [Índice de activación y procedimientos vigentes](../control-laboratorio/references/20-indice-operativo.md).
 - [Histórico operativo, no normativo](references/historico-operativo.md).
+
+**Seguimiento LAB-HOOKS:** en trabajos duraderos vinculados al laboratorio, recuperar el contexto y comprobar la puerta de cierre en [el procedimiento operativo](../control-laboratorio/references/23-lab-hooks.md). Aplicar solo con medios y permisos reales; no presumir hooks nativos de ChatGPT.

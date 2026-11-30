@@ -12,8 +12,8 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.29 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.11 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `organizaciondeltrabajo` | 0.2.30 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.12 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.13 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.1 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `acceso_webs` | 0.5.10 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
@@ -74,3 +74,5 @@ Si un flujo falla: diagnóstico por capa → solución comprobada → actualizac
 El evaluador comprueba integridad del JSONL y correspondencia entre llamadas reales listadas y habilidades declaradas, **pero no dispone de firma de procedencia oficial del servicio ChatGPT**. El operador tiene que comprobar que el archivo proviene de un registro auténtico del chat; una huella SHA-256 no distingue material falsificado de material legítimo.
 
 Desde 0.4.59, el evaluador rechaza trazas vacías y reconoce el identificador `skill://` que devuelve la lectura del complemento privado vigente, además del formato anterior. En un caso negativo, la fuente debe acreditar la cobertura del turno completo, aunque no haya lecturas de habilidades. Una captura parcial o el historial de un conector externo solo acreditan los eventos que muestran. Para puntuar conversaciones de una release anterior con el evaluador corregido, indicar su versión con `--version`.
+
+- LAB-HOOKS: [23-lab-hooks.md](23-lab-hooks.md), observacion, vinculacion explicita, cierre y agentes.
