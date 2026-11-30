@@ -21,3 +21,6 @@ El archivo local usa copias SQLite verificadas, con umbral del 75% de capacidad 
 
 ## Operacion y recuperacion
 Consultar el estado del servicio y del panel a traves de Control Debian autorizado. Las utilidades LAB-OPS ya estan desplegadas en el laboratorio; este documento no las instala. Mantener el vigilante original y la reversibilidad del lanzador MCP; no cambiar permisos, servicios o lineas base sin autorizacion aplicable. Consultar el expediente vigente para el procedimiento exacto de reversión. No confundir programado, ejecutado, homologado y cargado en un cliente.
+
+## Panel unificado y consultas agrupadas
+Si el despliegue local está disponible, usar `lab_ops_workflows_v1.py` en el workspace autorizado de Control Debian, por ejemplo `python3 -B lab_ops_workflows_v1.py overview`. Objetivos permitidos: overview, automations, efficiency, project (requiere --work con ID exacto), release, regression, workspace, recovery y agents. Son consultas de solo lectura: no recolectan portales, no reintentan, no publican ni cierran tareas. El panel agrega Doctor, Supervisor y recibos, con vigencia explícita. Distinguir cobertura y recepción, latencia de operación e inferencia. El MCP existente devuelve alertas agregadas; no presupone que todo el detalle esté expuesto. Verificar instalación y permisos antes de usarlo.

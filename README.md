@@ -1,4 +1,4 @@
-# Gestor de Skills 0.4.69
+# Gestor de Skills 0.4.70
 
 LAB-OPS: panel, vinculacion, aprendizaje, agentes, regresion diaria y archivo verificado.
 

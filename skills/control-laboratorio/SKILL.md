@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
-version: 0.2.13
+version: 0.2.14
 ---
 
 # Control del laboratorio — entrada principal
@@ -42,17 +42,13 @@ Esta es la **habilidad de coordinación operativa** del laboratorio. Se activa a
 - Evaluación L4: [eval_skill_routing.py](tools/eval_skill_routing.py) y [casos positivos/negativos](references/eval_cases.jsonl); requiere observaciones reales con evidencia y versión pertinente; los informes aportados por el usuario no son trazas observadas. La puntuación offline sintética no certifica activación universal.
 
 ## Enrutamiento de herramientas
-- **Control Debian conectado:** usar primero una operación tipada, examinada y adecuada al objetivo. Las operaciones de ticket necesitan recoger su resultado. Para diagnóstico o terminal anfitrión, solo la capacidad autorizada disponible en la sesión; no asumir consola arbitraria ni root. Ver [02-control-debian.md](references/02-control-debian.md).
-- **Bibliotecario:** buscar por nombre exacto, breve, documento original, registrar una sola operación y verificar la lectura posterior. Ver [03-bibliotecario.md](references/03-bibliotecario.md).
-- **Portal autenticado / llavero:** LAB-AUTH y adaptador oficial; sesión vigente antes de iniciar otra; lectura mínima sin secretos; Thunderbird local para MFA cuando corresponda. **Antes de solicitar desbloqueo humano, consultar el puente TPM2 local** (`~/.local/libexec/lab-auth-tpm/lab_auth_tpm.py status`), el servicio `lab-auth-tpm-unlock.service` y metadatos de la colección correcta. El TPM desbloquea «Credenciales del laboratorio», no «Login». Una ventana «Unlock Login Keyring» no demuestra que LAB-AUTH esté bloqueado. Para JCCM, `ate_keyring_continuidad.py --check` con `jccm_ready=true` y `jccm_source=lab` evita pedir «Login». Para InfoJobs comprobar la colección LAB y el adaptador, sin reiniciar sesión por una ventana ajena. Ver [04-lab-auth.md](references/04-lab-auth.md).
-- **Grabación de procedimientos web:** BrowserLearn instalado localmente en Debian con navegador separado; elegirlo solo para aprender recorridos repetibles y después de verificar permisos, consentimiento y ocultación de datos. No es una función MCP nueva ni está incluido como binario en este plugin. Ver [16-procedimientos-especializados.md](references/16-procedimientos-especializados.md) y `acceso_webs/references/browserlearn-laboratorio.md`.
-- **Tarea de Educamos / Buscar Curro / ATE:** separar colector local, estado privado, informe saneado y entrega ChatGPT; usar evidencia por fase y no repetir colectores sin motivo. Ver [05-automatizaciones.md](references/05-automatizaciones.md).
-- **Interfaz gráfica, software y mantenimiento:** servicios systemd de usuario, ventanas propias, procesos y límites de la sesión; comprobación antes/después. Ver [06-escritorio-y-mantenimiento.md](references/06-escritorio-y-mantenimiento.md).
-- **Igor, Goose, Ollama, CDC y tutorial:** seleccionar agente solo si aporta una función realmente disponible y autorizada; preservar puentes de continuidad. Ver [07-agentes-y-cdc.md](references/07-agentes-y-cdc.md).
-- **Código, proyectos, publicación, recuperación:** GitHub es el registro del código público autorizado; Debian opera; el plugin es una distribución separada; Bibliotecario conserva decisiones. Ver [08-git-y-skills.md](references/08-git-y-skills.md), [09-rutas-y-fuentes.md](references/09-rutas-y-fuentes.md), [12-recuperacion.md](references/12-recuperacion.md).
-- **Error, bloqueo, autorización o riesgo:** diagnosticar la capa precisa, no repetir intentos ciegos. Ver [10-incidencias-y-seguridad.md](references/10-incidencias-y-seguridad.md).
-- **Diagnóstico y continuidad:** usar Doctor para observación sin efectos y Supervisor SQLite para operaciones con resultado incierto; nunca reintentar una escritura por un simple error de transporte. Ver [18-fiabilidad-y-recuperacion.md](references/18-fiabilidad-y-recuperacion.md).
-- **Políticas de agentes y gasto:** revisar configuración de Codex/Goose mediante preflight sin secretos; si conviene, utilizar el arranque local optativo y verificable, sin sustituir los comandos originales ni conectar proveedores externos. Ver [19-controles-agentes.md](references/19-controles-agentes.md).
+
+Consultar [capacidades y enrutamiento detallado](references/15-herramientas-y-capacidades.md) antes de elegir ejecutor.
+- Control Debian: preferir operación tipada autorizada, recoger tickets [02](references/02-control-debian.md); Bibliotecario: expediente exacto, lectura posterior [03](references/03-bibliotecario.md).
+- Autenticación: comprobar sesión, LAB-AUTH, puente TPM2 y colección correcta antes de pedir desbloqueo; [04](references/04-lab-auth.md). BrowserLearn solo para recorridos consentidos [16](references/16-procedimientos-especializados.md).
+- Automatizaciones: no repetir colector por fallo de entrega [05](references/05-automatizaciones.md); GUI y mantenimiento [06](references/06-escritorio-y-mantenimiento.md); Igor, Goose, Ollama y CDC [07](references/07-agentes-y-cdc.md).
+- Código, publicación y recuperación: [08](references/08-git-y-skills.md), [09](references/09-rutas-y-fuentes.md), [12](references/12-recuperacion.md).
+- Incidencias y permisos [10](references/10-incidencias-y-seguridad.md); Doctor, Supervisor y reconciliación [18](references/18-fiabilidad-y-recuperacion.md); agentes y gasto [19](references/19-controles-agentes.md).
 
 ## Relación con las diez skills originales
 No sustituirlas ni copiar sus manuales: **organizaciondeltrabajo** coordina fases y presupuesto; **ingenieria-fiable** especifica pruebas, diagnósticos y regresiones; **acceso_webs** gestiona modalidades de navegación y autenticación; **bibliotecario-memoria** impone recuperación y registro; **buscar-comparar-productos** resuelve compras sin construir históricos propios; **descubrir-skills**, **auditar-skills**, **crear-skills**, **integrar-skills** e **inventariar-skills** gestionan el ciclo de vida de capacidades. Esta habilidad actúa como **enrutador y manual de integración**, no como una undécima versión de las otras.
