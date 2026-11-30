@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.68
+# Gestor de Skills 0.4.69
+
+LAB-OPS: panel, vinculacion, aprendizaje, agentes, regresion diaria y archivo verificado.
 
 LAB-HOOKS: seguimiento local, verificacion de evidencias y agentes. Los hooks nativos requieren su propio entorno y confianza.
 
@@ -62,11 +64,11 @@ El empaquetador obtiene un commit exacto, valida los manifiestos y las once skil
 
 ```powershell
 $commit = git rev-parse HEAD
-python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.68.zip"
+python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.69.zip"
 python -m unittest discover -s tests -v
 ```
 
-También se crea `dist/gestor-de-skills-0.4.68.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
+También se crea `dist/gestor-de-skills-0.4.69.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
 
 ### Publicación y verificación
 

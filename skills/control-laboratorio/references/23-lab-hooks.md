@@ -10,7 +10,7 @@ ChatGPT normal: Control Debian registra automáticamente las llamadas MCP observ
 4. Si hay una llamada incierta, reconciliar su efecto antes de cualquier reintento. Los hashes de prefijo detectan cambios respecto a una línea base local, no son una firma externa inviolable. El observador puede tener huecos. Respetar límites de almacenamiento y no borrar evidencias automáticamente.
 
 ## Agentes
-- Codex: definiciones de 14 eventos instaladas localmente; comprobar estado efectivo y confianza con `/hooks`. No usar bypass ni editar archivos de confianza. Avisos de cierre limitados a uno por turno y solo para trabajos vinculados; sin bloqueo o continuación automática. Tokens solo si el evento los proporciona, no equivalen a coste.
+- Codex: 14 eventos aprobados y probados con Codex nativo 0.171.0 y proveedor simulado local aislado; comprobar de nuevo tras cambios; comprobar estado efectivo y confianza con `/hooks`. No usar bypass ni editar archivos de confianza. Avisos de cierre limitados a uno por turno y solo para trabajos vinculados; sin bloqueo o continuación automática. Tokens solo si el evento los proporciona, no equivalen a coste.
 - Goose: complemento de hooks en el proyecto local, y observación de su MCP existente. Distinguir llamadas reales del MCP, pruebas nativas con proveedor simulado y uso real de un modelo. No cambiar proveedor o habilitar gasto por defecto.
 - Igor: instrumentación de su canal existente, sin ampliar operaciones permitidas. Las entradas y salidas observadas no acreditan por sí solas la corrección del resultado.
 - No asumir que una nueva herramienta del servidor está visible en un chat abierto ni que Work/Free tienen idénticas capacidades.
