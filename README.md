@@ -1,4 +1,4 @@
-# Gestor de Skills 0.4.66
+# Gestor de Skills 0.4.67
 
 Repositorio canónico independiente para skills transversales de ChatGPT y Codex.
 
@@ -14,6 +14,8 @@ Complemento privado con once skills especializadas. [Índice de activación y pr
 - `buscar-comparar-productos`: búsquedas desde Debian y comprobación opcional de descuentos mediante históricos públicos, sin base propia.
 - `ingenieria-fiable`: planificación, diagnóstico y verificación; incorpora el verificador estático y la nueva prueba de reparación antes/después vinculada a huellas SHA-256 de archivos; ambas son herramientas propias sin dependencias de terceros.
 - `bibliotecario-memoria`: recuperación y registro conservador de hitos, con recibos de traspaso entre agentes que no convierten autorizaciones antiguas en permisos vigentes.
+
+**Candidata 0.4.67:** corrige la derivación BrowserLearn, reduce lecturas innecesarias y añade consulta transversal de pendientes. Verificación conductual en chats nuevos pendiente.
 
 **Novedades 0.4.66:** procedimiento permanente de apertura de chats ChatGPT y recuperación verificable de respuestas. La edición privada 0.4.65 se reserva para el piloto L4-R y no se publica con sus marcadores.
 
@@ -58,11 +60,11 @@ El empaquetador obtiene un commit exacto, valida los manifiestos y las once skil
 
 ```powershell
 $commit = git rev-parse HEAD
-python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.66.zip"
+python scripts/package_plugin.py --commit $commit --output "dist/gestor-de-skills-0.4.67.zip"
 python -m unittest discover -s tests -v
 ```
 
-También se crea `dist/gestor-de-skills-0.4.66.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
+También se crea `dist/gestor-de-skills-0.4.67.zip.sha256.json`, que registra el commit, la versión y los SHA-256 del ZIP y de cada archivo incluido. `dist/` es un artefacto local y no debe incorporarse al repositorio.
 
 ### Publicación y verificación
 

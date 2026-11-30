@@ -1,12 +1,12 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.9
+version: 0.5.10
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
 ## Coordinación para operaciones de nuestro laboratorio
-Si la consulta se refiere al Firefox/BrowserLearn de Debian, InfoJobs o un portal ya operado en el laboratorio, abrir también [control-laboratorio](../control-laboratorio/SKILL.md) antes de diagnosticar: la skill de web elige el método de acceso, la de control acredita herramientas, límites y procedimiento local. Si se retoma un incidente anterior, abrir además [bibliotecario-memoria](../bibliotecario-memoria/SKILL.md) y recuperar el expediente. No extender esta regla a consultas web externas sin relación con el laboratorio.
+En nuestro contexto, toda comprobación operativa de BrowserLearn (emparejamiento Firefox incluso en solo lectura) exige leer también el manifiesto de control-laboratorio aunque no se mencione Debian, salvo otro entorno explícito. Si la consulta se refiere al Firefox/BrowserLearn de Debian, InfoJobs o un portal ya operado en el laboratorio, abrir también [control-laboratorio](../control-laboratorio/SKILL.md) antes de diagnosticar: la skill de web elige el método de acceso, la de control acredita herramientas, límites y procedimiento local. Si se retoma un incidente anterior, abrir además [bibliotecario-memoria](../bibliotecario-memoria/SKILL.md) y recuperar el expediente. No extender esta regla a consultas web externas sin relación con el laboratorio.
 
 
 ## Propósito

@@ -58,4 +58,20 @@ class TestKnowledgeStatus(unittest.TestCase):
   p=m.pending(self.db,'w')
   self.assertEqual(p['blocked_count'],1)
   self.assertEqual(p['open_count'],0)
+ def test_pages_no_writes(self):
+  with closing(sqlite3.connect(self.db)) as c:
+   c.executescript("ALTER TABLE jobs ADD COLUMN title TEXT; ALTER TABLE jobs ADD COLUMN status TEXT; UPDATE jobs SET title='Fixture',status='active'; INSERT INTO jobs VALUES ('z',0,'Empty','closed');")
+   c.commit()
+  before=self.db.read_bytes()
+  a=m.overview(self.db,1,0)
+  b=m.overview(self.db,1,a['next_offset'])
+  self.assertEqual(a['total_jobs'],2)
+  self.assertEqual(a['jobs'][0]['pending']['open_count'],1)
+  self.assertEqual(b['jobs'][0]['pending']['open_count'],0)
+  self.assertIsNone(b['next_offset'])
+  self.assertEqual(before,self.db.read_bytes())
+ def test_invalid_page(self):
+  for kwargs in ({'offset':-1},{'limit':0},{'action_limit':0}):
+   with self.assertRaises(ValueError):m.overview(self.db,**kwargs)
+
 if __name__=='__main__':unittest.main()

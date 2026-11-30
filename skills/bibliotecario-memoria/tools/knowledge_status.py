@@ -150,3 +150,31 @@ def transition(db_path,work,source_revision,source_ordinal,status,evidence_revis
         c.commit()
         return {"status":"saved","action_state":status,"source_revision":source_revision,
                 "evidence_revision":evidence_revision}
+
+def overview(db_path, limit=20, offset=0, action_limit=10):
+    """Paged read-only review of actual work IDs, never a guessed ID."""
+    if type(limit) is not int or not 1<=limit<=100 or type(offset) is not int or offset<0:
+        raise ValueError("invalid_page")
+    if type(action_limit) is not int or not 1<=action_limit<=100:
+        raise ValueError("invalid_limit")
+    with closing(_connect(db_path,True)) as c:
+        total=c.execute("SELECT count(*) FROM jobs").fetchone()[0]
+        jobs=c.execute("SELECT id,title,status FROM jobs ORDER BY id LIMIT ? OFFSET ?",(limit,offset)).fetchall()
+    rows=[]
+    for work,title,status in jobs:
+        try:
+            result=pending(db_path,work,action_limit)
+        except (ValueError,sqlite3.Error) as exc:
+            result={"status":"error","error_type":type(exc).__name__}
+        rows.append({"id":work,"title":title,"job_status":status,"pending":result})
+    return {"total_jobs":total,"offset":offset,"next_offset":offset+len(rows) if offset+len(rows)<total and rows else None,"jobs":rows}
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description="Read-only pending work overview")
+    parser.add_argument("database")
+    parser.add_argument("--limit",type=int,default=20)
+    parser.add_argument("--offset",type=int,default=0)
+    parser.add_argument("--action-limit",type=int,default=10)
+    args=parser.parse_args()
+    print(json.dumps(overview(args.database,args.limit,args.offset,args.action_limit),ensure_ascii=False))

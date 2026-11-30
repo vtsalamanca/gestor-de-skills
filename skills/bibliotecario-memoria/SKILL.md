@@ -1,9 +1,12 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.12
+version: 0.3.13
 ---
 # Bibliotecario — memoria y documentación
+
+## Consulta transversal de pendientes
+Si no se nombra expediente, no inventar ID ni llamar a continuidad con uno arbitrario. Consultar la vista paginada de trabajos y pendientes mediante tools/knowledge_status.py; completar páginas o declarar cobertura parcial. En Debian, ejecutar desde el repositorio canónico: `python3 skills/bibliotecario-memoria/tools/knowledge_status.py $HOME/bibliotecario-piloto/piloto.sqlite3 --limit 20 --offset 0`. Usar next_offset hasta null; informar errores y acciones truncadas.
 
 ## Recuperación de procedimientos operativos
 Para recuperar un procedimiento de EducamosCLM, InfoJobs, BrowserLearn o un servicio del laboratorio, además de esta habilidad, leer [control-laboratorio](../control-laboratorio/SKILL.md) y su referencia operativa pertinente, aunque la consulta sea de solo lectura. Si la tarea consiste en continuar un incidente web, leer [acceso_webs](../acceso_webs/SKILL.md). Una consulta de memoria o aprendizaje conceptual que no pide operar ni recuperar un procedimiento de servicio no requiere esas lecturas adicionales.
