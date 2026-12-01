@@ -1,14 +1,15 @@
 ---
 name: buscar-comparar-productos
-description: Investiga y compara productos físicos con búsquedas reales desde Debian, leyendo fichas actuales de comercios, verificando precio, modelo, stock, requisitos y envío; distingue ofertas confirmadas, pendientes, agotadas y bloqueos.
+description: Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.9"
+  version: "0.3.10"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
 
 ## Activación
-Usar cuando se pida encontrar, comprar, elegir o comparar productos, precios, ofertas o reacondicionados, especialmente con presupuesto, condiciones de envío o garantía. Reutilizar preferencias ya dadas. Coordinar con `organizaciondeltrabajo`, `acceso_webs` e `ingenieria-fiable` si están disponibles. No es suficiente responder desde un índice web; abrir las fichas individuales.
+Activar ante una solicitud de **búsqueda real, comparación de ofertas, verificación de precios actuales o históricos, stock o condiciones de compra**, aunque no se mencione Debian. Leer este manifiesto antes de buscar; por ejemplo, «busca un robot aspirador fregador en oferta y verifica precios históricos». La explicación general de qué significa reacondicionado no activa esta habilidad. La búsqueda no autoriza comprar.
+Reutilizar preferencias ya dadas. Para trabajo no trivial añadir `organizaciondeltrabajo`; usar `acceso_webs` si se necesita resolver acceso a una fuente, `ingenieria-fiable` solo para cambios de software y `control-laboratorio` cuando se opere en Debian. Si Debian no está disponible, usar búsquedas web gratuitas y fichas individuales accesibles; informar cobertura y no declarar ejecutor Debian utilizado. No es suficiente responder desde un índice web; abrir las fichas individuales. En modo solo lectura no ejecutar recolectores que escriban informes ni iniciar sesión. El histórico no se inventa: distinguir observado, fuente inaccesible y no verificado.
 
 ## Requisitos y decisiones
 1. Extraer categoría, palabras de búsqueda, restricciones obligatorias, presupuesto **total**, destino general (sin pedir dirección exacta), urgencia, estado nuevo/reacondicionado y tiendas solicitadas.

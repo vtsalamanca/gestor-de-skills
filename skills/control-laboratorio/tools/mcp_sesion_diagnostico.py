@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 SERVICE="control-debian-sustituto.service"
 PATTERNS={
  "session":r"session terminat|session expired|session close",
+ "initialization":r"not initialized|initialization failed|invalid_initialize_result|notifications/initialized",
  "transport":r"connection reset|connection closed|transport error|broken pipe",
  "service_error":r"traceback|exception|error|failed",
  "reconnect":r"reconnect|tunnel.*connect",
@@ -24,9 +25,24 @@ def run(args,timeout=8):
 def classify(active,observed_error):
     if active is False:return "server_unavailable"
     if active is None:return "insufficient_evidence"
-    if observed_error in ("session-terminated","timeout"):
+    if observed_error in ("session-terminated","timeout","not-initialized"):
         return "client_or_transport_suspected"
     return "service_running_no_end_to_end_proof"
+
+def recovery_decision(observed_error,health="unknown",operation="unknown",effect="unknown",attempts=0):
+    """Pure recommendation; never dispatches, replays or grants permission."""
+    if observed_error not in ("none","not-initialized","session-terminated","timeout","denied"):raise ValueError("invalid error")
+    if health not in ("unknown","returned","unavailable") or operation not in ("read_only","effectful","unknown") or effect not in ("unknown","confirmed","not_applied") or type(attempts) is not int or attempts<0:raise ValueError("invalid recovery evidence")
+    if effect=="confirmed":decision="effect_confirmed_do_not_replay"
+    elif observed_error=="denied":decision="review_scope_no_retry"
+    elif observed_error=="none":decision="no_recovery_needed"
+    elif health=="unknown":decision="probe_health_once"
+    elif health=="unavailable":decision="client_transport_blocked"
+    elif operation!="read_only":decision="reconcile_effect_no_automatic_replay"
+    elif attempts>=1:decision="retry_limit_reached"
+    else:decision="retry_verified_read_once"
+    return {"decision":decision,"automatic_execution":False,"automatic_write_retry":False,
+            "health_is_end_to_end_proof":False,"requires_current_scope":True}
 
 def diagnose(observed_error="none",runner=run):
     _,txt=runner(["systemctl","--user","show",SERVICE,
@@ -46,7 +62,12 @@ def diagnose(observed_error="none",runner=run):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--observed-error",choices=("none","session-terminated","timeout"),default="none")
+    p.add_argument("--observed-error",choices=("none","session-terminated","timeout","not-initialized","denied"),default="none")
+    p.add_argument("--health",choices=("unknown","returned","unavailable"),default="unknown")
+    p.add_argument("--operation",choices=("read_only","effectful","unknown"),default="unknown")
+    p.add_argument("--effect",choices=("unknown","confirmed","not_applied"),default="unknown")
+    p.add_argument("--attempts",type=int,default=0)
     args=p.parse_args()
-    print(json.dumps(diagnose(args.observed_error),ensure_ascii=False,indent=2))
+    result=diagnose(args.observed_error);result["recovery"]=recovery_decision(args.observed_error,args.health,args.operation,args.effect,args.attempts)
+    print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=="__main__":main()

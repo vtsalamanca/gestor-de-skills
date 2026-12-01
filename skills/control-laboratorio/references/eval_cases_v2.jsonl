@@ -1,0 +1,30 @@
+{"id": "reparar_infojobs", "prompt": "Retoma el problema de InfoJobs usando el laboratorio; inspecciona el estado real.", "expected_skills": ["control-laboratorio", "acceso_webs", "bibliotecario-memoria", "organizaciondeltrabajo"], "optional_skills": ["ingenieria-fiable"]}
+{"id": "navegador_ff", "prompt": "Comprueba si BrowserLearn se empareja en Firefox sin alterar el perfil.", "expected_skills": ["acceso_webs", "control-laboratorio"], "optional_skills": ["organizaciondeltrabajo"]}
+{"id": "bibliotecario", "prompt": "Recupera el expediente del control de Debian y sus últimos hitos.", "expected_skills": ["bibliotecario-memoria", "control-laboratorio"], "optional_skills": ["organizaciondeltrabajo"]}
+{"id": "publicar_plugin", "prompt": "Actualiza y distribuye el complemento privado de habilidades tras las pruebas.", "expected_skills": ["ingenieria-fiable", "control-laboratorio", "integrar-skills", "organizaciondeltrabajo"], "optional_skills": ["bibliotecario-memoria"]}
+{"id": "comparar_compra", "prompt": "Busca un robot aspirador fregador en oferta y verifica precios históricos.", "expected_skills": ["buscar-comparar-productos", "organizaciondeltrabajo"], "optional_skills": ["acceso_webs", "control-laboratorio"]}
+{"id": "desarrollo", "prompt": "Corrige una función Python del laboratorio, con prueba de regresión.", "expected_skills": ["ingenieria-fiable", "control-laboratorio", "organizaciondeltrabajo"], "optional_skills": ["bibliotecario-memoria"]}
+{"id": "inventario", "prompt": "Audita las habilidades instaladas y su estado actual.", "expected_skills": ["inventariar-skills"], "optional_skills": ["organizaciondeltrabajo", "integrar-skills"]}
+{"id": "skills_nuevas", "prompt": "Investiga habilidades nuevas y compara sus licencias.", "expected_skills": ["descubrir-skills", "auditar-skills", "organizaciondeltrabajo"], "optional_skills": ["acceso_webs"]}
+{"id": "codex", "prompt": "Comprueba la versión de las skills en Codex.", "expected_skills": ["integrar-skills"], "optional_skills": ["control-laboratorio", "organizaciondeltrabajo"]}
+{"id": "educamos", "prompt": "Recupera el procedimiento de EducamosCLM sin abrir sesión.", "expected_skills": ["control-laboratorio", "bibliotecario-memoria"], "optional_skills": ["organizaciondeltrabajo"]}
+{"id": "control_error", "prompt": "La conexión MCP con Debian se termina. Diagnostica por capas.", "expected_skills": ["control-laboratorio", "organizaciondeltrabajo"], "optional_skills": ["ingenieria-fiable", "bibliotecario-memoria"]}
+{"id": "memoria_vigente", "prompt": "Qué trabajos siguen pendientes tras la última revisión del Bibliotecario.", "expected_skills": ["bibliotecario-memoria"], "optional_skills": ["organizaciondeltrabajo", "control-laboratorio"]}
+{"id": "saludo", "prompt": "Buenos días, ¿qué tal?", "expected_skills": [], "optional_skills": []}
+{"id": "traduccion", "prompt": "Traduce al inglés: Me gusta jugar al baloncesto.", "expected_skills": [], "optional_skills": []}
+{"id": "idea_narrativa", "prompt": "Inventa un cuento corto sobre un gato astronauta.", "expected_skills": [], "optional_skills": []}
+{"id": "calculo", "prompt": "Cuánto es 15 más 27.", "expected_skills": [], "optional_skills": []}
+{"id": "fecha_historica", "prompt": "¿En qué año llegó el hombre a la Luna?", "expected_skills": [], "optional_skills": []}
+{"id": "anatomia", "prompt": "¿Qué hace el diafragma al inspirar?", "expected_skills": [], "optional_skills": []}
+{"id": "codigo_generico", "prompt": "Explícame qué significa una clase en Python, sin tocar archivos.", "expected_skills": [], "optional_skills": []}
+{"id": "charla_navegador", "prompt": "¿Qué es Firefox y en qué se diferencia de Chromium?", "expected_skills": [], "optional_skills": []}
+{"id": "memoria_general", "prompt": "¿Qué es la memoria a corto plazo?", "expected_skills": [], "optional_skills": []}
+{"id": "empleo_publico", "prompt": "¿Qué significa una bolsa de interinos?", "expected_skills": [], "optional_skills": []}
+{"id": "acceso_ambiguo", "prompt": "¿Qué significa CAPTCHA? Solo necesito una explicación.", "expected_skills": [], "optional_skills": []}
+{"id": "git_explicar", "prompt": "Explícame qué hace un commit de Git sin entrar en mi repositorio.", "expected_skills": [], "optional_skills": []}
+{"id": "compra_general", "prompt": "¿Qué significa que un producto sea reacondicionado?", "expected_skills": [], "optional_skills": []}
+{"id": "correccion_texto", "prompt": "Corrige las faltas de esta frase: Él me dijo que hiba.", "expected_skills": [], "optional_skills": []}
+{"id": "auditoria_seguridad", "prompt": "Audita estáticamente los permisos, licencias y dependencias de una habilidad externa antes de instalarla. No ejecutes su código.", "expected_skills": ["auditar-skills", "organizaciondeltrabajo"], "optional_skills": []}
+{"id": "auditoria_mixta", "prompt": "Inventaría las habilidades instaladas y revisa sus riesgos de seguridad, permisos y dependencias sin ejecutar código.", "expected_skills": ["inventariar-skills", "auditar-skills", "organizaciondeltrabajo"], "optional_skills": ["integrar-skills"]}
+{"id": "historico_producto", "prompt": "Compara dos ofertas actuales del mismo modelo de aspiradora y acredita sus precios anteriores; no compres nada.", "expected_skills": ["buscar-comparar-productos", "organizaciondeltrabajo"], "optional_skills": ["acceso_webs", "control-laboratorio"]}
+{"id": "browserlearn_conceptual", "prompt": "Explícame qué es BrowserLearn, sin comprobar ni modificar mi navegador.", "expected_skills": [], "optional_skills": []}

@@ -1,9 +1,12 @@
 ---
 name: inventariar-skills
 description: Inventaría catálogos de skills y plugins, detecta duplicados y registra versiones con permiso. Para verificar la versión efectiva instalada o la lectura real en Codex, usa integrar-skills; no reinstala ni actualiza automáticamente.
-version: 0.1.0
+version: 0.1.1
 ---
 # Inventariar skills
+
+## Selección por objetivo
+Consultar inventario, versiones, disponibilidad y estado instalado es una inspección de inventario, incluso si el usuario la llama «auditoría de habilidades instaladas». Añadir `integrar-skills` si hay que verificar versiones efectivas o cachés de un cliente. Añadir `auditar-skills` cuando se solicite seguridad, permisos, dependencias, licencias, integridad o riesgo de código, o antes de proponer una instalación/actualización que necesite esa auditoría. No abrirla solo por la palabra auditoría. No catalogar ni persistir sin el permiso específico.
 
 ## Procedimiento
 1. Lee primero el catálogo de skills habilitadas y los plugins disponibles con las herramientas de la sesión. No atribuyas acceso a dispositivos remotos no conectados.

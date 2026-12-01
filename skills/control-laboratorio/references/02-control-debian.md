@@ -20,6 +20,13 @@ Preflight → lectura/estado → diagnóstico causal → decisión y autorizaci�
 
 La homologación histórica de 35/43/56/76/82 herramientas sirve para rastrear avances, **no** certifica que esa cifra esté expuesta en la sesión actual. Si la función no aparece, diagnosticar conexión y catálogo antes de cambiar código. No instalar otro túnel por defecto.
 
+## Recuperación de inicialización MCP (sin reiniciar ni repetir escrituras)
+1. Si el cliente devuelve «MCP server is not initialized», «Session terminated» o timeout, distinguir respuesta del cliente de la ejecución local. Registrar clase de error, operación, momento y estado observable; no declarar caída del servidor.
+2. Descubrir catálogo vigente y realizar **una** consulta tipada e inocua de salud (`debian_host_connection_health` si está disponible). Si no responde, parar esa ruta; revisar cliente/conexión autorizada y continuar por otro canal legítimo solo para diagnóstico. No fabricar paquetes de inicialización ni eludir permisos.
+3. Si responde, comprobar el efecto anterior (identificador de conversación, recibo, ticket, lectura de estado) y alcance real. Un fallo de lectura puede repetirse una vez tras comprobación positiva de salud. Una escritura, un gesto, un envío, un registro o una operación desconocida **no** se repiten automáticamente: reconciliar primero su efecto y aplicar las autorizaciones específicas. Una segunda incidencia se declara bloqueo de esa operación.
+4. Usar `tools/mcp_sesion_diagnostico.py --observed-error not-initialized` para separar servidor y cliente. La decisión de recuperación es una recomendación pura, no ejecuta herramientas ni concede permisos. No reiniciar servicios activos por un error de sesión aislado.
+5. Conservar evidencia de recuperación real y separar fallos de transporte de ausencia de lecturas; no cambiar el denominador de una evaluación a posteriori.
+
 ## Casos de fallo y qué significa cada uno
 - **Tool missing:** catálogo no montado; comprobar plugin/conector y sesión actual.
 - **Permission denied / Operation unavailable:** permiso, política local, perfil o validación concreta; explicar la capa si hay evidencia y nunca inventar que la plataforma fue responsable.

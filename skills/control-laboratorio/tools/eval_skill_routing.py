@@ -33,6 +33,11 @@ def load_cases(path):
             raise ValueError("invalid_expectation")
         if len(set(item["expected_skills"]))!=len(item["expected_skills"]):
             raise ValueError("duplicate_expectation")
+        optional=item.get("optional_skills",[])
+        if (not isinstance(optional,list) or not all(isinstance(x,str) and x.strip() for x in optional)
+                or len(set(optional))!=len(optional) or set(optional)&set(item["expected_skills"])):
+            raise ValueError("invalid_optional_expectation")
+        if not item["expected_skills"] and optional:raise ValueError("negative_case_optional")
         known.add(item["id"]);cases.append(item)
     if not cases:raise ValueError("empty_case_bank")
     return cases
@@ -79,7 +84,10 @@ def validate_trace(root, row):
 
 def score(cases,observations,expected_version=None,trace_root=None):
     expected={case['id']:set(case['expected_skills']) for case in cases}
+    optional={case["id"]:set(case.get("optional_skills",[])) for case in cases}
+    if any(optional[k]&expected[k] or (optional[k] and not expected[k]) for k in expected):raise ValueError("invalid_optional_expectation")
     found={}
+    blocked=set()
     seen_conversations=set()
     provenance=Counter()
     versions=Counter()
@@ -114,19 +122,26 @@ def score(cases,observations,expected_version=None,trace_root=None):
         versions[version]+=1
         if expected_version and version!=expected_version:
             version_mismatches.append(key)
+        state=row.get("transport_state","not_reported")
+        if state not in ("not_reported","operational","blocked"):raise ValueError("invalid_transport_state")
+        if state=="blocked":blocked.add(key)
         found[key]=set(row["selected_skills"])
-    tp=fp=fn=0
+    tp=fp=fn=optional_hits=unexpected=0
     details=[]
     for case in cases:
         key=case['id']
         if key not in found:continue
         selected=found[key];want=expected[key]
+        allowed=optional[key]
         tp+=len(want&selected);fp+=len(selected-want);fn+=len(want-selected)
+        optional_hits+=len(selected&allowed);unexpected+=len(selected-want-allowed)
         details.append({"id":key,"true_positive":sorted(want&selected),
-          "false_positive":sorted(selected-want),"false_negative":sorted(want-selected)})
+          "false_positive":sorted(selected-want),"false_negative":sorted(want-selected),
+          "optional_selected":sorted(selected&allowed),"unexpected_selected":sorted(selected-want-allowed),
+          "transport_blocked":key in blocked})
     all_observed=len(found)==len(cases)
     independently_verified=(provenance.get("verified_tool_trace",0)==len(cases)
-                           and len(cases)>0 and not version_mismatches)
+                           and len(cases)>0 and not version_mismatches and not blocked)
     status=("not_evaluated" if not found else
             "measured" if independently_verified else
             "reported_partial" if not provenance.get("verified_tool_trace",0) else
@@ -139,11 +154,58 @@ def score(cases,observations,expected_version=None,trace_root=None):
       "attestation_note":"The trace source must be independently trusted; a matching SHA256 alone cannot attest ChatGPT provenance.",
       "unobserved":sorted(set(expected)-set(found)),
       "TP":tp,"FP":fp,"FN":fn,
+      "role_aware":{"required_observed":tp,"required_missing":fn,"optional_selected":optional_hits,
+                    "unexpected_selected":unexpected,"precision":round((tp+optional_hits)/(tp+optional_hits+unexpected),3) if tp+optional_hits+unexpected else None,
+                    "recall":round(tp/(tp+fn),3) if tp+fn else None,
+                    "transport_blocked_cases":sorted(blocked),"blocked_expected_missing":sum(len(expected[k]-found[k]) for k in blocked)},
       "precision":round(tp/(tp+fp),3) if tp+fp else None,
       "recall":round(tp/(tp+fn),3) if tp+fn else None,
       "all_cases_observed":all_observed,
       "status":status,
       "case_details":details}
+
+def score_marker_receipts(cases,submissions,receipts):
+    """Score observations after a separate private receipt verifier checks them.
+    This pure function cannot attest input provenance or prove no skill read.
+    The historical scorer stays independent of this receipt-only measure.
+    """
+    required={c["id"]:set(c["expected_skills"]) for c in cases}
+    optional={c["id"]:set(c.get("optional_skills",[])) for c in cases}
+    if not cases or len(required)!=len(cases) or any(required[k]&optional[k] or (optional[k] and not required[k]) for k in required):
+        raise ValueError("invalid receipt bank")
+    ids=set();refs=set();observations=[];states={}
+    for s in submissions:
+        key=s["id"];ref=s["conversation"]
+        if key not in required or key in ids or not isinstance(ref,str) or not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",ref) or ref in refs:
+            raise ValueError("nonindependent receipt submission")
+        if s.get("protocol")!="explicit_receipt":raise ValueError("nonuniform receipt protocol")
+        state=s["state"]
+        if state not in ("response_completed","response_completed_partial","submitted_generating"):
+            raise ValueError("invalid receipt response state")
+        transport=s.get("transport_state","not_reported")
+        if transport not in ("not_reported","operational","blocked"):raise ValueError("invalid transport_state")
+        selected=receipts.get(key,[])
+        if not isinstance(selected,list) or not all(isinstance(n,str) and n.strip() for n in selected) or len(set(selected))!=len(selected):
+            raise ValueError("invalid receipt set")
+        observations.append({"id":key,"selected_skills":selected,"evidence":"receipt input; provenance checked separately","observation_kind":"unverified","transport_state":transport})
+        states[key]=state;ids.add(key);refs.add(ref)
+    if not set(receipts)<=ids:raise ValueError("unreconciled receipt")
+    report=score(cases,observations)
+    role=report["role_aware"]
+    total=sum(map(len,required.values()))
+    observed=role["required_observed"]
+    role["required_total_bank"]=total
+    role["required_not_observed_in_bank"]=total-observed
+    role["coverage_against_bank"]=round(observed/total,3) if total else None
+    return {"state":"receipt_observations_only","cases":len(cases),"submitted":len(ids),
+            "completed":sum(v.startswith("response_completed") for v in states.values()),
+            "remaining":len(cases)-len(ids),"total_receipts":sum(len(v) for v in receipts.values()),
+            "role_aware":role,"case_details":report["case_details"],
+            "unsubmitted":sorted(set(required)-ids),
+            "negative_submissions":sum(not required[k] for k in ids),
+            "negative_with_receipts":sum(not required[k] and bool(receipts.get(k)) for k in ids),
+            "native_activation_verified":False,
+            "note":"Receipt input only; absence is not proof of no read, transport blocks remain in denominator."}
 
 def main():
     p=argparse.ArgumentParser()

@@ -1,6 +1,6 @@
 # Índice operativo del Gestor de Skills (punto de entrada ligero)
 
-**Vigente:** 2026-11-29 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
+**Revisión:** 2026-12-01 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
 
 ## Algoritmo de entrada (30 segundos, sin cargar manuales enteros)
 1. Identificar la tarea y su proyecto exacto; cargar `organizaciondeltrabajo` si no es trivial.
@@ -12,17 +12,17 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.32 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.14 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `organizaciondeltrabajo` | 0.2.33 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.15 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.14 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.1 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
-| `acceso_webs` | 0.5.11 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
-| `buscar-comparar-productos` | sin versión individual | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
+| `acceso_webs` | 0.5.12 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
+| `buscar-comparar-productos` | 0.3.10 | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
 | `descubrir-skills` | sin versión individual | Buscar alternativas de habilidades | `skills/descubrir-skills/SKILL.md` | L0 |
 | `auditar-skills` | sin versión individual | Seguridad/coste/licencia de habilidades | `skills/auditar-skills/SKILL.md` | L0 |
 | `crear-skills` | sin versión individual | Diseñar habilidad y tests | `skills/crear-skills/SKILL.md` | L0 |
 | `integrar-skills` | 0.1.1 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
-| `inventariar-skills` | 0.1.0 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
+| `inventariar-skills` | 0.1.1 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
 
 ## Conversaciones independientes
 Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-laboratorio` → [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md), más `acceso_webs` si procede. Apertura y respuesta visible acreditadas; extracción literal completa solo cuando se verifica.
@@ -32,15 +32,19 @@ Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-
 |---|---|---|
 | actualiza el complemento | `control-laboratorio` | `ingenieria-fiable` → `actualizar-skills.md` vigente |
 | publica el plugin sin ZIP manual | `ingenieria-fiable` | `publicacion-autonoma-complemento.md` |
-| repara BrowserLearn | `acceso_webs` | `ingenieria-fiable` + referencia BrowserLearn |
+| repara BrowserLearn | `acceso_webs` | `control-laboratorio` + `ingenieria-fiable` y referencia BrowserLearn |
+| comprueba emparejamiento BrowserLearn | `acceso_webs` | `control-laboratorio` obligatorio; ingeniería si hay reparación de código |
 | entra en InfoJobs | `acceso_webs` | `control-laboratorio` + LAB-AUTH |
 | consulta Educamos | `control-laboratorio` | LAB-AUTH y automatizaciones |
 | busca oferta en Amazon | `buscar-comparar-productos` | comprobación de vendedor y precio real |
+| busca ofertas o histórico de precios | `buscar-comparar-productos` | fichas y fuente histórica; organización si no trivial |
 | continúa el trabajo pendiente | `organizaciondeltrabajo` | `bibliotecario-memoria` → buscar/brief |
 | qué hemos aprendido sobre FTS5 | `bibliotecario-memoria` | proyecto + procedencia + actualidad |
 | Control Debian da error | `control-laboratorio` | Doctor + diagnóstico por capas |
 | necesito una skill nueva | `descubrir-skills` | `auditar-skills`, luego `crear-skills` |
 | inventaría herramientas | `inventariar-skills` | autorización específica para escrituras |
+| audita estado instalado / versiones | `inventariar-skills` | integrar si verifica cliente; auditar solo si hay examen de riesgos |
+| audita seguridad y licencias | `auditar-skills` | inventariar si también se pide catálogo instalado |
 | comprueba versiones Codex | `integrar-skills` | marketplace/caché, lectura real |
 | redacta pruebas de regresión | `ingenieria-fiable` | tests rojo/verde y postcondición |
 
@@ -59,7 +63,7 @@ Si un flujo falla: diagnóstico por capa → solución comprobada → actualizac
 
 ## Evidencia de nuevas conversaciones y segundo ciclo de mejoras
 - El 23/11/2026 el titular aportó informes de **dos conversaciones nuevas**: una validación guiada y otra petición ordinaria de retomar InfoJobs. Ambas declararon selección pertinente y carga 0.4.56. Son **informes facilitados por el usuario**, no trazas MCP independientes accesibles desde el repositorio; valen como indicio L4 acotado, no como ensayo automatizado de 26 casos.
-- Banco actual: [26 casos positivos y negativos](eval_cases.jsonl); la herramienta [evaluador L4](../tools/eval_skill_routing.py) calcula precisión, recuperación y falsos positivos solo al recibir observaciones verificables. Sin observaciones indica `not_evaluated`.
+- Banco histórico: [26 casos positivos y negativos](eval_cases.jsonl). Banco prospectivo, 30 casos con roles explícitos: [eval_cases_v2.jsonl](eval_cases_v2.jsonl); la herramienta [evaluador L4](../tools/eval_skill_routing.py) calcula precisión, recuperación y falsos positivos solo al recibir observaciones verificables. Sin observaciones indica `not_evaluated`.
 - `brief.next_actions` es el historial; `brief.pending_knowledge` es la vista vigente. Cada resolución/sustitución/bloqueo requiere un hito posterior concreto, sin borrar checkpoint.
 - Alias de proyecto y asociaciones de archivos son datos locales privados; código canónico en `bibliotecario-memoria/tools/vinculos_contexto.py`. Nunca publicar rutas privadas o correos.
 - Reconciliaciones del Supervisor solo con prueba independiente; los `unknown` no se limpian mediante reintento. Copia y restauración de SQLite no certifican restauración VM.

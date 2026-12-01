@@ -11,8 +11,9 @@ class TestRutas(unittest.TestCase):
         for path in skills:
             name=path.parent.name
             self.assertIn(f'| `{name}` |',text)
-            m=re.search(r'^version: (\S+)',path.read_text(),re.M)
-            version=m.group(1) if m else 'sin versión individual'
+            header=path.read_text().split('---',2)[1]
+            m=re.search(r'^version: (\S+)',header,re.M) or re.search(r'^metadata:\n(?:  [^\n]+\n)*?  version: (\S+)',header,re.M)
+            version=m.group(1).strip(chr(34)).strip(chr(39)) if m else 'sin versión individual'
             self.assertIn(f'| `{name}` | {version} |',text)
     def test_router_scenarios_13(self):
         text=INDEX.read_text()

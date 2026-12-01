@@ -1,10 +1,16 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
-version: 0.2.14
+version: 0.2.15
 ---
 
 # Control del laboratorio — entrada principal
+
+## Entrada y dependencias obligatorias por intención
+- Una comprobación operativa de BrowserLearn (por ejemplo, emparejamiento Firefox sin alterar el perfil) requiere leer este manifiesto **y** `acceso_webs`, aunque no se diga Debian; no confundir con una explicación conceptual de Firefox o CAPTCHA.
+- Recuperar procedimiento o incidente de un servicio propio: añadir `bibliotecario-memoria`; si es web, añadir `acceso_webs`. Código, regresión o publicación: añadir `ingenieria-fiable`; para distribución del complemento, `integrar-skills`.
+- El especialista que inicia la tarea debe completar esas lecturas, no limitarse a citar los nombres. Si un manifiesto no está disponible, declarar dependencia pendiente, sin atribuirse lectura ni inventar permisos.
+- Si MCP devuelve "not initialized", aplicar la recuperación segura de la referencia de Control Debian enlazada más abajo. La salud de Debian no demuestra que la sesión del cliente esté inicializada.
 
 ## Delegación explícita al recuperar procedimientos
 En recuperación de EducamosCLM o InfoJobs abrir [bibliotecario-memoria](../bibliotecario-memoria/SKILL.md); para InfoJobs, Firefox o BrowserLearn abrir también [acceso_webs](../acceso_webs/SKILL.md). Para corrección de código o publicación autorizada abrir [ingenieria-fiable](../ingenieria-fiable/SKILL.md). Leer los manifiestos necesarios antes de actuar; no basta mencionar sus nombres ni inferir permisos. Mantener las demás tareas simples fuera de estas reglas.
