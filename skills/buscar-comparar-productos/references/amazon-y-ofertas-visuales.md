@@ -24,3 +24,13 @@ Pruebas de regresión en tests/test_amazon_visual.py: identidad y tamaño, enlac
 
 ## Inicio Firefox y cierre (0.3.11)
 Arranque explícito con perfil ESR comprobado; `LAB_FIREFOX_PROFILE` permite seleccionar otro perfil autorizado. Cerrar solo la pestaña nueva identificada por PID, ruta AT-SPI y URL.
+
+## Ejecución acotada en MCP
+
+Una búsqueda en tienda concreta usa `--tienda Amazon` y máximo 2 fichas inicialmente. Si la llamada MCP solo admite 15 s, no lanzar el comparador síncrono ni repetir un timeout. Usar ejecución local autorizada, acotada por `timeout`, con directorio nuevo por consulta, código de salida e informe. Recogerlos en el mismo turno; no prometer resultados posteriores ni usar informes de otra consulta.
+```bash
+d=$(mktemp -d /tmp/amazon-search.XXXXXX)
+nohup sh -c 'timeout -k 5s 180s python3 -u tools/buscar.py --tienda Amazon --perfil general --producto "$2" --presupuesto "$3" --max-fichas-por-tienda 2 --salida "$1/result" >"$1/log" 2>&1; echo $? >"$1/exit"' sh "$d" 'hub USB 3.0 4 puertos' 15 </dev/null >/dev/null 2>&1 &
+echo "$d PID=$!"
+```
+Consultar `exit` y `log` tras intervalos razonables; solo código 0 y `result.json` recién creado permiten leer `ofertas_actuales_verificadas`. Un límite local devuelve 124 y no autoriza reintento automático. Citar solo coincidencias completas; precio y stock no prueban todas las especificaciones ni envío. No interpolar texto no confiable como código shell. No iniciar otro navegador si hay sesión en uso.

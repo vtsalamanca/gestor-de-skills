@@ -11,3 +11,12 @@ class TestLaunch(unittest.TestCase):
         for change in ({"stock":None},{"stock":False},{"precio_eur":None,"precio_indice_eur":9.99},{"nombre_ficha":None},{"error_detalle":"HTTP_403"},{}):
             r=buscar.assess(dict(base,**change),15,profile="general")
             self.assertEqual(r["oferta_actual_verificada"],not change)
+    def test_amazon_only_never_queries_other_shops(self):
+        import buscar as b
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        a=SimpleNamespace(tienda='Amazon',perfil='general',producto='hub USB',presupuesto=15,destino='Toledo',visual_fallback=False,max_fichas_por_tienda=2)
+        with patch.object(b,'get',return_value=(None,'HTTP_403')) as g:
+            r=b.run(a)
+        self.assertEqual(g.call_count,1)
+        self.assertEqual({x['tienda'] for x in r['cobertura_tiendas']},{'Amazon'})

@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.11"
+  version: "0.3.12"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -21,6 +21,9 @@ Reutilizar preferencias ya dadas. Para trabajo no trivial añadir `organizaciond
 5. Comparar candidatos válidos, registrar descartes y restricciones; recomendar solamente si la información respalda esa decisión. No afirmar "el más barato de toda la web" con cobertura parcial.
 
 ## Ejecutor comprobado en Debian
+
+Si el usuario solicita una tienda concreta, pasar `--tienda Amazon` (o el comercio exacto admitido); no explorar otros comercios. Ante un límite MCP de 15 s, seguir [ejecución acotada y relectura](references/amazon-y-ofertas-visuales.md#ejecución-acotada-en-mcp). No finalizar sin recoger el resultado o un bloqueo real.
+
 Directorio: `/home/labgestor/proyectos/gestor-de-skills/skills/buscar-comparar-productos/`.
 Python 3.13 + `requests` disponible en Debian; no requiere navegadores nuevos ni APIs de pago.
 Comandos desde el host autorizado:

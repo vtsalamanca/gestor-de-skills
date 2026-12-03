@@ -563,8 +563,11 @@ def run(args, transport=None):
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     raw = []
     searches = []
+    only=getattr(args,"tienda",None)
+    shops=(only,) if only else ("Amazon","El Corte Inglés","MediaMarkt","PcComponentes","Fnac")
+    primary_shops=tuple(x for x in shops if x not in ("PcComponentes","Fnac"))
     queries = [f"portatil gaming rtx {gpu}" for gpu in args.gpus] if args.perfil=="portatil-gaming" else [args.producto]
-    for shop in ("Amazon","El Corte Inglés","MediaMarkt"):
+    for shop in primary_shops:
         for query in queries:
             url = ("https://www.amazon.es/s?" + urlencode({"k":query}) if shop=="Amazon" else
                    "https://www.elcorteingles.es/search/?" + urlencode({"s":query}) if shop=="El Corte Inglés" else
@@ -591,40 +594,42 @@ def run(args, transport=None):
     pc_verified=[]
     from urllib.parse import quote
     probe = args.producto if args.perfil=="general" else "portatil rtx 5050"
-    pc_url="https://www.pccomponentes.com/search/?query="+quote(probe)
-    pc_response,pc_err=get(session,pc_url,timeout=9)
-    from pccomponentes_adapter import search_cards
-    http_extraible=bool(pc_response and search_cards(pc_response.text))
-    senal=("HTTP_200_CON_DATOS" if http_extraible else
-           "HTTP_403_DESAFIO" if pc_err=="HTTP_403" else
-           "HTTP_200_SIN_DATOS" if pc_response else
-           "TRANSPORTE_FALLIDO")
-    plan=elegir_modalidad_publica(senal,args.visual_fallback)
-    if plan["metodo"]=="M20_HTTP_PUBLICO" and http_extraible:
-        pc_rows,pc_items,pc_verified=pccomponentes_por_http(session,pc_url,pc_response,args)
-        searches.extend(pc_rows)
-        raw.extend(pc_items)
-    elif plan["metodo"]=="M50_NAVEGADOR_VISUAL":
-        pc_rows,pc_items,pc_verified=pccomponentes_por_acceso_webs(queries,args)
-        for row in pc_rows:row["metodo_seleccionado"]="M50_NAVEGADOR_VISUAL"
-        searches.extend(pc_rows)
-        raw.extend(pc_items)
-    else:
-        searches.append({"tienda":"PcComponentes","consulta":probe,"url":pc_url,
-                         "resultado":pc_err or "EXTRACCION_NO_DEMOSTRADA",
-                         "metodo_seleccionado":plan.get("metodo"),
-                         "detalle_seleccion":plan["estado"]})
-    fnac_url="https://www.fnac.es/SearchResult/ResultList.aspx?Search="+quote(probe)
-    fnac_response,fnac_err=get(session,fnac_url,timeout=9)
-    searches.append({"tienda":"Fnac","consulta":probe,"url":fnac_url,
-                     "resultado":"RESPONDE_SIN_ADAPTADOR" if fnac_response else fnac_err})
+    if "PcComponentes" in shops:
+        pc_url="https://www.pccomponentes.com/search/?query="+quote(probe)
+        pc_response,pc_err=get(session,pc_url,timeout=9)
+        from pccomponentes_adapter import search_cards
+        http_extraible=bool(pc_response and search_cards(pc_response.text))
+        senal=("HTTP_200_CON_DATOS" if http_extraible else
+               "HTTP_403_DESAFIO" if pc_err=="HTTP_403" else
+               "HTTP_200_SIN_DATOS" if pc_response else
+               "TRANSPORTE_FALLIDO")
+        plan=elegir_modalidad_publica(senal,args.visual_fallback)
+        if plan["metodo"]=="M20_HTTP_PUBLICO" and http_extraible:
+            pc_rows,pc_items,pc_verified=pccomponentes_por_http(session,pc_url,pc_response,args)
+            searches.extend(pc_rows)
+            raw.extend(pc_items)
+        elif plan["metodo"]=="M50_NAVEGADOR_VISUAL":
+            pc_rows,pc_items,pc_verified=pccomponentes_por_acceso_webs(queries,args)
+            for row in pc_rows:row["metodo_seleccionado"]="M50_NAVEGADOR_VISUAL"
+            searches.extend(pc_rows)
+            raw.extend(pc_items)
+        else:
+            searches.append({"tienda":"PcComponentes","consulta":probe,"url":pc_url,
+                             "resultado":pc_err or "EXTRACCION_NO_DEMOSTRADA",
+                             "metodo_seleccionado":plan.get("metodo"),
+                             "detalle_seleccion":plan["estado"]})
+    if "Fnac" in shops:
+        fnac_url="https://www.fnac.es/SearchResult/ResultList.aspx?Search="+quote(probe)
+        fnac_response,fnac_err=get(session,fnac_url,timeout=9)
+        searches.append({"tienda":"Fnac","consulta":probe,"url":fnac_url,
+                         "resultado":"RESPONDE_SIN_ADAPTADOR" if fnac_response else fnac_err})
     unique={}
     for item in raw:
         unique.setdefault(item["url"], item)
     found=list(unique.values())
     # Cuotas de descubrimiento por GPU y tienda: evita explorar solo RTX 5060 caras.
     selected=[]
-    for shop in ("Amazon","El Corte Inglés","MediaMarkt"):
+    for shop in primary_shops:
         pool=[x for x in found if x["tienda"]==shop and
               storage_candidate_matches(args.producto or "",x.get("nombre_ficha") or x["nombre"])]
         quota=args.max_fichas_por_tienda
@@ -740,6 +745,7 @@ def md(report):
 def main(argv=None):
     p=argparse.ArgumentParser(description="Búsqueda autónoma de productos con comparación verificable, sin compra")
     p.add_argument("--perfil",choices=["portatil-gaming","general"],default="portatil-gaming")
+    p.add_argument("--tienda",choices=["Amazon","El Corte Inglés","MediaMarkt","PcComponentes","Fnac"],default=None,help="Limitar consultas al comercio solicitado")
     p.add_argument("--producto",default="portatil gaming",help="Necesario para perfil general")
     p.add_argument("--visual-fallback",action=argparse.BooleanOptionalAction,default=True,
                    help="Recuperar Amazon por AT-SPI y PcComponentes por Firefox ante bloqueo HTTP")
