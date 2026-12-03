@@ -320,6 +320,17 @@ def eci_detail(html):
             "envio_a_destino_verificado": False, "garantia_verificada": False}
 
 def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=True, profile="portatil-gaming", product_query="", must=()):
+    # A failed or untrusted detail is not evidence against the product.
+    # Do not inherit stock, prices or characteristics from the wrong/stale page.
+    if item.get("error_detalle"):
+        item.update(features(item.get("nombre") or ""))
+        item.update(nombre_ficha=None,precio_eur=None,stock=None,
+                    envio_a_destino_verificado=False,garantia_verificada=False,
+                    oferta_actual_verificada=False,incumplimientos=[],
+                    pendientes=["FICHA_NO_VERIFICADA","PRECIO","STOCK","COMPATIBILIDAD",
+                                "ENVIO_DESTINO_Y_COSTE_TOTAL","GARANTIA"],
+                    estado="CANDIDATO_PENDIENTE")
+        return item
     title = item.get("nombre_ficha") or item.get("nombre", "")
     values = features(title)
     direct = item.get("especificaciones_ficha", {})
@@ -857,6 +868,14 @@ def md(report):
         out+=["| Artículo | Tienda | Precio | GPU | RAM | SSD | Hz | Estado |","|---|---:|---|---:|---:|---:|---|"]
         for x in report["ofertas"]:
             out.append(f"| [{cell(x.get('nombre_ficha') or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('gpu') or '?'} | {x.get('ram_gb') or '?'} | {x.get('ssd_gb') or '?'} | {x.get('hz') or '?'} | {x['estado']} |")
+    if "candidatos_pendientes_revision" in report:
+        out+=["","## Pendientes de verificación (no descartados ni recomendados)",
+            "Los enlaces proceden del listado de Amazon; no acreditan acceso a la ficha, precio vigente, stock ni compatibilidad.",
+            "| Candidato | Ficha individual | Motivo de revisión | Datos pendientes |",
+            "|---|---|---|---|"]
+        for x in report.get("pendientes_destacados",[]):
+            out.append(f"| [{cell(x['nombre'])}]({x['url']}) | {'Intentada' if x['ficha_intentada'] else 'No consultada'} | {cell(x['motivo_revision'])} | {cell(', '.join(x['pendientes']))} |")
+        out.append(f"Pendientes totales: {len(report['candidatos_pendientes_revision'])}; destacados: {len(report.get('pendientes_destacados',[]))}. Todos se conservan en el JSON, separados de los descartes y las ofertas verificadas.")
     out+=["","## Histórico de precios"]
     for x in report["ofertas"]:
         h=x.get("historico_web",{})
@@ -910,9 +929,13 @@ def main(argv=None):
     report=run(a)
     dest.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     dest.with_suffix(".md").write_text(md(report),encoding="utf-8")
-    print(json.dumps({"resumen":{k:v for k,v in report.items() if k not in ("ofertas","cobertura_tiendas")},
+    print(json.dumps({"resumen":{k:v for k,v in report.items() if k not in ("ofertas","cobertura_tiendas","candidatos_pendientes_revision","pendientes_destacados")},
                       "resultado_json":str(dest.with_suffix(".json")),
                       "resultado_md":str(dest.with_suffix(".md")),
+                      "pendientes_destacados":[{"nombre":x["nombre"],"url":x["url"],
+                          "estado":x["estado"],"ficha_intentada":x["ficha_intentada"],
+                          "motivo_revision":x["motivo_revision"],"pendientes":x["pendientes"]}
+                          for x in report.get("pendientes_destacados",[])],
                       "ofertas_relevantes":[{"nombre":x["nombre"][:95],"tienda":x["tienda"],"precio_eur":x.get("precio_eur"),"estado":x["estado"],"pendientes":x["pendientes"],"url":x["url"]} for x in (report["ofertas_actuales_verificadas"] if "cobertura_comparacion" in report else report["ofertas"])[:10]]},
                      ensure_ascii=False,indent=2))
 if __name__=="__main__":

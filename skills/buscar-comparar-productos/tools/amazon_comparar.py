@@ -368,6 +368,38 @@ def run(args, core, transport=None, browser_factory=None):
     reason=("RESTRICCION" if stopped else "OBJETIVO_ALCANZADO" if len(verified)>=target
         else "LIMITE_TIEMPO" if time.monotonic()>=deadline else
         "LIMITE_INTENTOS" if len(checked)>=details_limit and remaining else "CANDIDATOS_AGOTADOS")
+    # Preserve the entire remaining pool, not just verified offers. An
+    # access failure or an unvisited page is uncertainty, not incompatibility.
+    inspected={x["id_producto"]:x for x in checked}
+    pending=[]
+    highlights=[]
+    unvisited_highlights=0
+    worst_verified=max((rank(x) for x in verified),default=None)
+    max_verified_price=max((x["precio_eur"] for x in verified),default=None)
+    for position,item in enumerate(pool,1):
+        row=inspected.get(item["id_producto"])
+        if row is not None and (row["oferta_actual_verificada"] or row["estado"]=="DESCARTADO"):
+            continue
+        pending_row={
+            "id_producto":item["id_producto"],"nombre":item["nombre"],"url":item["url"],
+            "tienda":"Amazon","estado":"CANDIDATO_PENDIENTE","posicion_preseleccion":position,
+            "ficha_intentada":row is not None,"oferta_actual_verificada":False,
+            "precio_indice_eur":item.get("precio_indice_eur"),
+            "precio_eur":row.get("precio_eur") if row else None,
+            "stock":row.get("stock") if row else None,
+            "motivo_revision":(row.get("error_detalle") or "DATOS_INSUFICIENTES") if row else reason,
+            "pendientes":row.get("pendientes",[]) if row else ["FICHA_NO_CONSULTADA"],
+        }
+        pending.append(pending_row)
+        p=item.get("precio_indice_eur")
+        # Show every attempted but unresolved finalist, plus up to target
+        # unvisited alternatives in rank order. Keep all other rows in JSON.
+        competitive=(len(verified)<target or worst_verified is None or rank(item)<worst_verified
+                     or (p is not None and max_verified_price is not None and p<max_verified_price))
+        if row is not None or (competitive and unvisited_highlights<target):
+            highlights.append(pending_row)
+            if row is None:
+                unvisited_highlights+=1
     catalog_complete=finish=="ULTIMA_PAGINA_ACREDITADA" and not partial_pages
     completeness=catalog_complete and len(verified)>=target and not stopped
     coverage={"paginas_extraidas":sum(bool(x.get("extraida")) for x in pages),
@@ -379,6 +411,8 @@ def run(args, core, transport=None, browser_factory=None):
         "fichas_leidas":sum(bool(x.get("nombre_ficha")) and not x.get("error_detalle") for x in checked),
         "fichas_no_consultadas_compatibles_o_dudosas":remaining,
         "objetivo_finalistas":target,"finalistas_verificados":len(verified),
+        "pendientes_revision_total":len(pending),"pendientes_destacados":len(highlights),
+        "pendientes_no_destacados":len(pending)-len(highlights),
         "fin_verificacion":reason,"comparacion_completa":completeness,
         "reanudacion_catalogo":resumed,
         "orden_preseleccion":"precio orientativo dentro del presupuesto, evidencia de compatibilidad y valoraciones disponibles; no prueba de mejor precio absoluto"}
@@ -391,6 +425,8 @@ def run(args, core, transport=None, browser_factory=None):
         "candidatos_pendientes":sum(x["estado"]=="CANDIDATO_PENDIENTE" for x in checked),
         "descartados":len(excluded)+sum(x["estado"]=="DESCARTADO" for x in checked),
         "cobertura_comparacion":coverage,"cobertura_tiendas":pages,"ofertas":checked,
-        "ofertas_actuales_verificadas":verified,"historico":history,
+        "ofertas_actuales_verificadas":verified,
+        "candidatos_pendientes_revision":pending,"pendientes_destacados":highlights,
+        "historico":history,
         "diagnostico_amazon":{"restricciones_observadas":restrictions,"bloqueo_general_no_demostrado":True,"fichas_seleccionadas_sin_consultar":remaining},
         "limitaciones":"La cobertura corresponde al listado de la consulta, no a todo Amazon; precio y existencias pueden variar. Envío al destino y garantía no inferidos."}

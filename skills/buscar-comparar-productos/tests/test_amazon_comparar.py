@@ -75,6 +75,49 @@ class ComparadorTests(unittest.TestCase):
         self.assertFalse(c["comparacion_completa"])
         self.assertEqual(c["fin_verificacion"],"RESTRICCION")
         self.assertEqual(len(s.calls),6)
+    def test_blocked_candidate_and_unvisited_finalists_are_visible(self):
+        s=Session(self.pages(),blocked=3)
+        r=buscar.run(args(finalistas_amazon=5),s)
+        pending=r["candidatos_pendientes_revision"]
+        ids={x["id_producto"]:x for x in pending}
+        blocked=ids["B000000003"]
+        self.assertEqual(blocked["estado"],"CANDIDATO_PENDIENTE")
+        self.assertEqual(blocked["motivo_revision"],"PROTECCION_WEB")
+        self.assertIsNone(blocked["precio_eur"])
+        self.assertIsNone(blocked["stock"])
+        self.assertTrue(blocked["ficha_intentada"])
+        self.assertFalse(ids["B000000004"]["ficha_intentada"])
+        self.assertEqual(ids["B000000004"]["motivo_revision"],"RESTRICCION")
+        self.assertNotIn("B000000030",ids)
+        self.assertIn("B000000003",{x["id_producto"] for x in r["pendientes_destacados"]})
+        self.assertIn("https://www.amazon.es/dp/B000000003",buscar.md(r))
+        self.assertIn("Pendientes de verificación",buscar.md(r))
+        self.assertEqual(len(s.calls),6)
+    def test_pending_candidates_do_not_count_as_verified_or_discarded(self):
+        s=Session(self.pages(),unavailable=(1,3))
+        r=buscar.run(args(finalistas_amazon=5),s)
+        verified={x["id_producto"] for x in r["ofertas_actuales_verificadas"]}
+        pending={x["id_producto"] for x in r["candidatos_pendientes_revision"]}
+        rejected={x["id_producto"] for x in r["ofertas"] if x["estado"]=="DESCARTADO"}
+        self.assertEqual(len(verified),5)
+        self.assertFalse(verified & pending)
+        self.assertFalse(rejected & pending)
+        self.assertEqual(len(pending),9)
+        self.assertEqual(r["cobertura_comparacion"]["pendientes_revision_total"],9)
+    def test_wrong_identity_cannot_supply_discard_evidence(self):
+        class WrongIdentity(Session):
+            def get(self,url,timeout,allow_redirects=True):
+                if "/s?" in url:
+                    return super().get(url,timeout,allow_redirects)
+                return Response("https://www.amazon.es/dp/B000000999",
+                    '<title>Hub USB 3.0 1XUSB3.0 + 3XUSB2.0</title><div id="availability">Agotado</div>')
+        r=buscar.run(args(finalistas_amazon=5),WrongIdentity([card(1)+END]))
+        row=r["ofertas"][0]
+        self.assertEqual(row["estado"],"CANDIDATO_PENDIENTE")
+        self.assertFalse(row["incumplimientos"])
+        self.assertIsNone(row["stock"])
+        self.assertFalse(row["oferta_actual_verificada"])
+        self.assertEqual(r["candidatos_pendientes_revision"][0]["motivo_revision"],"IDENTIDAD_DUDOSA")
     def test_page_limit_incomplete_even_with_ten(self):
         s=Session(self.pages())
         c=buscar.run(args(max_paginas_amazon=2),s)["cobertura_comparacion"]

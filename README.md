@@ -1,4 +1,4 @@
-# Gestor de Skills 0.4.94
+# Gestor de Skills 0.4.95
 
 Amazon: oferta actual solo con ficha, precio y stock contrastados; inicio ESR y cierre selectivo de pestañas corregidos.
 
