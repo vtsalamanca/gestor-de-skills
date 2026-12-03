@@ -241,7 +241,9 @@ def access_stop(code):
                     "BLOQUEADO_VISUAL_PROTECCION_NO_CONCLUYENTE",
                     "BLOQUEADO_VISUAL_ERROR_CERTIFICADO_TITULAR"}
 
-def get(session, url, timeout=13):
+def get(session, url, timeout=13, diagnostic=None):
+    if diagnostic is None:
+        diagnostic = {}
     allowed = urlsplit(url).hostname
     if allowed not in HOSTS:
         return None, "DOMINIO_NO_AUTORIZADO"
@@ -249,13 +251,17 @@ def get(session, url, timeout=13):
         response = session.get(url, timeout=timeout, allow_redirects=True)
     except requests.RequestException as e:
         return None, "RED:" + type(e).__name__
+    diagnostic["http_status"] = response.status_code
     if urlsplit(response.url).hostname not in HOSTS:
         return None, "REDIRECCION_NO_AUTORIZADA"
     if response.status_code != 200:
         return None, "HTTP_" + str(response.status_code)
     if challenge_url(response.url):
+        diagnostic["senal"] = "RUTA_DESAFIO"
         return None, "PROTECCION_WEB"
     evidence = challenge_evidence(response.text)
+    if evidence:
+        diagnostic["senal"] = evidence
     if evidence == "HTML_INDETERMINADO":
         return None, "PROTECCION_NO_CONCLUYENTE"
     if evidence:
@@ -337,7 +343,13 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
         text = normalize(title).lower()
         terms = [w.lower() for w in re.findall(r"[a-záéíóúüñ0-9]+",product_query,re.I)
                  if len(w)>3 and w.lower() not in {"para","gaming","con","de","color","negro"}]
-        if terms and sum(t in text for t in terms)*2<len(terms):
+        if requested_hub_ports(product_query) is not None:
+            match = hub_usb3_ports_match(product_query, title)
+            if match is False:
+                reasons.append("PUERTOS_USB3_INSUFICIENTES")
+            elif match is None:
+                unknown.append("NUMERO_PUERTOS_USB3_NO_VERIFICADO")
+        elif terms and sum(t in text for t in terms)*2<len(terms):
             reasons.append("NO_COINCIDE_BUSQUEDA")
         for required in must:
             if required.lower() not in text: unknown.append("REQUISITO_NO_VERIFICADO:"+required)
@@ -504,6 +516,36 @@ def amazon_verificar_ficha_visual(item, args, factory=None):
 
 
 
+_USB3 = r"usb\s*3(?:[.,][012])?\b"
+_PORTS = r"(?:puertos?|ports?)\b"
+
+def requested_hub_ports(query):
+    q = normalize(query or "").lower()
+    if not re.search(r"\b(?:hub|concentrador)\b", q) or not re.search(_USB3, q):
+        return None
+    m = re.search(r"\b(\d+)\s*[- ]?\s*" + _PORTS, q)
+    return int(m.group(1)) if m else None
+
+def hub_usb3_ports_match(query, title):
+    """True: count explicit; False: contradiction; None: no evidence."""
+    count = requested_hub_ports(query)
+    if count is None:
+        return None
+    t = normalize(title or "").lower()
+    patterns = (
+        r"\b(\d+)\s*(?:x|×)\s*" + _USB3,
+        r"\b(\d+)\s*[- ]?\s*(?:" + _PORTS + r"\s+)?"+_USB3,
+        _USB3 + r"\s*(?:de\s+|with\s+|x\s*|×\s*)?(\d+)\s*[- ]?\s*" + _PORTS,
+        _USB3 + r"\s*(?:x|×)\s*(\d+)\b",
+    )
+    numbers = {int(n) for p in patterns for n in re.findall(p, t)}
+    if numbers:
+        return all(n >= count for n in numbers)
+    return None
+
+def product_candidate_matches(query, title):
+    return storage_candidate_matches(query, title) and hub_usb3_ports_match(query, title) is not False
+
 def storage_candidate_matches(query, title):
     """Evita confundir un disco interno SATA con accesorios y carcasas.
     Para otros productos la selección previa no cambia.
@@ -556,7 +598,7 @@ def amazon_por_acceso_webs(queries, args, factory=None):
                           fuente_descubrimiento="amazon_firefox_atspi",
                           id_producto=c["id_producto"],
                           precio_indice_eur=c["precio_indice_eur"])
-                if item and storage_candidate_matches(query,item["nombre"]):
+                if item and product_candidate_matches(query,item["nombre"]):
                     found.append(item)
             rows.append({"tienda":"Amazon","consulta":query,
                          "resultado":"VISUAL_CANDIDATOS_PENDIENTES" if unique else
@@ -571,7 +613,8 @@ def amazon_por_acceso_webs(queries, args, factory=None):
         finally:
             if browser is not None:browser.close_own_tab()
     chosen=sorted({c["url"]:c for c in found}.values(),
-                  key=lambda x:x.get("precio_indice_eur") or 999999)
+                  key=lambda x:(hub_usb3_ports_match(args.producto or "",x["nombre"]) is not True,
+                                x.get("precio_indice_eur") or 999999))
     for item in chosen[:min(2,args.max_fichas_por_tienda)]:
         verified.append(amazon_verificar_ficha_visual(item,args,factory=factory))
         if access_stop(verified[-1].get("error_detalle")):
@@ -595,8 +638,10 @@ def run(args, transport=None):
             url = ("https://www.amazon.es/s?" + urlencode({"k":query}) if shop=="Amazon" else
                    "https://www.elcorteingles.es/search/?" + urlencode({"s":query}) if shop=="El Corte Inglés" else
                    "https://www.mediamarkt.es/es/search.html?" + urlencode({"query":query}))
-            response, err = get(session, url)
-            row = {"tienda":shop,"consulta":query,"url":url,"resultado":"OK" if response else err}
+            diagnostic = {}
+            response, err = get(session, url, diagnostic=diagnostic)
+            row = {"tienda":shop,"consulta":query,"url":url,"resultado":"OK" if response else err,
+                   "diagnostico_acceso":diagnostic}
             if response:
                 found = (parse_amazon_results(response.text,require_gpu=args.perfil=="portatil-gaming") if shop=="Amazon"
                          else parse_eci_results(response.text,require_gpu=args.perfil=="portatil-gaming") if shop=="El Corte Inglés"
@@ -658,12 +703,13 @@ def run(args, transport=None):
     selected=[]
     for shop in primary_shops:
         pool=[x for x in found if x["tienda"]==shop and
-              storage_candidate_matches(args.producto or "",x.get("nombre_ficha") or x["nombre"])]
+              product_candidate_matches(args.producto or "",x.get("nombre_ficha") or x["nombre"])]
         quota=args.max_fichas_por_tienda
         selected_shop=[]
         for j,gpu in enumerate(args.gpus if args.perfil=="portatil-gaming" else ["general"]):
             group=[x for x in pool if x["gpu"]=="RTX "+gpu] if args.perfil=="portatil-gaming" else pool
-            group.sort(key=lambda x:(x.get("precio_indice_eur") is None,
+            group.sort(key=lambda x:(hub_usb3_ports_match(args.producto or "",x["nombre"]) is not True,
+                                     x.get("precio_indice_eur") is None,
                                      x.get("precio_indice_eur") is not None and x["precio_indice_eur"]>args.presupuesto,
                                      x.get("precio_indice_eur") or 999999))
             remaining=quota-len(selected_shop)
@@ -677,7 +723,9 @@ def run(args, transport=None):
     selected=[x for x in selected if x["url"] not in visual_urls]
     def detail(item):
         clone=item.copy()
-        response,err=get(session,clone["url"])
+        diagnostic={}
+        response,err=get(session,clone["url"],diagnostic=diagnostic)
+        clone["diagnostico_acceso"]=diagnostic
         clone["consultado_utc"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
         clone["fecha_http"]=response.headers.get("Date") if response else None
         if err:
@@ -727,7 +775,17 @@ def run(args, transport=None):
     checked.sort(key=lambda x:(x["estado"]=="DESCARTADO",len(x["pendientes"]),x.get("precio_eur") if x.get("precio_eur") is not None else 100000.0))
     from historial_web import incorporar
     historial=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
+    restricciones_amazon = [
+        {"alcance":"catalogo","url":x.get("url"),"codigo":x["resultado"],"evidencia":x.get("diagnostico_acceso",{})}
+        for x in searches if x["tienda"]=="Amazon" and access_stop(x["resultado"])
+    ] + [
+        {"alcance":"ficha","url":x["url"],"codigo":x["error_detalle"],"evidencia":x.get("diagnostico_acceso",{})}
+        for x in checked if x["tienda"]=="Amazon" and access_stop(x.get("error_detalle"))
+    ]
     summary={
+        "diagnostico_amazon":{"restricciones_observadas":restricciones_amazon,
+            "bloqueo_general_no_demostrado":True,
+            "fichas_seleccionadas_sin_consultar":sum(1 for x in selected if x["tienda"]=="Amazon" and x["url"] not in {y["url"] for y in checked})},
         "fecha_utc":now,"entorno":"Debian labgestor", "presupuesto_total_eur":args.presupuesto,
         "destino":args.destino,"perfil":args.perfil,"producto":args.producto,"consultas":queries,
         "candidatos_en_listados":len(found),"fichas_directas_comprobadas":len(checked),
@@ -749,6 +807,12 @@ def md(report):
          "| Tienda | Consulta | Resultado | Productos |","|---|---|---|---:|"]
     for x in report["cobertura_tiendas"]:
         out.append(f"| {x['tienda']} | {x['consulta']} | {x['resultado']} | {x.get('encontrados','—')} |")
+    diagnosis=report.get("diagnostico_amazon",{})
+    if diagnosis.get("restricciones_observadas"):
+        out+=["","## Restricciones observadas (no prueban bloqueo general)"]
+        for x in diagnosis["restricciones_observadas"]:
+            out.append("- %s: %s; evidencia: %s"%(x["alcance"],x["codigo"],x.get("evidencia",{})))
+        out.append("Fichas seleccionadas sin consultar: "+str(diagnosis["fichas_seleccionadas_sin_consultar"]))
     out+=["","## Comparación de fichas"]
     if report.get("perfil","portatil-gaming")=="general":
         out+=["| Artículo | Tienda | Precio observado | Stock | Estado |","|---|---|---:|---|---|"]

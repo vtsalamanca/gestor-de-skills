@@ -56,3 +56,40 @@ class TestLaunch(unittest.TestCase):
         with patch.object(b,'get',return_value=(None,'RED:ReadTimeout')), patch.object(b,'amazon_por_acceso_webs',return_value=([],[],[])) as v:
             b.run(a)
             v.assert_called_once()
+
+    def test_usb_hub_mixed_ports_not_valid(self):
+        import buscar as b
+        q="hub USB 3.0 4 puertos"
+        bad="AISENS - A106-0859 - Hub USB 3.0 Aluminio, 1XUSB3.0 A/H+3XUSB2.0 A/H, Gris, 10Cm"
+        good="Hub USB 3.0 4 puertos USB-A"
+        self.assertFalse(b.product_candidate_matches(q,bad))
+        self.assertTrue(b.product_candidate_matches(q,good))
+        self.assertEqual(b.hub_usb3_ports_match(q,good),True)
+        self.assertIsNone(b.hub_usb3_ports_match(q,"Hub USB 3.0"))
+        r=b.assess(dict(nombre_ficha=bad,stock=True,precio_eur=4.99),15,profile="general",product_query=q)
+        self.assertFalse(r["oferta_actual_verificada"])
+        r=b.assess(dict(nombre_ficha="Hub USB 3.0",stock=True,precio_eur=8),15,profile="general",product_query=q)
+        self.assertFalse(r["oferta_actual_verificada"])
+
+    def test_usb_hub_valid_match_before_cheaper_mixed_title(self):
+        import buscar as b
+        from test_buscar import FakeResponse
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        a=SimpleNamespace(tienda='Amazon',perfil='general',producto='hub USB 3.0 4 puertos',presupuesto=15,destino='Toledo',visual_fallback=False,max_fichas_por_tienda=1,min_hz=144,teclado_es=True,debe_contener=[])
+        titles=[("B0D9K9MV1P","Hub USB 3.0 1XUSB3.0 + 3XUSB2.0",4.99),("B00JX1ZS5O","Hub USB 3.0 4 puertos",9.99)]
+        cards=[b.card("Amazon",t,"https://www.amazon.es/dp/"+asin,require_gpu=False,id_producto=asin,precio_indice_eur=p) for asin,t,p in titles]
+        with patch.object(b,"parse_amazon_results",return_value=cards), patch.object(b,"get",side_effect=[(FakeResponse("<html>catalog</html>"),None),(None,"HTTP_403")]) as g:
+            report=b.run(a)
+        self.assertEqual(g.call_args_list[1].args[1],cards[1]["url"])
+        self.assertEqual(report["candidatos_en_listados"],2)
+        self.assertFalse(report["ofertas_actuales_verificadas"])
+
+    def test_challenge_diagnostic_retains_signal(self):
+        import buscar as b
+        from test_buscar import FakeResponse, FakeSession, URL
+        diagnostic={}
+        response,error=b.get(FakeSession(FakeResponse('<html><title>Robot Check</title></html>')),URL,diagnostic=diagnostic)
+        self.assertIsNone(response)
+        self.assertEqual(error,"PROTECCION_WEB")
+        self.assertEqual(diagnostic,{"http_status":200,"senal":"TITULO_DESAFIO"})

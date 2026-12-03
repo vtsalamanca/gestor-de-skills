@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.14"
+  version: "0.3.15"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -15,7 +15,7 @@ Reutilizar preferencias ya dadas. Para trabajo no trivial añadir `organizaciond
 
 ## Requisitos y decisiones
 1. Extraer categoría, palabras de búsqueda, restricciones obligatorias, presupuesto **total**, destino general (sin pedir dirección exacta), urgencia, estado nuevo/reacondicionado y tiendas solicitadas.
-2. Priorizar la identidad exacta de modelo, referencia, versión, vendedor y región. No mezclar GPU, RAM, SSD, estado o accesorios de productos distintos.
+2. Priorizar la identidad exacta de modelo, referencia, versión, vendedor y región. No mezclar GPU, RAM, SSD, estado o accesorios de productos distintos. Antes de consumir la cuota de fichas, excluir incompatibilidades explícitas del listado y priorizar coincidencias sobre precio; no confundir puertos USB totales con puertos de la velocidad solicitada. Registrar el alcance de las restricciones según la evidencia, sin inferir un bloqueo general de la tienda.
 3. Primero buscar en los comercios; después abrir las fichas individuales, leer precio y existencias, registrar fecha/hora, condición, garantía y envío. Si un campo no está acreditado, dejarlo **pendiente**.
 4. Calcular el coste total solo con transporte e impuestos obligatorios conocidos. No incluir voluntariamente seguros, ratones, suscripciones ni cupones condicionados; tampoco considerar envío gratuito genérico como entrega verificada al destino.
 5. Comparar candidatos válidos, registrar descartes y restricciones; recomendar solamente si la información respalda esa decisión. No afirmar "el más barato de toda la web" con cobertura parcial.
