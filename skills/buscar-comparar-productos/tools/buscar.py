@@ -168,7 +168,16 @@ def parse_media_results(html, require_gpu=True):
             row=card("MediaMarkt",p.get("name",""),p.get("url",""),
                      require_gpu=require_gpu, fuente_descubrimiento="schema_itemlist",
                      precio_indice_eur=float(price) if price is not None else None)
-            if row: out.append(row)
+            if row:
+                rating=p.get("aggregateRating",{})
+                if isinstance(rating,dict):
+                    try:
+                        value=float(rating.get("ratingValue"))
+                        count=int(rating.get("reviewCount") or rating.get("ratingCount") or 0)
+                        if 0<value<=5 and count>0:
+                            row.update(valoracion_indice=value,opiniones_indice=count)
+                    except (TypeError,ValueError,OverflowError):pass
+                out.append(row)
     return out
 
 def media_detail(html):
@@ -324,7 +333,7 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
     # Do not inherit stock, prices or characteristics from the wrong/stale page.
     if item.get("error_detalle"):
         item.update(features(item.get("nombre") or ""))
-        item.update(nombre_ficha=None,precio_eur=None,stock=None,
+        item.update(nombre_ficha=None,precio_eur=None,stock=None,caracteristicas_ficha=[],identidad_tecnica={},
                     envio_a_destino_verificado=False,garantia_verificada=False,
                     oferta_actual_verificada=False,incumplimientos=[],
                     pendientes=["FICHA_NO_VERIFICADA","PRECIO","STOCK","COMPATIBILIDAD",
@@ -367,7 +376,7 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
             elif match is not True and True not in specs:
                 unknown.append("NUMERO_PUERTOS_USB3_NO_VERIFICADO")
         elif terms and sum(t in text for t in terms)*2<len(terms):
-            reasons.append("NO_COINCIDE_BUSQUEDA")
+            unknown.append("COINCIDENCIA_BUSQUEDA_NO_ACREDITADA")
         spec_text=" ".join([text]+[normalize(line).lower() for line in item.get("caracteristicas_ficha",[])])
         for required in must:
             if required.lower() not in spec_text: unknown.append("REQUISITO_NO_VERIFICADO:"+required)
@@ -385,6 +394,19 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
     item["pendientes"] = unknown
     item["estado"] = "DESCARTADO" if reasons else ("COMPRABLE_VERIFICADO" if not unknown else "CANDIDATO_PENDIENTE")
     return item
+
+def selection_rank(item,args):
+    from amazon_comparar import rank_candidate
+    query=args.producto or ""
+    if args.perfil=="portatil-gaming":
+        title=item.get("nombre","")
+        v=features(title)
+        incompatible=sum(v[k] is not None and v[k]<minimum for k,minimum in
+                         (("ram_gb",16),("ssd_gb",512),("hz",args.min_hz)))
+        unknown=sum(v[k] is None for k in ("ram_gb","ssd_gb","hz"))
+        if args.teclado_es and not v["teclado_es_explicito"]:unknown+=1
+        return (incompatible,unknown,*rank_candidate(item,query,args.presupuesto,sys.modules[__name__],args.debe_contener))
+    return rank_candidate(item,query,args.presupuesto,sys.modules[__name__],args.debe_contener)
 
 def pccomponentes_por_acceso_webs(queries, args):
     """Fallback real 403 → Firefox ESR en X11, utilizando la skill compartida acceso_webs.
@@ -434,10 +456,10 @@ def pccomponentes_por_acceso_webs(queries, args):
                 for g in args.gpus:
                     options=[x for x in candidates if x["gpu"]=="RTX "+g]
                     if options:
-                        options.sort(key=lambda x:x.get("precio_indice_eur") or 999999)
+                        options.sort(key=lambda x:selection_rank(x,args))
                         if options[0]["url"] not in {z["url"] for z in chosen}:
                             chosen.append(options[0])
-            rest=sorted(candidates,key=lambda x:x.get("precio_indice_eur") or 999999)
+            rest=sorted(candidates,key=lambda x:selection_rank(x,args))
             for it in rest:
                 if len(chosen)>=min(args.max_fichas_por_tienda,5):break
                 if it["url"] not in {z["url"] for z in chosen}:chosen.append(it)
@@ -447,6 +469,8 @@ def pccomponentes_por_acceso_webs(queries, args):
                 try:
                     page=browser.read(it["url"],expected=lambda t:'pdp-price-current-integer' in t)
                     clone.update(detail_pc(page["html"]))
+                    from evidencia_tecnica import extract
+                    clone.update(extract(page["html"],clone.get("nombre_ficha")))
                     clone["metodo_detalle"]=page["metodo"]
                     clone["url_ficha_final"]=page["url"]
                     if clone["nombre_ficha"] and it.get("id_producto") and not it["url"].endswith(urlsplit(page["url"]).path.split("/")[-1]):
@@ -489,7 +513,7 @@ def pccomponentes_por_http(session, url, response, args):
                precio_indice_eur=float(price) if price is not None else None)
         if c:parsed.append(c)
     by_url={r["url"]:r for r in parsed}
-    chosen=sorted(by_url.values(),key=lambda v:v.get("precio_indice_eur") or 999999)[:min(args.max_fichas_por_tienda,5)]
+    chosen=sorted(by_url.values(),key=lambda v:selection_rank(v,args))[:min(args.max_fichas_por_tienda,5)]
     verified=[]
     for item in chosen:
         r=item.copy()
@@ -497,6 +521,8 @@ def pccomponentes_por_http(session, url, response, args):
         page,err=get(session,item["url"])
         if page and "pdp-price-current-integer" in page.text:
             r.update(detail_pc(page.text))
+            from evidencia_tecnica import extract
+            r.update(extract(page.text,r.get("nombre_ficha")))
             r["metodo_detalle"]="http_publico_html"
         else:
             r.update(nombre_ficha=None,precio_eur=None,stock=None,
@@ -560,6 +586,12 @@ def hub_usb3_ports_match(query, title):
         _USB3 + r"\s*(?:x|×)\s*(\d+)\b",
     )
     numbers = {int(n) for p in patterns for n in re.findall(p, t)}
+    explicit_mixed=re.findall(r"\b(\d+)\s*(?:x|×|\*)?\s*(?:"+_PORTS+r"\s+(?:de\s+)?)?usb(?:\s*[- ]?\s*a)?\s*2(?:[.,]0)?\b",t)
+    mixed_fast=re.findall(r"\b(\d+)\s*(?:x|×|\*)?\s*(?:"+_PORTS+r"\s+(?:de\s+)?)?"+_USB3,t)
+    if explicit_mixed and mixed_fast and min(map(int,mixed_fast))<count:
+        return False
+    if explicit_mixed and re.search(r"\b(?:un|uno|one|1)\s+(?:"+_PORTS+r"\s+(?:de\s+)?)?"+_USB3,t) and count>1:
+        return False
     if numbers and not all(n >= count for n in numbers):
         return False
     if re.search(_USB_A, normalize(query or "").lower()):
@@ -645,8 +677,7 @@ def amazon_por_acceso_webs(queries, args, factory=None):
         finally:
             if browser is not None:browser.close_own_tab()
     chosen=sorted({c["url"]:c for c in found}.values(),
-                  key=lambda x:(hub_usb3_ports_match(args.producto or "",x["nombre"]) is not True,
-                                x.get("precio_indice_eur") or 999999))
+                  key=lambda x:selection_rank(x,args))
     for item in chosen[:min(2,args.max_fichas_por_tienda)]:
         verified.append(amazon_verificar_ficha_visual(item,args,factory=factory))
         if access_stop(verified[-1].get("error_detalle")):
@@ -744,16 +775,13 @@ def run(args, transport=None):
         selected_shop=[]
         for j,gpu in enumerate(args.gpus if args.perfil=="portatil-gaming" else ["general"]):
             group=[x for x in pool if x["gpu"]=="RTX "+gpu] if args.perfil=="portatil-gaming" else pool
-            group.sort(key=lambda x:(hub_usb3_ports_match(args.producto or "",x["nombre"]) is not True,
-                                     x.get("precio_indice_eur") is None,
-                                     x.get("precio_indice_eur") is not None and x["precio_indice_eur"]>args.presupuesto,
-                                     x.get("precio_indice_eur") or 999999))
+            group.sort(key=lambda x:selection_rank(x,args))
             remaining=quota-len(selected_shop)
             groups=len(args.gpus) if args.perfil=="portatil-gaming" else 1
             slots=max(1,quota//groups) if j<groups-1 else remaining
             selected_shop.extend(x for x in group[:max(0,min(slots,remaining))] if x["url"] not in {z["url"] for z in selected_shop})
         if len(selected_shop)<quota:
-            selected_shop.extend(x for x in pool if x["url"] not in {z["url"] for z in selected_shop})
+            selected_shop.extend(x for x in sorted(pool,key=lambda x:selection_rank(x,args)) if x["url"] not in {z["url"] for z in selected_shop})
         selected.extend(selected_shop[:quota])
     visual_urls={x["url"] for x in amazon_visual_checked}
     selected=[x for x in selected if x["url"] not in visual_urls]
@@ -770,6 +798,8 @@ def run(args, transport=None):
         else:
             clone.update(amazon_detail(response.text) if clone["tienda"]=="Amazon" else
                          eci_detail(response.text) if clone["tienda"]=="El Corte Inglés" else media_detail(response.text))
+            from evidencia_tecnica import extract
+            clone.update(extract(response.text,clone.get("nombre_ficha")))
             # La fecha de respuesta HTTP es una comprobación mínima, nunca prueba de frescura de todo el catálogo.
             # Si el servidor entrega explícitamente una respuesta antigua, no certificar precio ni stock.
             from email.utils import parsedate_to_datetime
@@ -808,7 +838,20 @@ def run(args, transport=None):
                 checked[i]=amazon_verificar_ficha_visual(x,args)
                 rechecked+=1
                 if access_stop(checked[i].get("error_detalle")):break
-    checked.sort(key=lambda x:(x["estado"]=="DESCARTADO",len(x["pendientes"]),x.get("precio_eur") if x.get("precio_eur") is not None else 100000.0))
+    from evidencia_tecnica import review_tasks, final_rank
+    checked.sort(key=lambda x:final_rank(x,args.presupuesto))
+    technical_tasks=review_tasks(checked,getattr(args,"finalistas_amazon",5))
+    inspected={x["url"]:x for x in checked}
+    pending_rows=[]
+    for item in sorted(found,key=lambda x:selection_rank(x,args)):
+        row=inspected.get(item["url"])
+        if row and (row["oferta_actual_verificada"] or row["estado"]=="DESCARTADO"):continue
+        if not product_candidate_matches(args.producto or "",item["nombre"]):continue
+        pending_rows.append({"url":item["url"],"nombre":item["nombre"],"tienda":item["tienda"],
+            "estado":"CANDIDATO_PENDIENTE","ficha_intentada":row is not None,
+            "motivo_revision":(row.get("error_detalle") or "DATOS_INSUFICIENTES") if row else "FICHA_NO_CONSULTADA",
+            "pendientes":row.get("pendientes",[]) if row else ["FICHA_NO_CONSULTADA"]})
+    highlights=[x for x in pending_rows if x["ficha_intentada"]]+[x for x in pending_rows if not x["ficha_intentada"]][:getattr(args,"finalistas_amazon",5)]
     from historial_web import incorporar
     historial=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
     restricciones_amazon = [
@@ -831,6 +874,7 @@ def run(args, transport=None):
         "descartados":sum(x["estado"]=="DESCARTADO" for x in checked),
         "limitaciones":"No se simula carrito/checkout ni se deduce envío al destino; disponibilidad y precios sujetos a cambios.",
         "cobertura_tiendas":searches,"ofertas":checked,"ofertas_actuales_verificadas":[x for x in checked if x["oferta_actual_verificada"]],"historico":historial,
+        "contraste_tecnico_pendiente":technical_tasks,"candidatos_pendientes_revision":pending_rows,"pendientes_destacados":highlights,
     }
     return summary
 
@@ -870,12 +914,16 @@ def md(report):
             out.append(f"| [{cell(x.get('nombre_ficha') or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('gpu') or '?'} | {x.get('ram_gb') or '?'} | {x.get('ssd_gb') or '?'} | {x.get('hz') or '?'} | {x['estado']} |")
     if "candidatos_pendientes_revision" in report:
         out+=["","## Pendientes de verificación (no descartados ni recomendados)",
-            "Los enlaces proceden del listado de Amazon; no acreditan acceso a la ficha, precio vigente, stock ni compatibilidad.",
+            "Los enlaces proceden del listado de la tienda; no acreditan acceso a la ficha, precio vigente, stock ni compatibilidad.",
             "| Candidato | Ficha individual | Motivo de revisión | Datos pendientes |",
             "|---|---|---|---|"]
         for x in report.get("pendientes_destacados",[]):
             out.append(f"| [{cell(x['nombre'])}]({x['url']}) | {'Intentada' if x['ficha_intentada'] else 'No consultada'} | {cell(x['motivo_revision'])} | {cell(', '.join(x['pendientes']))} |")
         out.append(f"Pendientes totales: {len(report['candidatos_pendientes_revision'])}; destacados: {len(report.get('pendientes_destacados',[]))}. Todos se conservan en el JSON, separados de los descartes y las ofertas verificadas.")
+    if report.get("contraste_tecnico_pendiente"):
+        out+=["","## Contraste técnico externo pendiente (no ejecutado por el recolector)"]
+        for t in report["contraste_tecnico_pendiente"]:
+            out.append("- "+cell(t["nombre"])+": "+cell(", ".join(t["atributos_pendientes"]))+"; comprobar fabricante, referencia y variante exacta.")
     out+=["","## Histórico de precios"]
     for x in report["ofertas"]:
         h=x.get("historico_web",{})

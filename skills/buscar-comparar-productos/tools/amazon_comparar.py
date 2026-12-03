@@ -91,9 +91,8 @@ class _PrimaryFeatures(HTMLParser):
             self.buf.append(data)
 
 def primary_features(html):
-    p=_PrimaryFeatures()
-    p.feed(html)
-    return list(dict.fromkeys(p.lines))[:20]
+    from evidencia_tecnica import extract
+    return extract(html,None)["caracteristicas_ficha"]
 
 def catalog_identity(expected, observed, query):
     try:
@@ -202,8 +201,12 @@ def rank_candidate(c,query,budget,core,must=()):
         prefix=(bool(ev["tipo_dudoso"]),len(ev["contradicciones_indicio"]),
                 budget_tier==2,missing_anchors,-len(ev["coincidencias"]),
                 -ev["coincidencias_consulta"],budget_tier)
-    return (*prefix,price if price is not None else float("inf"),
-        -(c.get("valoracion_indice") or 0),-(c.get("opiniones_indice") or 0),c["id_producto"])
+    from evidencia_tecnica import opinion_score
+    # Compare quality signals among similarly priced candidates, not at the
+    # expense of requirements. Missing sample size does not confer an advantage.
+    band=int(price/max(1.0,budget*.05)) if price is not None else float("inf")
+    return (*prefix,band,-opinion_score(c),price if price is not None else float("inf"),
+        str(c.get("id_producto") or c.get("url") or ""))
 
 def assess_candidate(row,args,core):
     result=core.assess(row,args.presupuesto,min_hz=args.min_hz,
@@ -417,7 +420,8 @@ def run(args, core, transport=None, browser_factory=None):
             clone.update(error_detalle=err,precio_eur=None,stock=None)
         else:
             clone.update(core.amazon_detail(response.text))
-            clone["caracteristicas_ficha"]=primary_features(response.text)
+            from evidencia_tecnica import extract
+            clone.update(extract(response.text,clone.get("nombre_ficha")))
             if not re.search(r"/(?:dp|gp/product)/"+re.escape(item["id_producto"])+r"(?:/|$)",urlsplit(response.url).path,re.I):
                 clone.update(error_detalle="IDENTIDAD_DUDOSA",stock=None,precio_eur=None)
             try:
@@ -451,11 +455,17 @@ def run(args, core, transport=None, browser_factory=None):
                 detail=assess(core.amazon_verificar_ficha_visual(item,args,factory=browser_factory))
         detail["duracion_segundos"]=round(time.monotonic()-t,3)
         checked.append(detail)
+        # Re-evaluate the shortlist after every new observation. Keep chronological
+        # checked order for coverage and resume; rank a separate shortlist.
+        from evidencia_tecnica import final_rank
+        provisional=sorted(checked,key=lambda x:final_rank(x,args.presupuesto))
+        progress("clasificacion_revisada",finalistas=[x["id_producto"] for x in provisional if x["oferta_actual_verificada"]][:target])
         progress("ficha",intento=len(checked),verificadas=sum(x["oferta_actual_verificada"] for x in checked),error=detail.get("error_detalle"))
         stop(detail.get("error_detalle"),"ficha",item["url"],detail.get("diagnostico_acceso"))
         checkpoint("ficha")
     checkpoint("informe")
-    verified=sorted((x for x in checked if x["oferta_actual_verificada"]),key=lambda x:x["precio_eur"])
+    from evidencia_tecnica import final_rank
+    verified=sorted((x for x in checked if x["oferta_actual_verificada"]),key=lambda x:final_rank(x,args.presupuesto))
     remaining=len(pool)-len(checked)
     reason=("RESTRICCION" if stopped else "OBJETIVO_ALCANZADO" if len(verified)>=target
         else "LIMITE_TIEMPO" if time.monotonic()>=deadline else
@@ -509,6 +519,8 @@ def run(args, core, transport=None, browser_factory=None):
         "fin_verificacion":reason,"comparacion_completa":completeness,
         "reanudacion_catalogo":resumed,
         "orden_preseleccion":"tipo de producto, contradicciones, presupuesto orientativo, requisitos diferenciadores y coincidencias, precio y valoraciones; indicios del listado, no certificación"}
+    from evidencia_tecnica import review_tasks
+    technical_tasks=review_tasks(sorted(checked,key=lambda x:final_rank(x,args.presupuesto)),target)
     from historial_web import incorporar
     history=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
     return {"fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),
@@ -520,6 +532,7 @@ def run(args, core, transport=None, browser_factory=None):
         "cobertura_comparacion":coverage,"cobertura_tiendas":pages,"ofertas":checked,
         "ofertas_actuales_verificadas":verified,
         "candidatos_pendientes_revision":pending,"pendientes_destacados":highlights,
+        "contraste_tecnico_pendiente":technical_tasks,
         "historico":history,
         "diagnostico_amazon":{"restricciones_observadas":restrictions,"bloqueo_general_no_demostrado":True,"fichas_seleccionadas_sin_consultar":remaining},
         "limitaciones":"La cobertura corresponde al listado de la consulta, no a todo Amazon; precio y existencias pueden variar. Envío al destino y garantía no inferidos."}

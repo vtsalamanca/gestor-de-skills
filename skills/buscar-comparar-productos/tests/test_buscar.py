@@ -135,7 +135,8 @@ class TestGeneric(unittest.TestCase):
     def test_generic_irrelevant(self):
         item={"nombre":"Televisor 4K OLED","precio_eur":19,"stock":True}
         x=buscar.assess(item,50,profile="general",product_query="despertador digital")
-        self.assertIn("NO_COINCIDE_BUSQUEDA",x["incumplimientos"])
+        self.assertIn("COINCIDENCIA_BUSQUEDA_NO_ACREDITADA",x["pendientes"])
+        self.assertFalse(x["incumplimientos"])
     def test_general_mandatory_attribute_not_assumed_false(self):
         item={"nombre":"Despertador digital simple","precio_eur":19,"stock":True}
         x=buscar.assess(item,50,profile="general",product_query="despertador digital",must=["proyector"])
