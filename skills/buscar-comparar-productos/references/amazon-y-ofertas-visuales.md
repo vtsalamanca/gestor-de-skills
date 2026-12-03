@@ -34,3 +34,6 @@ nohup sh -c 'timeout -k 5s 180s python3 -u tools/buscar.py --tienda Amazon --per
 echo "$d PID=$!"
 ```
 Consultar `exit` y `log` tras intervalos razonables; solo código 0 y `result.json` recién creado permiten leer `ofertas_actuales_verificadas`. Un límite local devuelve 124 y no autoriza reintento automático. Citar solo coincidencias completas; precio y stock no prueban todas las especificaciones ni envío. No interpolar texto no confiable como código shell. No iniciar otro navegador si hay sesión en uso.
+
+## Falsos positivos en la detección de protección (0.3.14)
+No clasificar una ficha como protegida por la mera aparición de captcha en el HTML bruto. El detector compartido de acceso_webs distingue código inactivo de formularios, rutas, títulos y mensajes de desafío. Si existe denegación explícita, desafío confirmado o HTML indeterminado, parar las nuevas solicitudes de Amazon y no cambiar de método para eludirlo. La navegación normal autorizada solo procede ante transporte fallido o extracción incompleta sin señales de restricción; respetar límites y detenerse si el navegador muestra un desafío. Verificar identidad, precio y stock aun cuando el HTTP sea 200. Las incidencias antiguas sin HTML conservado no pueden reclasificarse retrospectivamente.

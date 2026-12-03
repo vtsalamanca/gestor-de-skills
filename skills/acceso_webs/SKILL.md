@@ -1,7 +1,7 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.12
+version: 0.5.13
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
@@ -82,3 +82,6 @@ No confundir sesion persistente con proceso vivo: comprobar identidad, PID y cgr
 
 ## Puerta de evidencia de navegación real (desarrollo local)
 Para catálogos de cualquier sector, usar `tools/evidencia_navegacion.py` y [el contrato de evidencia](references/evidencia-navegacion.md). Separar respuesta del origen, permiso de automatización, contenido, frescura y cobertura. Una búsqueda indexada, un HTTP 200, un DOM o una portada no prueban que los datos objetivo estén actualizados. Las pruebas de formularios públicos de solo lectura deben verificar los filtros devueltos y el rango/total del resultado. Comprobar reloj y sincronización antes de certificar fechas; detectar páginas repetidas incluso si cambia su HTML; excluir recomendaciones de otros ámbitos. No forzar acceso cuando se deniega. Mantener evidencias locales saneadas, sin identificadores de sesión.
+
+## Detección de desafíos basada en evidencia (0.5.13)
+Una palabra como CAPTCHA, access denied o checking your browser dentro de scripts, comentarios, plantillas o atributos no acredita un bloqueo. Usar `tools/detector_desafios.py` para separar títulos, texto de verificación visible, formularios y rutas de desafío de código inactivo. Un HTML indeterminado no demuestra acceso ni bloqueo confirmado: detener la extracción automática si hay incertidumbre de seguridad. HTTP 401/403/429, CAPTCHA confirmado, error de certificado y denegación explícita no autorizan reintentos ni cambios de método para sortearlos. Si no hay señales positivas y faltan datos, conservar el estado contenido no verificado; solo considerar la navegación ordinaria autorizada y detenerse ante cualquier desafío. No confundir la ausencia de señales con prueba de datos correctos. Añadir regresiones de falsos positivos y bloqueos reales.

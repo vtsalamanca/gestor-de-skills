@@ -21,7 +21,11 @@ HEADERS = {
 HOSTS = {"www.amazon.es": "Amazon", "www.elcorteingles.es": "El Corte Inglés",
          "www.pccomponentes.com": "PcComponentes", "www.mediamarkt.es": "MediaMarkt",
          "www.fnac.es": "Fnac"}
-BLOCK_MARKERS = ("just a moment...", "checking your browser", "captcha", "access denied")
+import sys
+_shared = Path(__file__).resolve().parents[2] / "acceso_webs" / "tools"
+if str(_shared) not in sys.path:
+    sys.path.insert(0, str(_shared))
+from detector_desafios import challenge_evidence, challenge_url
 GPU_RE = re.compile(r"\bRTX[\s™®]*(4060|5050|5060)\b", re.I)
 
 def plain(value):
@@ -227,6 +231,16 @@ def classify_empty_result(shop, html):
         return "SIN_RESULTADOS_DECLARADOS"
     return "RESPUESTA_SIN_CATALOGO_VERIFICABLE"
 
+def access_stop(code):
+    """Do not retry or switch access methods after positive or uncertain restrictions."""
+    return code in {"PROTECCION_WEB", "PROTECCION_NO_CONCLUYENTE", "HTTP_403",
+                    "HTTP_429", "HTTP_401", "HTTP_451", "DOMINIO_NO_AUTORIZADO",
+                    "REDIRECCION_NO_AUTORIZADA", "DESAFIO_INTERACTIVO",
+                    "ERROR_CERTIFICADO_TITULAR",
+                    "BLOQUEADO_VISUAL_DESAFIO_INTERACTIVO",
+                    "BLOQUEADO_VISUAL_PROTECCION_NO_CONCLUYENTE",
+                    "BLOQUEADO_VISUAL_ERROR_CERTIFICADO_TITULAR"}
+
 def get(session, url, timeout=13):
     allowed = urlsplit(url).hostname
     if allowed not in HOSTS:
@@ -239,7 +253,12 @@ def get(session, url, timeout=13):
         return None, "REDIRECCION_NO_AUTORIZADA"
     if response.status_code != 200:
         return None, "HTTP_" + str(response.status_code)
-    if any(x in response.text[:10000].lower() for x in BLOCK_MARKERS):
+    if challenge_url(response.url):
+        return None, "PROTECCION_WEB"
+    evidence = challenge_evidence(response.text)
+    if evidence == "HTML_INDETERMINADO":
+        return None, "PROTECCION_NO_CONCLUYENTE"
+    if evidence:
         return None, "PROTECCION_WEB"
     return response, None
 
@@ -547,12 +566,16 @@ def amazon_por_acceso_webs(queries, args, factory=None):
             rows.append({"tienda":"Amazon","consulta":query,
                          "resultado":"BLOQUEADO_VISUAL_"+getattr(e,"code",type(e).__name__),
                          "encontrados":0})
+            if access_stop(rows[-1]["resultado"]):
+                return rows,found,verified
         finally:
             if browser is not None:browser.close_own_tab()
     chosen=sorted({c["url"]:c for c in found}.values(),
                   key=lambda x:x.get("precio_indice_eur") or 999999)
     for item in chosen[:min(2,args.max_fichas_por_tienda)]:
         verified.append(amazon_verificar_ficha_visual(item,args,factory=factory))
+        if access_stop(verified[-1].get("error_detalle")):
+            break
     return rows,found,verified
 
 
@@ -584,11 +607,15 @@ def run(args, transport=None):
                     row["resultado"] = classify_empty_result(shop,response.text)
                 raw.extend(found)
             searches.append(row)
+            if shop == "Amazon" and access_stop(err):
+                break
     amazon_visual_checked=[]
-    if args.visual_fallback and transport is None and any(x["tienda"]=="Amazon" and x["resultado"] not in ("OK","PROTECCION_WEB","HTTP_403","HTTP_429","DOMINIO_NO_AUTORIZADO","REDIRECCION_NO_AUTORIZADA") for x in searches):
+    amazon_stopped=any(x["tienda"]=="Amazon" and access_stop(x["resultado"]) for x in searches)
+    if args.visual_fallback and transport is None and not amazon_stopped and any(x["tienda"]=="Amazon" and x["resultado"]!="OK" for x in searches):
         r,c,amazon_visual_checked=amazon_por_acceso_webs(queries,args)
         searches.extend(r)
         raw.extend(c)
+        amazon_stopped=any(access_stop(x["resultado"]) for x in r) or any(access_stop(x.get("error_detalle")) for x in amazon_visual_checked)
     # PcComponentes: primero HTTP directo; ante 403 no repetir peticiones.
     # De manera predeterminada, se activa la recuperación visual documentada en acceso_webs.
     pc_verified=[]
@@ -679,18 +706,24 @@ def run(args, transport=None):
         return assess(clone,args.presupuesto,min_hz=args.min_hz,require_keyboard=args.teclado_es,
                       profile=args.perfil,product_query=args.producto,must=args.debe_contener)
     checked=list(pc_verified)+list(amazon_visual_checked)
+    # Amazon sequentially: stop scheduling more requests once a restriction is observed.
+    for item in (x for x in selected if x["tienda"]=="Amazon"):
+        if amazon_stopped:
+            break
+        checked.append(detail(item))
+        amazon_stopped=access_stop(checked[-1].get("error_detalle"))
     with ThreadPoolExecutor(max_workers=3) as pool:
-        pending=[pool.submit(detail, x) for x in selected]
+        pending=[pool.submit(detail, x) for x in selected if x["tienda"]!="Amazon"]
         for future in as_completed(pending):
             checked.append(future.result())
-    if args.visual_fallback and transport is None:
+    if args.visual_fallback and transport is None and not amazon_stopped:
         rechecked=len(amazon_visual_checked)
         for i,x in enumerate(checked):
             if rechecked>=2:break
-            if x["tienda"]=="Amazon" and x["url"] not in visual_urls and x.get("precio_eur") is None and x.get("error_detalle") not in ("PROTECCION_WEB","HTTP_403","HTTP_429","REDIRECCION_NO_AUTORIZADA"):
+            if x["tienda"]=="Amazon" and x["url"] not in visual_urls and x["estado"]!="DESCARTADO" and not access_stop(x.get("error_detalle")) and (x.get("precio_eur") is None or x.get("stock") is None or not x.get("nombre_ficha")):
                 checked[i]=amazon_verificar_ficha_visual(x,args)
                 rechecked+=1
-                if rechecked>=2:break
+                if access_stop(checked[i].get("error_detalle")):break
     checked.sort(key=lambda x:(x["estado"]=="DESCARTADO",len(x["pendientes"]),x.get("precio_eur") if x.get("precio_eur") is not None else 100000.0))
     from historial_web import incorporar
     historial=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)

@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import time
 from urllib.parse import urlsplit
+from detector_desafios import challenge_evidence, challenge_url
 
 class AccesoVisualError(RuntimeError):
     def __init__(self, code):
@@ -269,6 +270,8 @@ class FirefoxVisual:
             current=self._url_actual()
             if urlsplit(current).hostname not in self.allowed:
                 raise AccesoVisualError("DOMINIO_FINAL_NO_PERMITIDO")
+            if challenge_url(current):
+                raise AccesoVisualError("DESAFIO_INTERACTIVO")
             self._focus_body()
             self.keys.hot("a");self.keys.hot("c");time.sleep(.35)
             try:
@@ -281,7 +284,10 @@ class FirefoxVisual:
                     time.sleep(0.7+attempt)
                 continue
             # En caso de desafío interactivo o error de certificado, detenerse.
-            if re.search(r"Just a moment|verifica que eres humano|captcha",markup,re.I):
+            evidence = challenge_evidence(markup)
+            if evidence == "HTML_INDETERMINADO":
+                raise AccesoVisualError("PROTECCION_NO_CONCLUYENTE")
+            if evidence:
                 raise AccesoVisualError("DESAFIO_INTERACTIVO")
             if re.search(r"SEC_ERROR_UNKNOWN_ISSUER|MOZILLA_PKIX_ERROR|SSL_ERROR_BAD_CERT_DOMAIN",markup,re.I):
                 raise AccesoVisualError("ERROR_CERTIFICADO_TITULAR")

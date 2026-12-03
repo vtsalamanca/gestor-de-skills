@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.13"
+  version: "0.3.14"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -39,6 +39,7 @@ python3 -m unittest discover -s tests -v
 El programa ejecuta de manera autónoma **descubrimiento → deduplicación → consultas a fichas → extracción de datos → filtros → comparación → informe JSON y Markdown**. Admite presupuesto, búsqueda libre, atributos obligatorios y perfil portátil gaming. **Recupera `acceso_webs` automáticamente** si PcComponentes responde 403; usa el mismo Firefox de la sesión del usuario, con control X11 limitado al navegador verificado. Los resultados de cada ejecución se guardan en `reports/`, con marca de tiempo UTC.
 
 ## Cobertura comprobada y fallos
+- No confundir la palabra CAPTCHA en código inactivo con un desafío real. El detector estructural compartido con acceso_webs distingue evidencia positiva de HTML indeterminado o extracción incompleta. Consultar [el procedimiento de protección y falsos positivos](references/amazon-y-ofertas-visuales.md#falsos-positivos-en-la-detección-de-protección-0314). Ante denegación o desafío confirmado, detener las solicitudes de Amazon; no intentar evadirlo.
 - **Amazon.es**: HTTP primero. Si no acredita el catálogo, recuperación AT-SPI con Firefox (PID, dominio, ASIN, tamaño, oferta y vendedor). Precio de índice no confirma precio de ficha; ver sección Amazon.
 - **El Corte Inglés**: búsqueda HTML de productos y lectura del JSON-LD `Product/Offer` de la ficha directa, con precio y disponibilidad, cuando existen. Los listados pueden mostrar esqueletos sin precio.
 - **MediaMarkt**: búsqueda y extracción `ItemList` schema.org; ficha `BuyAction.object.Product/Offer` para precio y stock; atributos de pantalla y teclado solo si aparecen unívocamente en los datos técnicos de la misma página.

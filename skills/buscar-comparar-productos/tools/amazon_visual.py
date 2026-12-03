@@ -11,7 +11,12 @@ from urllib.parse import urlsplit, parse_qsl
 
 ASIN = re.compile(r"/(?:gp/product|dp)/([A-Z0-9]{10})(?:[/?]|$)", re.I)
 EURO = re.compile(r"(?<!\d)((?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})\s*€")
-BLOCK = re.compile(r"captcha|just a moment|verifica que eres humano|robot check", re.I)
+import sys
+from pathlib import Path
+_shared = Path(__file__).resolve().parents[2] / "acceso_webs" / "tools"
+if str(_shared) not in sys.path:
+    sys.path.insert(0, str(_shared))
+from detector_desafios import challenge_title, challenge_url
 
 def firefox_command(url):
     """Use the ESR profile explicitly; do not change Firefox preferences."""
@@ -131,7 +136,8 @@ class AmazonVisual:
         for node in _walk_frame(frame):
             try:
                 if node.get_role_name()=="document web" and node.get_state_set().contains(self.atspi.StateType.SHOWING):
-                    if BLOCK.search(node.get_name() or ""):
+                    title = re.sub(r"^Amazon(?:\.es)?\s*[:\-]?\s+", "", node.get_name() or "", flags=re.I)
+                    if challenge_title(title):
                         raise VisualError("DESAFIO_INTERACTIVO")
                     return node
             except VisualError:
@@ -142,7 +148,10 @@ class AmazonVisual:
 
     def _checked_document(self):
         frame=self._current()
-        if not self.requested or not self._same_url(self._url(frame),self.requested):
+        current=self._url(frame)
+        if challenge_url(current):
+            raise VisualError("DESAFIO_INTERACTIVO")
+        if not self.requested or not self._same_url(current,self.requested):
             raise VisualError("URL_CAMBIO_DURANTE_LECTURA")
         return self._document(frame)
 
@@ -186,6 +195,8 @@ class AmazonVisual:
             try:
                 frame=self._current()
                 target=self._url(frame)
+                if challenge_url(target):
+                    raise VisualError("DESAFIO_INTERACTIVO")
                 if not self._same_url(target,url):
                     last="URL_DISTINTA"
                     continue
