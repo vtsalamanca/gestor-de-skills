@@ -64,7 +64,7 @@ class VisualError(Exception):
         self.code = code
         super().__init__(code)
 
-def _walk(root, limit=8500):
+def _walk(root, limit=8500, stats=None):
     stack=[root]
     count=0
     while stack and count<limit:
@@ -72,10 +72,17 @@ def _walk(root, limit=8500):
         count+=1
         yield node
         try:
-            children=min(node.get_child_count(),180)
+            total=node.get_child_count()
+            children=min(total,180)
+            if stats is not None and total>children:
+                stats["truncated"]=True
             stack.extend(node.get_child_at_index(i) for i in range(children-1,-1,-1))
         except Exception:
+            if stats is not None:
+                stats["read_errors"]=stats.get("read_errors",0)+1
             continue
+    if stats is not None and stack:
+        stats["truncated"]=True
 
 class AmazonVisual:
     """Abre una pestaña temporal; valida URL y PID antes de leer AT-SPI."""
@@ -246,20 +253,59 @@ class AmazonVisual:
     def search(self, query):
         from urllib.parse import urlencode
         _,doc=self.open("https://www.amazon.es/s?"+urlencode({"k":query}))
-        # Esperar tarjetas reales: el documento puede existir antes del listado.
-        for _ in range(12):
-            if any(n.get_role_name()=="list item" and match_product(query,n.get_name() or "") for n in _walk(doc)):
-                break
-            time.sleep(.8)
-            doc=self._checked_document()
+        # Reutilizar la primera lectura que produce tarjetas válidas.
+        # No recorrer dos veces el mismo árbol remoto para comprobar carga.
+        for attempt in range(12):
+            results=self._search_document(doc,query)
+            if results:
+                self._checked_document()
+                return results
+            if attempt < 11:
+                time.sleep(.8)
+                doc=self._checked_document()
+        return []
+
+    def search_page(self, url, query):
+        from amazon_comparar import valid_next
+        _, doc=self.open(url)
+        for attempt in range(12):
+            meta={"links":set(),"end":False,"truncated":False,"read_errors":0}
+            results=self._search_document(doc,query,meta)
+            self.last_page_stats={"truncated":meta["truncated"],"read_errors":meta["read_errors"]}
+            if results:
+                self._checked_document()
+                if len(meta["links"])==1 and not meta["end"]:
+                    nxt=valid_next(url,next(iter(meta["links"])),query)
+                    if nxt:
+                        return results,nxt,"SIGUIENTE"
+                if meta["end"] and not meta["links"]:
+                    return results,None,"ULTIMA_PAGINA_ACREDITADA"
+                return results,None,"PAGINACION_NO_ACREDITADA"
+            if attempt<11:
+                time.sleep(.8)
+                doc=self._checked_document()
+        return [],None,"PAGINACION_NO_ACREDITADA"
+
+    def _search_document(self, doc, query, pagination=None):
         results=[]
         seen=set()
-        for item in _walk(doc):
+        for item in _walk(doc,stats=pagination):
             try:
-                if item.get_role_name()!="list item":
+                role=item.get_role_name()
+                if pagination is not None and role in ("link","button"):
+                    label=(item.get_name() or "").strip().casefold()
+                    if re.match(r"^(?:siguiente|página siguiente|ir a la página siguiente|next(?: page)?)(?:$|[ ,:])",label):
+                        link=item.get_hyperlink() if role=="link" else None
+                        href=link.get_uri(0) if link else None
+                        if href:
+                            pagination["links"].add(href)
+                        elif (not item.get_state_set().contains(self.atspi.StateType.ENABLED)
+                            and any(re.search(r"paginaci[oó]n|pagination",a.get_name() or "",re.I) for a in _ancestors(item))):
+                            pagination["end"]=True
+                if role!="list item":
                     continue
                 name=(item.get_name() or "")[:1250]
-                if not match_product(query,name):
+                if pagination is None and not match_product(query,name):
                     continue
                 title=None
                 url=None
@@ -274,7 +320,7 @@ class AmazonVisual:
                                 url=candidate
                     if title and url:
                         break
-                c=search_candidate(name,title or name,url)
+                c=search_candidate(name,title or name,url) if title or pagination is None else None
                 if c and c["id_producto"] not in seen:
                     seen.add(c["id_producto"])
                     results.append(c)
@@ -296,6 +342,7 @@ class AmazonVisual:
         for _ in range(12):
             buybox=_buybox_from_doc(doc,self.atspi,observed)
             if buybox:
+                self._checked_document()
                 result.update(buybox)
                 result["error_detalle"]=None
                 return result
@@ -420,8 +467,12 @@ def _buybox_from_doc(doc, atspi, title):
     for node in _walk(doc,11000):
         try:
             role=node.get_role_name()
+            if role not in ("radio button","heading","panel"):
+                continue
+            if role=="radio button" and not node.get_state_set().contains(atspi.StateType.CHECKED):
+                continue
             name=(node.get_name() or "").strip()
-            if role=="radio button" and node.get_state_set().contains(atspi.StateType.CHECKED):
+            if role=="radio button":
                 m=EURO.search(name)
                 if m and _variant_matches(name[:m.start()].strip(),title) and any(
                     a.get_role_name() in ("panel","section","group") and re.search(r"selecciona|selección de|elige",a.get_name() or "",re.I) for a in _ancestors(node)):

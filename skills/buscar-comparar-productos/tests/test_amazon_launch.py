@@ -93,3 +93,25 @@ class TestLaunch(unittest.TestCase):
         self.assertIsNone(response)
         self.assertEqual(error,"PROTECCION_WEB")
         self.assertEqual(diagnostic,{"http_status":200,"senal":"TITULO_DESAFIO"})
+
+    def test_visual_search_reuses_successful_pass(self):
+        import amazon_visual as a
+        from unittest.mock import Mock
+        browser=object.__new__(a.AmazonVisual)
+        doc=object()
+        browser.open=Mock(return_value=(object(),doc))
+        browser._search_document=Mock(return_value=[{"id_producto":"B00JX1ZS5O"}])
+        browser._checked_document=Mock(return_value=doc)
+        self.assertEqual(len(browser.search("hub USB")),1)
+        browser._search_document.assert_called_once_with(doc,"hub USB")
+        browser._checked_document.assert_called_once()
+
+    def test_explicit_usb_a_count_excludes_mixed_connector(self):
+        import buscar as b
+        q="hub USB 3.0 4 puertos USB-A"
+        self.assertFalse(b.product_candidate_matches(q,"Mini Hub USB 3.0 de 4 Puertos, 3 Puertos USB-A y 1 USB-C"))
+        self.assertTrue(b.hub_usb3_ports_match(q,"Hub USB 3.0 de 4 puertos USB-A"))
+        self.assertTrue(b.hub_usb3_ports_match(q,"Hub con 4 puertos USB-A 3.0"))
+        self.assertIsNone(b.hub_usb3_ports_match(q,"Hub USB 3.0 de 4 puertos"))
+        r=b.assess(dict(nombre_ficha="Hub USB 3.0 de 4 puertos",precio_eur=9.99,stock=True),15,profile="general",product_query=q)
+        self.assertFalse(r["oferta_actual_verificada"])

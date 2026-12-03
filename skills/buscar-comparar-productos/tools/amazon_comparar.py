@@ -1,0 +1,396 @@
+"""Amazon: descubrimiento paginado, cinco finalistas por defecto y hasta diez."""
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import sys
+import time
+from urllib.parse import urljoin, urlsplit, parse_qs, urlencode
+
+HOST = "https://www.amazon.es"
+NEXT = "s-pagination-next"
+
+def valid_next(current, href, query):
+    """Only follow an actual forward link on the same public search."""
+    if not href:
+        return None
+    target = urljoin(current, href)
+    a, b = urlsplit(current), urlsplit(target)
+    try:
+        p = parse_qs(b.query)
+        before = int(parse_qs(a.query).get("page", ["1"])[0])
+        after = int(p.get("page", ["1"])[0])
+        if (b.scheme == "https" and b.netloc == "www.amazon.es" and b.path == "/s"
+                and p.get("k") == [query] and after == before+1):
+            return target
+    except (ValueError, TypeError):
+        pass
+    return None
+
+class _Pagination(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.end = False
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = set((a.get("class") or "").split())
+        if NEXT not in cls:
+            return
+        if "s-pagination-disabled" in cls or a.get("aria-disabled") == "true":
+            self.end = True
+        elif tag == "a" and a.get("href"):
+            self.links.append(a["href"])
+
+def pagination(html, current, query):
+    p = _Pagination()
+    p.feed(html)
+    links = set(p.links)
+    if len(links) == 1 and not p.end:
+        nxt = valid_next(current, next(iter(links)), query)
+        if nxt:
+            return nxt, "SIGUIENTE"
+    if p.end and not links:
+        return None, "ULTIMA_PAGINA_ACREDITADA"
+    return None, "PAGINACION_NO_ACREDITADA"
+
+class _PrimaryFeatures(HTMLParser):
+    """Only collect product bullet text, not recommendations or reviews."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth=0
+        self.li=0
+        self.buf=[]
+        self.lines=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if not self.depth:
+            if a.get("id")=="feature-bullets":
+                self.depth=1
+            return
+        if tag in ("area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"):
+            return
+        self.depth+=1
+        if tag=="li" and not self.li:
+            self.li=self.depth
+            self.buf=[]
+    def handle_endtag(self,tag):
+        if not self.depth:
+            return
+        if tag=="li" and self.li==self.depth:
+            line=" ".join(" ".join(self.buf).split())
+            if line and len(line)<=1500:
+                self.lines.append(line)
+            self.li=0
+            self.buf=[]
+        self.depth=max(0,self.depth-1)
+    def handle_data(self,data):
+        if self.li and len(self.buf)<200:
+            self.buf.append(data)
+
+def primary_features(html):
+    p=_PrimaryFeatures()
+    p.feed(html)
+    return list(dict.fromkeys(p.lines))[:20]
+
+def catalog_identity(expected, observed, query):
+    try:
+        a,b=urlsplit(expected),urlsplit(observed)
+        p,q=parse_qs(a.query),parse_qs(b.query)
+        return (b.scheme=="https" and b.netloc=="www.amazon.es" and b.path=="/s"
+            and q.get("k")==[query] and p.get("page",["1"])==q.get("page",["1"]))
+    except ValueError:
+        return False
+
+def rank_candidate(c,query,budget,core):
+    """The index price is a prioritization hint, not a verified exclusion."""
+    title=c["nombre"]
+    explicit=core.hub_usb3_ports_match(query,title)
+    price=c.get("precio_indice_eur")
+    budget_tier=0 if price is not None and price<=budget else 1 if price is None else 2
+    if explicit is True:
+        evidence=0
+    elif core.requested_hub_ports(query) is not None:
+        general_query=re.sub(r"usb\s*[- ]?\s*a\b","",query,flags=re.I)
+        # Keep the requested USB 3.0 standard if removing the connector removed it.
+        if not re.search(core._USB3,general_query,re.I):
+            general_query+=" USB 3.0"
+        general_match=core.hub_usb3_ports_match(general_query,title)
+        evidence=1 if general_match is True else 2 if re.search(core._USB3,title,re.I) else 3
+    else:
+        evidence=0
+    return (budget_tier,evidence,price if price is not None else float("inf"),
+        -(c.get("valoracion_indice") or 0),-(c.get("opiniones_indice") or 0),c["id_producto"])
+
+def load_resume(source,args,core):
+    """Reuse only a completed, recent catalogue from this exact search.
+    No resumption after a challenge or an unfinished request.
+    """
+    base=Path(source)
+    report=json.loads(base.with_suffix(".json").read_text(encoding="utf-8"))
+    partial=json.loads(base.with_suffix(".partial.json").read_text(encoding="utf-8"))
+    now=datetime.now(timezone.utc)
+    age=(now-datetime.fromisoformat(report["fecha_utc"])).total_seconds()
+    coverage=report["cobertura_comparacion"]
+    if (not 0<=age<=900 or partial.get("fase")!="informe" or partial.get("operacion_en_curso") is not None
+        or report["fecha_utc"]!=partial["fecha_utc"]
+        or report["producto"]!=args.producto or partial["producto"]!=args.producto
+        or report["presupuesto_total_eur"]!=args.presupuesto or report["destino"]!=args.destino
+        or report.get("requisitos",[])!=args.debe_contener
+        or partial.get("restricciones") or report["diagnostico_amazon"]["restricciones_observadas"]
+        or not coverage.get("catalogo_completo_acreditado")
+        or partial["fin_catalogo"]!="ULTIMA_PAGINA_ACREDITADA"
+        or partial["paginas"]!=report["cobertura_tiendas"]):
+        raise ValueError("REANUDACION_NO_ACREDITADA")
+    items=partial["candidatos_listado"]
+    found={x["id_producto"]:x for x in items}
+    if (len(found)!=len(items) or len(found)!=coverage["productos_unicos"]
+        or any(not re.fullmatch(r"[A-Z0-9]{10}",k) or x["url"]!=HOST+"/dp/"+k or x["tienda"]!="Amazon" for k,x in found.items())):
+        raise ValueError("CATALOGO_REANUDACION_INVALIDO")
+    checked=[]
+    for row in report["ofertas"]:
+        if row.get("id_producto") not in found or row["url"]!=found[row["id_producto"]]["url"] or core.access_stop(row.get("error_detalle")):
+            raise ValueError("FICHA_REANUDACION_INVALIDA")
+        # Re-evaluate the exact same criteria; don't inherit stale certification flags.
+        checked.append(core.assess(dict(row),args.presupuesto,min_hz=args.min_hz,
+            require_keyboard=args.teclado_es,profile="general",product_query=args.producto,must=args.debe_contener))
+    if len(checked)!=len({x["id_producto"] for x in checked}):
+        raise ValueError("FICHA_DUPLICADA_REANUDACION")
+    return report["fecha_utc"],partial["paginas"],found,checked
+
+def run(args, core, transport=None, browser_factory=None):
+    """Injected transport/browser for regression tests; no retry on restriction."""
+    started=time.monotonic()
+    now=datetime.now(timezone.utc).isoformat(timespec="seconds")
+    query=args.producto
+    target=getattr(args,"finalistas_amazon",5)
+    pages_limit=getattr(args,"max_paginas_amazon",20)
+    details_limit=getattr(args,"max_intentos_amazon",20)
+    deadline=started+getattr(args,"max_segundos_amazon",240)
+    session=transport or core.requests.Session()
+    session.headers.update(core.HEADERS)
+    if browser_factory is None and transport is None and args.visual_fallback:
+        from amazon_visual import AmazonVisual
+        browser_factory=AmazonVisual
+    pages=[]; found={}; checked=[]; excluded=[]; restrictions=[]
+    seen_pages=set(); visited=set()
+    partial_pages=[]
+    mode="HTTP"
+    current=HOST+"/s?"+urlencode({"k":query})
+    finish="PAGINACION_NO_ACREDITADA"
+    stopped=False
+    resumed=bool(getattr(args,"reanudar_amazon",None))
+    if resumed:
+        now,pages,found,checked=load_resume(args.reanudar_amazon,args,core)
+        visited={x["url"] for x in pages if x.get("extraida")}
+        current=None
+        finish="ULTIMA_PAGINA_ACREDITADA"
+        mode="VISUAL" if pages and pages[-1].get("metodo")=="VISUAL" else "HTTP"
+        if mode=="VISUAL" and browser_factory is None:
+            raise ValueError("NAVEGADOR_NO_DISPONIBLE_PARA_REANUDACION")
+    def progress(event, **fields):
+        if getattr(args,"progreso_amazon",False):
+            import json
+            print(json.dumps({"fase":event,**fields},ensure_ascii=False),file=sys.stderr,flush=True)
+    def checkpoint(stage, active=None):
+        # Durable partial evidence only; never labelled as a complete report.
+        output=getattr(args,"salida",None)
+        if not output:
+            return
+        dest=Path(output).with_suffix(".partial.json")
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        data={"estado":"PARCIAL_NO_CERTIFICADO","fase":stage,"operacion_en_curso":active,
+            "fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),
+            "producto":query,"paginas":pages,"paginas_intentadas":len(visited),
+            "productos_unicos":len(found),"candidatos_listado":list(found.values()),
+            "descartes":excluded,"fichas_terminadas":checked,
+            "finalistas_verificados":[x for x in checked if x.get("oferta_actual_verificada")],
+            "restricciones":restrictions,"fin_catalogo":finish}
+        tmp=dest.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
+        tmp.replace(dest)
+    def is_restriction(code):
+        return core.access_stop(code) or code in ("HTTP_503","HTTP_407","BLOQUEADO_VISUAL_DOMINIO_NO_AUTORIZADO")
+    def stop(code, scope, url, evidence=None):
+        nonlocal stopped
+        if is_restriction(code):
+            stopped=True
+            restrictions.append({"alcance":scope,"url":url,"codigo":code,"evidencia":evidence or {}})
+        return stopped
+    def assess(row):
+        return core.assess(row,args.presupuesto,min_hz=args.min_hz,
+            require_keyboard=args.teclado_es,profile="general",product_query=query,must=args.debe_contener)
+    while current and len(visited)<pages_limit and time.monotonic()<deadline and not stopped:
+        if current in visited:
+            finish="PAGINA_REPETIDA"; break
+        visited.add(current)
+        row={"tienda":"Amazon","consulta":query,"url":current,"pagina":len(visited),
+             "metodo":mode,"encontrados":0}
+        t=time.monotonic()
+        checkpoint("catalogo",{"pagina":len(visited),"url":current,"metodo":mode})
+        progress("inicio_catalogo",pagina=len(visited),metodo=mode)
+        cards=[]; nxt=None; terminal="PAGINACION_NO_ACREDITADA"
+        if mode=="HTTP":
+            evidence={}
+            response,err=core.get(session,current,diagnostic=evidence)
+            row["diagnostico_acceso"]=evidence
+            if err:
+                row["resultado"]=err
+                if stop(err,"catalogo",current,evidence):
+                    pages.append(row); finish="RESTRICCION"; break
+            elif not catalog_identity(current,response.url,query):
+                row["resultado"]="IDENTIDAD_CATALOGO_DUDOSA"
+            else:
+                cards=core.parse_amazon_results(response.text,require_gpu=False)
+                declared=set(re.findall(r'<div\b(?=[^>]*data-asin="([A-Z0-9]{10})")(?=[^>]*data-component-type="s-search-result")[^>]*>',response.text,re.I))
+                row["tarjetas_declaradas"]=len(declared)
+                row["extraccion_parcial"]=len(declared)!=len(cards)
+                nxt,terminal=pagination(response.text,current,query)
+                row["resultado"]="OK" if cards else "RESPUESTA_SIN_CATALOGO_VERIFICABLE"
+            if not cards and browser_factory is not None and not stopped:
+                # A non-restricted extraction failure may use ordinary browser.
+                pages.append(row)
+                progress("catalogo",pagina=len(visited),metodo=mode,resultado=row["resultado"])
+                mode="VISUAL"
+                visited.remove(current)
+                continue
+        else:
+            browser=None
+            try:
+                browser=browser_factory()
+                cards,nxt,terminal=browser.search_page(current,query)
+                stats=getattr(browser,"last_page_stats",None)
+                row["estadisticas_extraccion"]=stats
+                row["extraccion_parcial"]=stats is None or bool(stats.get("truncated") or stats.get("read_errors"))
+                cards=[core.card("Amazon",c["nombre"],c["url"],require_gpu=False,
+                    id_producto=c["id_producto"],precio_indice_eur=c.get("precio_indice_eur"),
+                    valoracion_indice=c.get("valoracion_indice"),opiniones_indice=c.get("opiniones_indice"),
+                    fuente_descubrimiento="amazon_firefox_atspi") for c in cards]
+                cards=[c for c in cards if c]
+                row["resultado"]="OK" if cards else "VISUAL_SIN_FICHAS_IDENTIFICABLES"
+            except Exception as e:
+                code="BLOQUEADO_VISUAL_"+getattr(e,"code",type(e).__name__)
+                row["resultado"]=code
+                stop(code,"catalogo",current)
+            finally:
+                if browser is not None: browser.close_own_tab()
+        row["encontrados"]=len(cards)
+        row["duracion_segundos"]=round(time.monotonic()-t,3)
+        row["paginacion"]=terminal
+        row["extraida"]=bool(cards)
+        pages.append(row)
+        progress("catalogo",pagina=len(visited),metodo=mode,resultado=row["resultado"],productos=len(cards))
+        if row.get("extraccion_parcial"):
+            partial_pages.append(current)
+        if stopped:
+            finish="RESTRICCION"; break
+        if not cards:
+            finish="CATALOGO_NO_EXTRAIDO"; break
+        ids=frozenset(c["id_producto"] for c in cards)
+        if ids in seen_pages or not (ids-set(found)):
+            row["extraida"]=False; finish="PAGINA_REPETIDA"; break
+        seen_pages.add(ids)
+        for c in cards:
+            found.setdefault(c["id_producto"],c)
+        checkpoint("catalogo")
+        if terminal=="ULTIMA_PAGINA_ACREDITADA":
+            finish=terminal; break
+        current=valid_next(current,nxt,query)
+        if not current:
+            finish="PAGINACION_NO_ACREDITADA"; break
+    else:
+        if not resumed:
+            finish="LIMITE_PAGINAS" if len(visited)>=pages_limit else "LIMITE_TIEMPO"
+    def rank(c):
+        return rank_candidate(c,query,args.presupuesto,core)
+    pool=[]
+    for c in found.values():
+        preliminary=assess(dict(c))
+        if preliminary["incumplimientos"]:
+            excluded.append({"id_producto":c["id_producto"],"nombre":c["nombre"],
+                "motivos":preliminary["incumplimientos"]})
+        else:
+            pool.append(c)
+    pool.sort(key=rank)
+    checkpoint("preseleccion")
+    def http_detail(item):
+        clone=dict(item)
+        diagnostic={}
+        response,err=core.get(session,item["url"],diagnostic=diagnostic)
+        clone.update(diagnostico_acceso=diagnostic,consultado_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            metodo_detalle="http_publico_html")
+        if err:
+            clone.update(error_detalle=err,precio_eur=None,stock=None)
+        else:
+            clone.update(core.amazon_detail(response.text))
+            clone["caracteristicas_ficha"]=primary_features(response.text)
+            if not re.search(r"/(?:dp|gp/product)/"+re.escape(item["id_producto"])+r"(?:/|$)",urlsplit(response.url).path,re.I):
+                clone.update(error_detalle="IDENTIDAD_DUDOSA",stock=None,precio_eur=None)
+            try:
+                age=(datetime.now(timezone.utc)-parsedate_to_datetime(response.headers["Date"])).total_seconds()
+                if age>86400:
+                    clone.update(error_detalle="RESPUESTA_HTTP_ANTIGUA",stock=None,precio_eur=None)
+            except (KeyError,ValueError,TypeError):
+                pass
+        return assess(clone)
+    previous_ids={x["id_producto"] for x in checked}
+    for item in pool:
+        if item["id_producto"] in previous_ids:
+            continue
+        if stopped or len(checked)>=details_limit or time.monotonic()>=deadline:
+            break
+        if sum(x["oferta_actual_verificada"] for x in checked)>=target:
+            break
+        t=time.monotonic()
+        checkpoint("ficha",{"intento":len(checked)+1,"id_producto":item["id_producto"],"url":item["url"]})
+        progress("inicio_ficha",intento=len(checked)+1,metodo=mode)
+        if mode=="VISUAL":
+            detail=core.amazon_verificar_ficha_visual(item,args,factory=browser_factory)
+        else:
+            detail=http_detail(item)
+            needs_visual=(detail.get("precio_eur") is None or detail.get("stock") is None or not detail.get("nombre_ficha"))
+            progress("ficha_http",intento=len(checked)+1,datos_basicos_completos=not needs_visual,error=detail.get("error_detalle"))
+            # The visual reader does not establish missing technical attributes.
+            # Do not spend a second access on a readable offer solely for that reason.
+            if not is_restriction(detail.get("error_detalle")) and needs_visual and not detail["incumplimientos"] and browser_factory is not None and time.monotonic()<deadline:
+                checkpoint("ficha_visual",{"intento":len(checked)+1,"id_producto":item["id_producto"],"url":item["url"],"lectura_http":detail})
+                detail=core.amazon_verificar_ficha_visual(item,args,factory=browser_factory)
+        detail["duracion_segundos"]=round(time.monotonic()-t,3)
+        checked.append(detail)
+        progress("ficha",intento=len(checked),verificadas=sum(x["oferta_actual_verificada"] for x in checked),error=detail.get("error_detalle"))
+        stop(detail.get("error_detalle"),"ficha",item["url"],detail.get("diagnostico_acceso"))
+        checkpoint("ficha")
+    checkpoint("informe")
+    verified=sorted((x for x in checked if x["oferta_actual_verificada"]),key=lambda x:x["precio_eur"])
+    remaining=len(pool)-len(checked)
+    reason=("RESTRICCION" if stopped else "OBJETIVO_ALCANZADO" if len(verified)>=target
+        else "LIMITE_TIEMPO" if time.monotonic()>=deadline else
+        "LIMITE_INTENTOS" if len(checked)>=details_limit and remaining else "CANDIDATOS_AGOTADOS")
+    catalog_complete=finish=="ULTIMA_PAGINA_ACREDITADA" and not partial_pages
+    completeness=catalog_complete and len(verified)>=target and not stopped
+    coverage={"paginas_extraidas":sum(bool(x.get("extraida")) for x in pages),
+        "paginas_intentadas":len(visited),"limite_paginas":pages_limit,"fin_catalogo":finish,
+        "catalogo_completo_acreditado":catalog_complete,
+        "paginas_extraccion_parcial":len(partial_pages),
+        "productos_unicos":len(found),"descartados_listado":len(excluded),"motivos_descartes":excluded,
+        "candidatos_preseleccionados":len(pool),"fichas_intentadas":len(checked),
+        "fichas_leidas":sum(bool(x.get("nombre_ficha")) and not x.get("error_detalle") for x in checked),
+        "fichas_no_consultadas_compatibles_o_dudosas":remaining,
+        "objetivo_finalistas":target,"finalistas_verificados":len(verified),
+        "fin_verificacion":reason,"comparacion_completa":completeness,
+        "reanudacion_catalogo":resumed,
+        "orden_preseleccion":"precio orientativo dentro del presupuesto, evidencia de compatibilidad y valoraciones disponibles; no prueba de mejor precio absoluto"}
+    from historial_web import incorporar
+    history=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
+    return {"fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),
+        "entorno":"Debian labgestor","presupuesto_total_eur":args.presupuesto,"destino":args.destino,
+        "perfil":"general","producto":query,"consultas":[query],"requisitos":list(args.debe_contener),"candidatos_en_listados":len(found),
+        "fichas_directas_comprobadas":len(checked),"comprables_verificados":sum(x["estado"]=="COMPRABLE_VERIFICADO" for x in checked),
+        "candidatos_pendientes":sum(x["estado"]=="CANDIDATO_PENDIENTE" for x in checked),
+        "descartados":len(excluded)+sum(x["estado"]=="DESCARTADO" for x in checked),
+        "cobertura_comparacion":coverage,"cobertura_tiendas":pages,"ofertas":checked,
+        "ofertas_actuales_verificadas":verified,"historico":history,
+        "diagnostico_amazon":{"restricciones_observadas":restrictions,"bloqueo_general_no_demostrado":True,"fichas_seleccionadas_sin_consultar":remaining},
+        "limitaciones":"La cobertura corresponde al listado de la consulta, no a todo Amazon; precio y existencias pueden variar. Envío al destino y garantía no inferidos."}

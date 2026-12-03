@@ -56,3 +56,15 @@ class GenericOfferTests(unittest.TestCase):
         self.assertIsNone(parse(root(choices(variant("1TB 146,95 €")),form(amount("149,99 €"))),"SSD 1TB"))
     def test_large_price(self):
         self.assertEqual(parse(root(form(amount("1833,87 €"))),"Ordenador")["precio_eur"],1833.87)
+
+    def test_irrelevant_nodes_do_not_read_names(self):
+        class ExpensiveNode(Node):
+            name_reads=0
+            def get_name(self):
+                ExpensiveNode.name_reads+=1
+                return super().get_name()
+        irrelevant=[ExpensiveNode("link","recomendación") for _ in range(100)]
+        offer=parse(root(*irrelevant,form(amount("9,99 €"),amount("En stock"))),"Hub USB")
+        self.assertEqual(offer["precio_eur"],9.99)
+        self.assertTrue(offer["stock"])
+        self.assertEqual(ExpensiveNode.name_reads,0)

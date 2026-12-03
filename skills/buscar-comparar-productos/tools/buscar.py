@@ -10,6 +10,7 @@ from decimal import Decimal, InvalidOperation
 from html import unescape
 import json
 import re
+import time
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlencode
 import requests
@@ -121,10 +122,14 @@ def parse_amazon_results(html, require_gpu=True):
         tail = seg[h.end():h.end()+16000]
         pm = re.search(r'class="a-offscreen"[^>]*>\s*([0-9.,]+\s*€)', tail, re.I)
         idxprice = money(pm.group(1)) if pm else None
+        rating = re.search(r"(\d[.,]\d)\s+de\s+5\s+estrellas",plain(tail),re.I)
+        reviews = re.search(r'aria-label="([\d.]+)\s+(?:valoraciones|opiniones)"',tail,re.I)
         item = card("Amazon", name, "https://www.amazon.es/dp/" + asin,
                     fuente_descubrimiento="busqueda_merchant", id_producto=asin,
                     require_gpu=require_gpu, patrocinado=sponsored,
-                    precio_indice_eur=float(idxprice) if idxprice is not None else None)
+                    precio_indice_eur=float(idxprice) if idxprice is not None else None,
+                    valoracion_indice=float(rating.group(1).replace(",",".")) if rating else None,
+                    opiniones_indice=int(reviews.group(1).replace(".","")) if reviews else None)
         if item:
             seen.add(asin)
             out.append(item)
@@ -345,14 +350,16 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
                  if len(w)>3 and w.lower() not in {"para","gaming","con","de","color","negro"}]
         if requested_hub_ports(product_query) is not None:
             match = hub_usb3_ports_match(product_query, title)
-            if match is False:
+            specs = [hub_usb3_ports_match(product_query,line) for line in item.get("caracteristicas_ficha",[])]
+            if match is False or False in specs:
                 reasons.append("PUERTOS_USB3_INSUFICIENTES")
-            elif match is None:
+            elif match is not True and True not in specs:
                 unknown.append("NUMERO_PUERTOS_USB3_NO_VERIFICADO")
         elif terms and sum(t in text for t in terms)*2<len(terms):
             reasons.append("NO_COINCIDE_BUSQUEDA")
+        spec_text=" ".join([text]+[normalize(line).lower() for line in item.get("caracteristicas_ficha",[])])
         for required in must:
-            if required.lower() not in text: unknown.append("REQUISITO_NO_VERIFICADO:"+required)
+            if required.lower() not in spec_text: unknown.append("REQUISITO_NO_VERIFICADO:"+required)
     if profile=="general" and not storage_candidate_matches(product_query,title):
         reasons.append("ACCESORIO_O_TIPO_INCORRECTO")
     if item.get("stock") is False: reasons.append("AGOTADO")
@@ -498,6 +505,7 @@ def amazon_verificar_ficha_visual(item, args, factory=None):
         from amazon_visual import AmazonVisual
         factory=AmazonVisual
     browser=None
+    started=time.monotonic()
     clone=item.copy()
     clone["consultado_utc"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -509,6 +517,7 @@ def amazon_verificar_ficha_visual(item, args, factory=None):
     finally:
         if browser is not None:
             browser.close_own_tab()
+    clone["duracion_visual_segundos"]=round(time.monotonic()-started,3)
     return assess(clone,args.presupuesto,min_hz=args.min_hz,
                   require_keyboard=args.teclado_es,profile=args.perfil,
                   product_query=args.producto,must=args.debe_contener)
@@ -516,7 +525,8 @@ def amazon_verificar_ficha_visual(item, args, factory=None):
 
 
 
-_USB3 = r"usb\s*3(?:[.,][012])?\b"
+_USB3 = r"usb(?:\s*[- ]?\s*a)?\s*3(?:[.,][012])?\b"
+_USB_A = r"usb\s*[- ]?\s*a\b"
 _PORTS = r"(?:puertos?|ports?)\b"
 
 def requested_hub_ports(query):
@@ -539,9 +549,18 @@ def hub_usb3_ports_match(query, title):
         _USB3 + r"\s*(?:x|×)\s*(\d+)\b",
     )
     numbers = {int(n) for p in patterns for n in re.findall(p, t)}
-    if numbers:
-        return all(n >= count for n in numbers)
-    return None
+    if numbers and not all(n >= count for n in numbers):
+        return False
+    if re.search(_USB_A, normalize(query or "").lower()):
+        a_counts = {int(n) for n in re.findall(
+            r"\b(\d+)\s*(?:x|×|-)?\s*(?:" + _PORTS + r"\s+)?" + _USB_A, t)}
+        a_counts.update(int(n) for n in re.findall(
+            r"\b(\d+)\s*(?:x|×|-)?\s*(?:" + _PORTS + r"\s+)?"+_USB3+r"\s*(?:tipo|type)\s*[- ]?a\b",t))
+        if a_counts and min(a_counts) < count:
+            return False
+        if not a_counts:
+            return None
+    return True if numbers else None
 
 def product_candidate_matches(query, title):
     return storage_candidate_matches(query, title) and hub_usb3_ports_match(query, title) is not False
@@ -588,6 +607,7 @@ def amazon_por_acceso_webs(queries, args, factory=None):
     rows=[]; found=[]; verified=[]
     for query in queries[:3]:
         browser=None
+        started=time.monotonic()
         try:
             browser=factory()
             candidates=browser.search(query)
@@ -603,7 +623,8 @@ def amazon_por_acceso_webs(queries, args, factory=None):
             rows.append({"tienda":"Amazon","consulta":query,
                          "resultado":"VISUAL_CANDIDATOS_PENDIENTES" if unique else
                                      "VISUAL_SIN_FICHAS_IDENTIFICABLES",
-                         "encontrados":len(unique),"metodo":"M50_NAVEGADOR_VISUAL","adaptador":"amazon_firefox_atspi"})
+                         "encontrados":len(unique),"metodo":"M50_NAVEGADOR_VISUAL","adaptador":"amazon_firefox_atspi",
+                         "duracion_segundos":round(time.monotonic()-started,3)})
         except Exception as e:
             rows.append({"tienda":"Amazon","consulta":query,
                          "resultado":"BLOQUEADO_VISUAL_"+getattr(e,"code",type(e).__name__),
@@ -624,6 +645,10 @@ def amazon_por_acceso_webs(queries, args, factory=None):
 
 
 def run(args, transport=None):
+    if getattr(args,"comparacion_amazon",False) and getattr(args,"tienda",None)=="Amazon" and args.perfil=="general":
+        from amazon_comparar import run as compare
+        return compare(args,sys.modules[__name__],transport)
+    started=time.monotonic()
     session = transport or requests.Session()
     session.headers.update(HEADERS)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -786,6 +811,7 @@ def run(args, transport=None):
         "diagnostico_amazon":{"restricciones_observadas":restricciones_amazon,
             "bloqueo_general_no_demostrado":True,
             "fichas_seleccionadas_sin_consultar":sum(1 for x in selected if x["tienda"]=="Amazon" and x["url"] not in {y["url"] for y in checked})},
+        "duracion_segundos":round(time.monotonic()-started,3),
         "fecha_utc":now,"entorno":"Debian labgestor", "presupuesto_total_eur":args.presupuesto,
         "destino":args.destino,"perfil":args.perfil,"producto":args.producto,"consultas":queries,
         "candidatos_en_listados":len(found),"fichas_directas_comprobadas":len(checked),
@@ -807,6 +833,14 @@ def md(report):
          "| Tienda | Consulta | Resultado | Productos |","|---|---|---|---:|"]
     for x in report["cobertura_tiendas"]:
         out.append(f"| {x['tienda']} | {x['consulta']} | {x['resultado']} | {x.get('encontrados','—')} |")
+    coverage=report.get("cobertura_comparacion")
+    if coverage:
+        out+=["","## Cobertura de comparación",
+            f"Páginas extraídas: {coverage['paginas_extraidas']}; fin: {coverage['fin_catalogo']}.",
+            f"Productos únicos: {coverage['productos_unicos']}; descartados por listado: {coverage['descartados_listado']}.",
+            f"Fichas intentadas: {coverage['fichas_intentadas']}; leídas: {coverage['fichas_leidas']}; verificadas: {coverage['finalistas_verificados']}/{coverage['objetivo_finalistas']}.",
+            f"Candidatos no consultados: {coverage['fichas_no_consultadas_compatibles_o_dudosas']}.",
+            "COMPARACIÓN COMPLETA SEGÚN EL CRITERIO" if coverage["comparacion_completa"] else "COMPARACIÓN INCOMPLETA"]
     diagnosis=report.get("diagnostico_amazon",{})
     if diagnosis.get("restricciones_observadas"):
         out+=["","## Restricciones observadas (no prueban bloqueo general)"]
@@ -816,7 +850,8 @@ def md(report):
     out+=["","## Comparación de fichas"]
     if report.get("perfil","portatil-gaming")=="general":
         out+=["| Artículo | Tienda | Precio observado | Stock | Estado |","|---|---|---:|---|---|"]
-        for x in report["ofertas"]:
+        comparison_rows=report["ofertas_actuales_verificadas"] if coverage else report["ofertas"]
+        for x in comparison_rows:
             out.append(f"| [{cell(x.get('nombre_ficha') or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('stock')} | {x['estado']} |")
     else:
         out+=["| Artículo | Tienda | Precio | GPU | RAM | SSD | Hz | Estado |","|---|---:|---|---:|---:|---:|---|"]
@@ -852,7 +887,13 @@ def main(argv=None):
     p.add_argument("--destino",default="Toledo, España")
     p.add_argument("--gpus",default="5060,5050,4060",help="GPU separadas por coma")
     p.add_argument("--min-hz",type=int,default=144)
-    p.add_argument("--max-fichas-por-tienda",type=int,default=3)
+    p.add_argument("--max-fichas-por-tienda",type=int,default=3,help="Cuota antigua para otras tiendas/perfiles")
+    p.add_argument("--comparacion-amazon",action=argparse.BooleanOptionalAction,default=True)
+    p.add_argument("--finalistas-amazon",type=int,default=5,help="Cinco por defecto; hasta diez si se solicita")
+    p.add_argument("--max-paginas-amazon",type=int,default=20)
+    p.add_argument("--max-intentos-amazon",type=int,default=20)
+    p.add_argument("--max-segundos-amazon",type=int,default=240)
+    p.add_argument("--reanudar-amazon",default=None,help="Base de informe reciente, catálogo completo y sin restricciones")
     p.add_argument("--teclado-es",action=argparse.BooleanOptionalAction,default=True)
     p.add_argument("--salida",default=None)
     a=p.parse_args(argv)
@@ -860,15 +901,19 @@ def main(argv=None):
     a.debe_contener=[x.strip() for x in a.debe_contener.split(",") if x.strip()]
     if (a.perfil=="portatil-gaming" and not a.gpus) or (a.perfil=="general" and not a.producto.strip()) or not (0<a.presupuesto<100000) or not(1<=a.max_fichas_por_tienda<=15):
         p.error("Consulta, GPU, presupuesto o máximo de fichas inválidos")
-    report=run(a)
+    a.progreso_amazon=True
+    if not (1<=a.finalistas_amazon<=10 and a.finalistas_amazon<=a.max_intentos_amazon<=30 and 1<=a.max_paginas_amazon<=30 and 30<=a.max_segundos_amazon<=600):
+        p.error("Límites de comparación Amazon inválidos")
     dest=Path(a.salida or Path(__file__).resolve().parent.parent/"reports"/datetime.now(timezone.utc).strftime("busqueda-%Y%m%d-%H%M%S"))
     dest.parent.mkdir(parents=True,exist_ok=True)
+    a.salida=str(dest)
+    report=run(a)
     dest.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     dest.with_suffix(".md").write_text(md(report),encoding="utf-8")
     print(json.dumps({"resumen":{k:v for k,v in report.items() if k not in ("ofertas","cobertura_tiendas")},
                       "resultado_json":str(dest.with_suffix(".json")),
                       "resultado_md":str(dest.with_suffix(".md")),
-                      "ofertas_relevantes":[{"nombre":x["nombre"][:95],"tienda":x["tienda"],"precio_eur":x.get("precio_eur"),"estado":x["estado"],"pendientes":x["pendientes"],"url":x["url"]} for x in report["ofertas"][:7]]},
+                      "ofertas_relevantes":[{"nombre":x["nombre"][:95],"tienda":x["tienda"],"precio_eur":x.get("precio_eur"),"estado":x["estado"],"pendientes":x["pendientes"],"url":x["url"]} for x in (report["ofertas_actuales_verificadas"] if "cobertura_comparacion" in report else report["ofertas"])[:10]]},
                      ensure_ascii=False,indent=2))
 if __name__=="__main__":
     main()
