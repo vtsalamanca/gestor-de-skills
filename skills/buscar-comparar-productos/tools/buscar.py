@@ -331,6 +331,7 @@ def assess(item, budget, min_ram=16, min_ssd=512, min_hz=144, require_keyboard=T
     elif price > budget: reasons.append("FUERA_DE_PRESUPUESTO")
     if not item.get("envio_a_destino_verificado"): unknown.append("ENVIO_DESTINO_Y_COSTE_TOTAL")
     if not item.get("garantia_verificada"): unknown.append("GARANTIA")
+    item["oferta_actual_verificada"] = bool(item.get("nombre_ficha") and item.get("precio_eur") is not None and item.get("stock") is True and not item.get("error_detalle") and not reasons and not (set(unknown) - {"ENVIO_DESTINO_Y_COSTE_TOTAL", "GARANTIA"}))
     item["incumplimientos"] = reasons
     item["pendientes"] = unknown
     item["estado"] = "DESCARTADO" if reasons else ("COMPRABLE_VERIFICADO" if not unknown else "CANDIDATO_PENDIENTE")
@@ -581,7 +582,7 @@ def run(args, transport=None):
                 raw.extend(found)
             searches.append(row)
     amazon_visual_checked=[]
-    if args.visual_fallback and transport is None and any(x["tienda"]=="Amazon" and x["resultado"]!="OK" for x in searches):
+    if args.visual_fallback and transport is None and any(x["tienda"]=="Amazon" and x["resultado"] not in ("OK","PROTECCION_WEB","HTTP_403","HTTP_429","DOMINIO_NO_AUTORIZADO","REDIRECCION_NO_AUTORIZADA") for x in searches):
         r,c,amazon_visual_checked=amazon_por_acceso_webs(queries,args)
         searches.extend(r)
         raw.extend(c)
@@ -678,9 +679,10 @@ def run(args, transport=None):
         for future in as_completed(pending):
             checked.append(future.result())
     if args.visual_fallback and transport is None:
-        rechecked=0
+        rechecked=len(amazon_visual_checked)
         for i,x in enumerate(checked):
-            if x["tienda"]=="Amazon" and x.get("precio_eur") is None:
+            if rechecked>=2:break
+            if x["tienda"]=="Amazon" and x["url"] not in visual_urls and x.get("precio_eur") is None and x.get("error_detalle") not in ("PROTECCION_WEB","HTTP_403","HTTP_429","REDIRECCION_NO_AUTORIZADA"):
                 checked[i]=amazon_verificar_ficha_visual(x,args)
                 rechecked+=1
                 if rechecked>=2:break
@@ -695,7 +697,7 @@ def run(args, transport=None):
         "candidatos_pendientes":sum(x["estado"]=="CANDIDATO_PENDIENTE" for x in checked),
         "descartados":sum(x["estado"]=="DESCARTADO" for x in checked),
         "limitaciones":"No se simula carrito/checkout ni se deduce envío al destino; disponibilidad y precios sujetos a cambios.",
-        "cobertura_tiendas":searches,"ofertas":checked,"historico":historial,
+        "cobertura_tiendas":searches,"ofertas":checked,"ofertas_actuales_verificadas":[x for x in checked if x["oferta_actual_verificada"]],"historico":historial,
     }
     return summary
 

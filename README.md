@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.72
+# Gestor de Skills 0.4.87
+
+Amazon: oferta actual solo con ficha, precio y stock contrastados; inicio ESR y cierre selectivo de pestañas corregidos.
 
 LAB-OPS: panel, vinculacion, aprendizaje, agentes, regresion diaria y archivo verificado.
 

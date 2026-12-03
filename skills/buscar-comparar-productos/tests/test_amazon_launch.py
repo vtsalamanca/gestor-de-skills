@@ -1,0 +1,13 @@
+import unittest, sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+import amazon_visual as a
+class TestLaunch(unittest.TestCase):
+    def test_explicit_esr_profile(self):
+        self.assertEqual(a.firefox_command("https://www.amazon.es/dp/B00JX1ZS5O"),["firefox-esr","-P","default-esr","--new-tab","https://www.amazon.es/dp/B00JX1ZS5O"])
+    def test_no_unverified_offer(self):
+        import buscar
+        base=dict(nombre="Hub USB",nombre_ficha="Hub USB",precio_eur=9.99,stock=True)
+        for change in ({"stock":None},{"stock":False},{"precio_eur":None,"precio_indice_eur":9.99},{"nombre_ficha":None},{"error_detalle":"HTTP_403"},{}):
+            r=buscar.assess(dict(base,**change),15,profile="general")
+            self.assertEqual(r["oferta_actual_verificada"],not change)

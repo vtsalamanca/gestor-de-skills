@@ -1,8 +1,8 @@
 ---
 name: buscar-comparar-productos
-description: Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
+description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.10"
+  version: "0.3.11"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -10,6 +10,8 @@ metadata:
 ## Activación
 Activar ante una solicitud de **búsqueda real, comparación de ofertas, verificación de precios actuales o históricos, stock o condiciones de compra**, aunque no se mencione Debian. Leer este manifiesto antes de buscar; por ejemplo, «busca un robot aspirador fregador en oferta y verifica precios históricos». La explicación general de qué significa reacondicionado no activa esta habilidad. La búsqueda no autoriza comprar.
 Reutilizar preferencias ya dadas. Para trabajo no trivial añadir `organizaciondeltrabajo`; usar `acceso_webs` si se necesita resolver acceso a una fuente, `ingenieria-fiable` solo para cambios de software y `control-laboratorio` cuando se opere en Debian. Si Debian no está disponible, usar búsquedas web gratuitas y fichas individuales accesibles; informar cobertura y no declarar ejecutor Debian utilizado. No es suficiente responder desde un índice web; abrir las fichas individuales. En modo solo lectura no ejecutar recolectores que escriban informes ni iniciar sesión. El histórico no se inventa: distinguir observado, fuente inaccesible y no verificado.
+
+**Puerta obligatoria de respuesta:** buscar en la tienda solicitada y abrir la ficha exacta en esta consulta. Para recomendar, exigir coincidencia, precio actual y stock acreditados. Usar `ofertas_actuales_verificadas`; nunca precios de índices, cachés o históricos como oferta vigente. Si falla el origen, probar una vía autorizada o declarar el bloqueo.
 
 ## Requisitos y decisiones
 1. Extraer categoría, palabras de búsqueda, restricciones obligatorias, presupuesto **total**, destino general (sin pedir dirección exacta), urgencia, estado nuevo/reacondicionado y tiendas solicitadas.

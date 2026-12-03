@@ -13,6 +13,10 @@ ASIN = re.compile(r"/(?:gp/product|dp)/([A-Z0-9]{10})(?:[/?]|$)", re.I)
 EURO = re.compile(r"(?<!\d)((?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})\s*€")
 BLOCK = re.compile(r"captcha|just a moment|verifica que eres humano|robot check", re.I)
 
+def firefox_command(url):
+    """Use the ESR profile explicitly; do not change Firefox preferences."""
+    return ["firefox-esr", "-P", os.environ.get("LAB_FIREFOX_PROFILE", "default-esr"), "--new-tab", url]
+
 def _euro(value):
     m = EURO.search(value or "")
     return float(m.group(1).replace(".", "").replace(",", ".")) if m else None
@@ -70,7 +74,7 @@ def _walk(root, limit=8500):
 
 class AmazonVisual:
     """Abre una pestaña temporal; valida URL y PID antes de leer AT-SPI."""
-    def __init__(self, timeout=35):
+    def __init__(self, timeout=60):
         import gi
         gi.require_version("Atspi","2.0")
         from gi.repository import Atspi
@@ -78,6 +82,9 @@ class AmazonVisual:
         self.timeout=timeout
         self.initial_tabs=None
         self.requested=None
+        self.launch_process=None
+        self.opened_tab=None
+        self.initial_tab_ids=set()
 
     def _current(self):
         env=dict(os.environ)
@@ -148,6 +155,14 @@ class AmazonVisual:
                 pass
         return None
 
+    def _selected_tab(self, tabs):
+        if tabs:
+            for i in range(tabs.get_child_count()):
+                tab=tabs.get_child_at_index(i)
+                if tab.get_role_name()=="page tab" and tab.get_state_set().contains(self.atspi.StateType.SELECTED):
+                    return tab
+        return None
+
     def open(self, url):
         domain=urlsplit(url).hostname
         if domain not in ("www.amazon.es","amazon.es") or urlsplit(url).scheme!="https":
@@ -157,9 +172,10 @@ class AmazonVisual:
             frame=self._current()
             tabs=self._tabs(frame)
             self.initial_tabs=tabs.get_child_count() if tabs else None
+            self.initial_tab_ids={tabs.get_child_at_index(i).path for i in range(self.initial_tabs or 0)}
         except VisualError:
             self.initial_tabs=None
-        subprocess.Popen(["firefox-esr","--new-tab",url],stdin=subprocess.DEVNULL,
+        self.launch_process=subprocess.Popen(firefox_command(url),stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True,
                          env={**os.environ,"DISPLAY":os.getenv("DISPLAY") or ":0",
                               "XAUTHORITY":os.getenv("XAUTHORITY") or os.path.expanduser("~/.Xauthority")})
@@ -173,6 +189,9 @@ class AmazonVisual:
                 if not self._same_url(target,url):
                     last="URL_DISTINTA"
                     continue
+                tab=self._selected_tab(self._tabs(frame))
+                if tab and tab.path not in self.initial_tab_ids and (self.initial_tabs is not None or frame.get_process_id()==self.launch_process.pid):
+                    self.opened_tab=(frame.get_process_id(),tab.path)
                 doc=self._document(frame)
                 if doc.get_child_count() > 0:
                     return frame,doc
@@ -199,14 +218,15 @@ class AmazonVisual:
             if not self._same_url(self._url(frame),self.requested):
                 return False
             tabs=self._tabs(frame)
-            if not tabs or self.initial_tabs is None or tabs.get_child_count()<=self.initial_tabs:
+            tab=self._selected_tab(tabs)
+            if not tab or self.opened_tab!=(frame.get_process_id(),tab.path):
                 return False
             for i in range(tabs.get_child_count()):
                 tab=tabs.get_child_at_index(i)
                 if tab.get_role_name()=="page tab" and tab.get_state_set().contains(self.atspi.StateType.SELECTED):
                     for j in range(tab.get_child_count()):
                         button=tab.get_child_at_index(j)
-                        if button.get_name()=="Close tab":
+                        if button.get_name() in ("Close tab","Cerrar pestaña"):
                             return bool(button.do_action(0))
         except Exception:
             pass
