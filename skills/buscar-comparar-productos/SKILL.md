@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.12"
+  version: "0.3.13"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian

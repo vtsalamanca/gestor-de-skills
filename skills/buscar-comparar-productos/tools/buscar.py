@@ -720,11 +720,11 @@ def md(report):
     if report.get("perfil","portatil-gaming")=="general":
         out+=["| Artículo | Tienda | Precio observado | Stock | Estado |","|---|---|---:|---|---|"]
         for x in report["ofertas"]:
-            out.append(f"| [{cell(x['nombre_ficha'] or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('stock')} | {x['estado']} |")
+            out.append(f"| [{cell(x.get('nombre_ficha') or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('stock')} | {x['estado']} |")
     else:
         out+=["| Artículo | Tienda | Precio | GPU | RAM | SSD | Hz | Estado |","|---|---:|---|---:|---:|---:|---|"]
         for x in report["ofertas"]:
-            out.append(f"| [{cell(x['nombre_ficha'] or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('gpu') or '?'} | {x.get('ram_gb') or '?'} | {x.get('ssd_gb') or '?'} | {x.get('hz') or '?'} | {x['estado']} |")
+            out.append(f"| [{cell(x.get('nombre_ficha') or x['nombre'])}]({x['url']}) | {x['tienda']} | {str(x.get('precio_eur'))+' €' if x.get('precio_eur') is not None else 'Sin verificar'} | {x.get('gpu') or '?'} | {x.get('ram_gb') or '?'} | {x.get('ssd_gb') or '?'} | {x.get('hz') or '?'} | {x['estado']} |")
     out+=["","## Histórico de precios"]
     for x in report["ofertas"]:
         h=x.get("historico_web",{})

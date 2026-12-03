@@ -20,3 +20,9 @@ class TestLaunch(unittest.TestCase):
             r=b.run(a)
         self.assertEqual(g.call_count,1)
         self.assertEqual({x['tienda'] for x in r['cobertura_tiendas']},{'Amazon'})
+    def test_blocked_detail_without_title_can_render(self):
+        import buscar as b
+        x=dict(nombre='Hub',url='https://www.amazon.es/dp/B00JX1ZS5O',tienda='Amazon',estado='CANDIDATO_PENDIENTE',incumplimientos=[],pendientes=['PRECIO'],error_detalle='PROTECCION_WEB')
+        r=dict(fecha_utc='now',presupuesto_total_eur=15,destino='Toledo',candidatos_en_listados=1,fichas_directas_comprobadas=1,comprables_verificados=0,cobertura_tiendas=[],ofertas=[x])
+        for p in ('general','portatil-gaming'):
+            self.assertIn('PROTECCION_WEB',b.md(dict(r,perfil=p)))
