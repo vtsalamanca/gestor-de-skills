@@ -104,25 +104,119 @@ def catalog_identity(expected, observed, query):
     except ValueError:
         return False
 
-def rank_candidate(c,query,budget,core):
-    """The index price is a prioritization hint, not a verified exclusion."""
+def _fold(value):
+    """Normalize accents and punctuation for discovery only, not certification."""
+    import unicodedata
+    value=unicodedata.normalize("NFKD",str(value or "").casefold())
+    value="".join(ch for ch in value if not unicodedata.combining(ch))
+    return " ".join(re.sub(r"[^a-z0-9]+"," ",value).split())
+
+_KEYBOARD_RULES={
+    "teclado":r"\b(?:teclados?|keyboards?)\b",
+    "raton":r"\b(?:raton(?:es)?|mouse|mice)\b",
+    "inalambrico":r"\b(?:inalambric[oa]s?|wireless|2\s*4\s*g(?:hz)?)\b",
+    "retroiluminado":r"\b(?:retroiluminad[oa]s?|retroiluminacion|backlit|backlight(?:ing)?|iluminad[oa]s?|iluminacion)\b",
+    "espanol":r"\b(?:espanol(?:a|es|as)?|spanish|disposicion es|layout es|qwerty es|idioma es|con n)\b",
+    "slim":r"\b(?:slim|ultraslim|ultrafino[s]?|ultrafina[s]?|ultradelgad[oa]s?|delgad[oa]s?|perfil bajo|low profile|fino|fin y silencioso)\b",
+    "receptor compartido":r"\b(?:(?:un|unico|mismo|solo|compartido|comun|single|shared|one)\s+(?:receptor|receiver|dongle)|(?:receptor|receiver|dongle)\s+(?:unico|compartido|comun)|2 en 1 usb)\b",
+    "color fijo":r"\b(?:color fijo|color unico|un solo color|single color|static color|iluminacion fija|luz fija)\b",
+}
+_KEYBOARD_ALIASES={
+    "mouse":"raton","keyboard":"teclado","wireless":"inalambrico",
+    "retroiluminacion":"retroiluminado","backlit":"retroiluminado","backlight":"retroiluminado",
+    "qwerty espanol":"espanol","distribucion espanola":"espanol","teclado espanol":"espanol",
+    "ultrafino":"slim","delgado":"slim","perfil bajo":"slim",
+    "receptor unico":"receptor compartido","un unico receptor":"receptor compartido",
+    "un solo receptor usb":"receptor compartido","receptor usb compartido":"receptor compartido",
+    "un solo color":"color fijo",
+}
+
+def _keyboard_combo(query):
+    q=_fold(query)
+    return bool(re.search(_KEYBOARD_RULES["teclado"],q) and re.search(_KEYBOARD_RULES["raton"],q))
+
+def selection_evidence(c,query,must=()):
+    """Visible listing evidence only; unknowns remain in the candidate pool."""
+    title=_fold(c.get("nombre"))
+    q=_fold(query)
+    keyboard=_keyboard_combo(query)
+    required=list(dict.fromkeys(_fold(x) for x in must if _fold(x)))
+    def match(term):
+        term=_KEYBOARD_ALIASES.get(term,term) if keyboard else term
+        pattern=_KEYBOARD_RULES.get(term) if keyboard else None
+        return bool(re.search(pattern or (r"\b"+re.escape(term)+r"\b"),title))
+    if keyboard:
+        required=list(dict.fromkeys(_KEYBOARD_ALIASES.get(x,x) for x in required))
+        # Recover requirements named in the query, even if --debe-contener
+        # was incomplete. A positive title hint is not a verified feature.
+        for term,pattern in _KEYBOARD_RULES.items():
+            if re.search(pattern,q) and term not in required:
+                required.append(term)
+    contradicted=set()
+    wrong_type=False
+    if keyboard:
+        wrong_type=bool(re.search(r"\b(?:raton de aire|air mouse|control remoto|raton remoto|remoto de control|mando a distancia|aprendizaje ir|una sola mano|raton tactil|touchpad)\b",title))
+        if not match("teclado") or not match("raton"):
+            wrong_type=True
+        if re.search(r"\b(?:pegatinas|stickers|qwertz|us layout|layout us|disposicion de|distribucion alemana|teclado ingles)\b",title):
+            contradicted.add("espanol")
+        if re.search(r"\b(?:sin retroiluminacion|no retroiluminado|no backlight|sin iluminacion)\b",title):
+            contradicted.add("retroiluminado")
+        if re.search(r"\b(?:teclado y raton con cable|teclado raton con cable|combo con cable|wired keyboard and mouse)\b",title):
+            contradicted.add("inalambrico")
+    for term in required:
+        if re.search(r"\b(?:sin|no incluye|without)\s+"+re.escape(term)+r"\b",title):
+            contradicted.add(term)
+    matched=[term for term in required if term not in contradicted and match(term)]
+    # Query words are a weaker clue than explicit mandatory attributes.
+    terms=set(re.findall(r"\b[a-z0-9]{3,}\b",q))-{"para","con","del","por","una","los","las","que","the","and","for"}
+    hits=sum(match(t) for t in terms)
+    return {"requisitos":required,"coincidencias":matched,
+            "contradicciones_indicio":sorted(contradicted.intersection(required)),
+            "tipo_dudoso":wrong_type,"coincidencias_consulta":hits}
+
+def rank_candidate(c,query,budget,core,must=()):
+    """Rank plausible compatibility before price; do not reject index-only hints."""
     title=c["nombre"]
     explicit=core.hub_usb3_ports_match(query,title)
     price=c.get("precio_indice_eur")
     budget_tier=0 if price is not None and price<=budget else 1 if price is None else 2
-    if explicit is True:
-        evidence=0
-    elif core.requested_hub_ports(query) is not None:
-        general_query=re.sub(r"usb\s*[- ]?\s*a\b","",query,flags=re.I)
-        # Keep the requested USB 3.0 standard if removing the connector removed it.
-        if not re.search(core._USB3,general_query,re.I):
-            general_query+=" USB 3.0"
-        general_match=core.hub_usb3_ports_match(general_query,title)
-        evidence=1 if general_match is True else 2 if re.search(core._USB3,title,re.I) else 3
+    if core.requested_hub_ports(query) is not None:
+        if explicit is True:
+            evidence=0
+        else:
+            general_query=re.sub(r"usb\s*[- ]?\s*a\b","",query,flags=re.I)
+            if not re.search(core._USB3,general_query,re.I):
+                general_query+=" USB 3.0"
+            general_match=core.hub_usb3_ports_match(general_query,title)
+            evidence=1 if general_match is True else 2 if re.search(core._USB3,title,re.I) else 3
+        prefix=(budget_tier,evidence)
     else:
-        evidence=0
-    return (budget_tier,evidence,price if price is not None else float("inf"),
+        ev=selection_evidence(c,query,must)
+        # Unknown price is not a reason to bury a plausible product. The
+        # index above budget is a soft last tier, not a definitive exclusion.
+        # For this category the requested illumination and wireless combo
+        # distinguish it from the much larger ordinary keyboard catalogue.
+        anchors={"retroiluminado","inalambrico"}.intersection(ev["requisitos"]) if _keyboard_combo(query) else set()
+        missing_anchors=len(anchors-set(ev["coincidencias"]))
+        prefix=(bool(ev["tipo_dudoso"]),len(ev["contradicciones_indicio"]),
+                budget_tier==2,missing_anchors,-len(ev["coincidencias"]),
+                -ev["coincidencias_consulta"],budget_tier)
+    return (*prefix,price if price is not None else float("inf"),
         -(c.get("valoracion_indice") or 0),-(c.get("opiniones_indice") or 0),c["id_producto"])
+
+def assess_candidate(row,args,core):
+    result=core.assess(row,args.presupuesto,min_hz=args.min_hz,
+        require_keyboard=args.teclado_es,profile="general",product_query=args.producto,must=args.debe_contener)
+    # Lexical mismatch alone cannot establish that a product is incompatible.
+    # Keep it pending; ranking puts it behind stronger matches.
+    if "NO_COINCIDE_BUSQUEDA" in result["incumplimientos"]:
+        result["incumplimientos"].remove("NO_COINCIDE_BUSQUEDA")
+        result["pendientes"].append("COINCIDENCIA_BUSQUEDA_NO_ACREDITADA")
+        result["oferta_actual_verificada"]=False
+        if not result["incumplimientos"]:
+            result["estado"]="CANDIDATO_PENDIENTE"
+    return result
 
 def load_resume(source,args,core):
     """Reuse only a completed, recent catalogue from this exact search.
@@ -154,8 +248,7 @@ def load_resume(source,args,core):
         if row.get("id_producto") not in found or row["url"]!=found[row["id_producto"]]["url"] or core.access_stop(row.get("error_detalle")):
             raise ValueError("FICHA_REANUDACION_INVALIDA")
         # Re-evaluate the exact same criteria; don't inherit stale certification flags.
-        checked.append(core.assess(dict(row),args.presupuesto,min_hz=args.min_hz,
-            require_keyboard=args.teclado_es,profile="general",product_query=args.producto,must=args.debe_contener))
+        checked.append(assess_candidate(dict(row),args,core))
     if len(checked)!=len({x["id_producto"] for x in checked}):
         raise ValueError("FICHA_DUPLICADA_REANUDACION")
     return report["fecha_utc"],partial["paginas"],found,checked
@@ -220,8 +313,7 @@ def run(args, core, transport=None, browser_factory=None):
             restrictions.append({"alcance":scope,"url":url,"codigo":code,"evidencia":evidence or {}})
         return stopped
     def assess(row):
-        return core.assess(row,args.presupuesto,min_hz=args.min_hz,
-            require_keyboard=args.teclado_es,profile="general",product_query=query,must=args.debe_contener)
+        return assess_candidate(row,args,core)
     while current and len(visited)<pages_limit and time.monotonic()<deadline and not stopped:
         if current in visited:
             finish="PAGINA_REPETIDA"; break
@@ -304,7 +396,7 @@ def run(args, core, transport=None, browser_factory=None):
         if not resumed:
             finish="LIMITE_PAGINAS" if len(visited)>=pages_limit else "LIMITE_TIEMPO"
     def rank(c):
-        return rank_candidate(c,query,args.presupuesto,core)
+        return rank_candidate(c,query,args.presupuesto,core,args.debe_contener)
     pool=[]
     for c in found.values():
         preliminary=assess(dict(c))
@@ -347,7 +439,7 @@ def run(args, core, transport=None, browser_factory=None):
         checkpoint("ficha",{"intento":len(checked)+1,"id_producto":item["id_producto"],"url":item["url"]})
         progress("inicio_ficha",intento=len(checked)+1,metodo=mode)
         if mode=="VISUAL":
-            detail=core.amazon_verificar_ficha_visual(item,args,factory=browser_factory)
+            detail=assess(core.amazon_verificar_ficha_visual(item,args,factory=browser_factory))
         else:
             detail=http_detail(item)
             needs_visual=(detail.get("precio_eur") is None or detail.get("stock") is None or not detail.get("nombre_ficha"))
@@ -356,7 +448,7 @@ def run(args, core, transport=None, browser_factory=None):
             # Do not spend a second access on a readable offer solely for that reason.
             if not is_restriction(detail.get("error_detalle")) and needs_visual and not detail["incumplimientos"] and browser_factory is not None and time.monotonic()<deadline:
                 checkpoint("ficha_visual",{"intento":len(checked)+1,"id_producto":item["id_producto"],"url":item["url"],"lectura_http":detail})
-                detail=core.amazon_verificar_ficha_visual(item,args,factory=browser_factory)
+                detail=assess(core.amazon_verificar_ficha_visual(item,args,factory=browser_factory))
         detail["duracion_segundos"]=round(time.monotonic()-t,3)
         checked.append(detail)
         progress("ficha",intento=len(checked),verificadas=sum(x["oferta_actual_verificada"] for x in checked),error=detail.get("error_detalle"))
@@ -383,6 +475,7 @@ def run(args, core, transport=None, browser_factory=None):
         pending_row={
             "id_producto":item["id_producto"],"nombre":item["nombre"],"url":item["url"],
             "tienda":"Amazon","estado":"CANDIDATO_PENDIENTE","posicion_preseleccion":position,
+            "indicios_preseleccion":selection_evidence(item,query,args.debe_contener),
             "ficha_intentada":row is not None,"oferta_actual_verificada":False,
             "precio_indice_eur":item.get("precio_indice_eur"),
             "precio_eur":row.get("precio_eur") if row else None,
@@ -415,7 +508,7 @@ def run(args, core, transport=None, browser_factory=None):
         "pendientes_no_destacados":len(pending)-len(highlights),
         "fin_verificacion":reason,"comparacion_completa":completeness,
         "reanudacion_catalogo":resumed,
-        "orden_preseleccion":"precio orientativo dentro del presupuesto, evidencia de compatibilidad y valoraciones disponibles; no prueba de mejor precio absoluto"}
+        "orden_preseleccion":"tipo de producto, contradicciones, presupuesto orientativo, requisitos diferenciadores y coincidencias, precio y valoraciones; indicios del listado, no certificación"}
     from historial_web import incorporar
     history=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
     return {"fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),

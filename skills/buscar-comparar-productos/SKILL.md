@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.19"
+  version: "0.3.20"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -20,7 +20,7 @@ Para búsquedas generales en Amazon España, usar el modo paginado por defecto (
 
 ## Requisitos y decisiones
 1. Extraer categoría, palabras de búsqueda, restricciones obligatorias, presupuesto **total**, destino general (sin pedir dirección exacta), urgencia, estado nuevo/reacondicionado y tiendas solicitadas.
-2. Priorizar la identidad exacta de modelo, referencia, versión, vendedor y región. No mezclar GPU, RAM, SSD, estado o accesorios de productos distintos. Antes de consumir la cuota de fichas, excluir incompatibilidades explícitas del listado y priorizar coincidencias sobre precio; no confundir puertos USB totales con puertos de la velocidad solicitada. Registrar el alcance de las restricciones según la evidencia, sin inferir un bloqueo general de la tienda.
+2. Priorizar la identidad exacta de modelo, referencia, versión, vendedor y región. No mezclar GPU, RAM, SSD, estado o accesorios de productos distintos. Antes de consumir la cuota de fichas, excluir únicamente incompatibilidades acreditadas y priorizar el tipo correcto y los requisitos solicitados sobre el precio; no confundir puertos USB totales con puertos de la velocidad solicitada. Para Amazon paginado, pasar TODOS los atributos obligatorios mediante `--debe-contener`, separados por comas, incluso si también aparecen en la consulta. La clasificación distingue tipo dudoso, contradicciones, presupuesto orientativo, requisitos diferenciadores y coincidencias antes de precio y valoraciones. Reconoce sinónimos y plurales para preseleccionar; estos indicios no certifican características. Una coincidencia léxica insuficiente no justifica un descarte. En conjuntos de teclado y ratón retroiluminados, priorizar evidencia de iluminación e inalámbrico frente a combos ordinarios, sin omitir español/Ñ, slim, receptor único y otros requisitos pedidos. Ejemplo: `--producto "teclado ratón inalámbrico retroiluminado español" --debe-contener "retroiluminado,inalámbrico,ratón,español,slim,receptor compartido"`. Comprobar cada atributo en la ficha; si un sinónimo o una descripción ambigua no permite verificarlo, mantenerlo pendiente. No recomendar un teclado solo por el precio. Registrar el alcance de las restricciones según la evidencia, sin inferir un bloqueo general de la tienda.
 3. Primero buscar en los comercios; después abrir las fichas individuales, leer precio y existencias, registrar fecha/hora, condición, garantía y envío. Si un campo no está acreditado, dejarlo **pendiente**.
 4. Calcular el coste total solo con transporte e impuestos obligatorios conocidos. No incluir voluntariamente seguros, ratones, suscripciones ni cupones condicionados; tampoco considerar envío gratuito genérico como entrega verificada al destino.
 5. Comparar candidatos válidos, registrar descartes y restricciones; recomendar solamente si la información respalda esa decisión. No afirmar "el más barato de toda la web" con cobertura parcial.

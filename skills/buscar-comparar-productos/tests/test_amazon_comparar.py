@@ -174,6 +174,42 @@ class ComparadorTests(unittest.TestCase):
             dict(id_producto="exact",nombre="Hub USB 3.0 de 4 puertos USB-A",precio_indice_eur=12)]
         ordered=sorted(items,key=lambda c:compare.rank_candidate(c,q,15,buscar))
         self.assertEqual([x["id_producto"] for x in ordered],["exact","ambiguous","cheap_bad","expensive"])
+    def test_keyboard_rank_prefers_required_attributes_over_price(self):
+        q="teclado ratón inalámbrico retroiluminado español"
+        must=["retroiluminado","inalámbrico","ratón","español","slim","receptor compartido"]
+        items=[
+            dict(id_producto="cheap",nombre="Kit teclado español y ratón USB",precio_indice_eur=10),
+            dict(id_producto="remote",nombre="Ratón de aire para TV Box mini teclado inalámbrico retroiluminado",precio_indice_eur=11),
+            dict(id_producto="stickers",nombre="Teclado ratón inalámbrico retroiluminado slim con pegatinas español",precio_indice_eur=15),
+            dict(id_producto="good",nombre="Combo teclado y ratón inalámbricos retroiluminados, QWERTY Español, ultradelgado, un único receptor USB",precio_indice_eur=49),
+            dict(id_producto="unknown",nombre="Teclado y mouse inalámbricos iluminados ultra-slim, QWERTY español",precio_indice_eur=None),
+        ]
+        ordered=sorted(items,key=lambda c:compare.rank_candidate(c,q,55,buscar,must))
+        self.assertEqual([x["id_producto"] for x in ordered[:2]],["good","unknown"])
+        self.assertEqual(len(ordered),5)
+    def test_automatic_pool_passes_requirements_to_rank(self):
+        class PrinterSession(Session):
+            def get(self,url,timeout,allow_redirects=True):
+                if "/s?" in url:
+                    return super().get(url,timeout,allow_redirects)
+                self.calls.append(url)
+                return Response(url,'<title>Impresora láser WIFI dúplex</title><span class="apex-pricetopay-value"><span class="a-offscreen">9,99€</span></span><div id="availability">En stock</div>')
+        s=PrinterSession([card(1,"Impresora láser USB")+card(2,"Impresora láser WIFI dúplex")+END])
+        r=buscar.run(args(producto="impresora láser",debe_contener=["wifi","dúplex"],finalistas_amazon=1),s)
+        self.assertEqual(s.calls[1],"https://www.amazon.es/dp/B000000002")
+        self.assertEqual(r["cobertura_comparacion"]["finalistas_verificados"],1)
+    def test_lexical_mismatch_not_definitive_exclusion(self):
+        s=Session([card(1,"Wireless backlit keyboard and mouse")+END])
+        r=buscar.run(args(producto="teclado ratón inalámbrico retroiluminado español",finalistas_amazon=1,max_intentos_amazon=1,debe_contener=["español"]),s)
+        self.assertEqual(r["cobertura_comparacion"]["descartados_listado"],0)
+        self.assertEqual(r["cobertura_comparacion"]["finalistas_verificados"],0)
+        self.assertEqual(r["candidatos_pendientes_revision"][0]["estado"],"CANDIDATO_PENDIENTE")
+    def test_generic_mandatory_attributes_rank_before_low_price(self):
+        q="impresora láser"
+        items=[dict(id_producto="cheap",nombre="Impresora láser USB",precio_indice_eur=40),
+               dict(id_producto="good",nombre="Impresora láser WIFI dúplex",precio_indice_eur=150)]
+        ordered=sorted(items,key=lambda c:compare.rank_candidate(c,q,170,buscar,["wifi","dúplex"]))
+        self.assertEqual(ordered[0]["id_producto"],"good")
     def test_resume_recent_complete_catalogue_no_repeated_requests(self):
         import tempfile,json
         with tempfile.TemporaryDirectory() as d:
