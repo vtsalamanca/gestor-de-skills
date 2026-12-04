@@ -210,7 +210,7 @@ class ComparadorTests(unittest.TestCase):
                dict(id_producto="good",nombre="Impresora láser WIFI dúplex",precio_indice_eur=150)]
         ordered=sorted(items,key=lambda c:compare.rank_candidate(c,q,170,buscar,["wifi","dúplex"]))
         self.assertEqual(ordered[0]["id_producto"],"good")
-    def test_resume_recent_complete_catalogue_no_repeated_requests(self):
+    def test_resume_catalogue_revalidates_details_without_repeating_pages(self):
         import tempfile,json
         with tempfile.TemporaryDirectory() as d:
             base=str(Path(d)/"result")
@@ -221,11 +221,41 @@ class ComparadorTests(unittest.TestCase):
             r=buscar.run(args(reanudar_amazon=base,salida=str(Path(d)/"next")),second)
             self.assertTrue(r["cobertura_comparacion"]["reanudacion_catalogo"])
             self.assertEqual(r["cobertura_comparacion"]["finalistas_verificados"],10)
-            self.assertEqual(len(second.calls),8)
+            self.assertEqual(len(second.calls),10)
             self.assertFalse(any("/s?" in u for u in second.calls))
-            self.assertFalse(set(s.calls)&set(second.calls))
+            self.assertTrue(set(s.calls)&set(second.calls))
             with self.assertRaises(ValueError):
                 buscar.run(args(reanudar_amazon=base,presupuesto=21),Session([]))
+    def test_two_day_catalogue_lifetime_and_stale_stock(self):
+        import json, tempfile
+        from datetime import datetime, timedelta, timezone
+        with tempfile.TemporaryDirectory() as d:
+            base=str(Path(d)/"result")
+            first=buscar.run(args(salida=base,max_intentos_amazon=2),Session(self.pages()))
+            partial=json.loads(Path(base+".partial.json").read_text())
+            def set_age(hours):
+                stamp=(datetime.now(timezone.utc)-timedelta(hours=hours)).isoformat()
+                for suffix,obj in [(".json",first),(".partial.json",partial)]:
+                    obj["fecha_utc"]=stamp
+                    Path(base+suffix).write_text(json.dumps(obj))
+                return stamp
+            stamp=set_age(47.99)
+            old_ids={x["id_producto"] for x in first["ofertas_actuales_verificadas"]}
+            unavailable={int(i[1:]) for i in old_ids}
+            second=Session([],unavailable=unavailable)
+            r=buscar.run(args(reanudar_amazon=base,salida=str(Path(d)/"next")),second)
+            self.assertEqual(r["fecha_utc"],stamp)
+            self.assertNotEqual(r["fecha_revision_utc"],stamp)
+            self.assertTrue(second.calls)
+            self.assertFalse(any("/s?" in u for u in second.calls))
+            self.assertFalse(old_ids & {x["id_producto"] for x in r["ofertas_actuales_verificadas"]})
+            set_age(48.01)
+            third=Session([])
+            with self.assertRaisesRegex(ValueError,"REANUDACION_NO_ACREDITADA"):
+                buscar.run(args(reanudar_amazon=base),third)
+            self.assertEqual(third.calls,[])
+
+
     def test_primary_features_are_scoped_and_can_verify_ports(self):
         html='<div id="feature-bullets"><ul><li><span>4 puertos USB-A 3.0</span></li></ul></div><div id="recommendations"><li>1 USB 3.0 y 3 USB 2.0</li></div>'
         features=compare.primary_features(html)

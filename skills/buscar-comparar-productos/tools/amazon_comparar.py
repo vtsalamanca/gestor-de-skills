@@ -231,7 +231,8 @@ def load_resume(source,args,core):
     now=datetime.now(timezone.utc)
     age=(now-datetime.fromisoformat(report["fecha_utc"])).total_seconds()
     coverage=report["cobertura_comparacion"]
-    if (not 0<=age<=900 or partial.get("fase")!="informe" or partial.get("operacion_en_curso") is not None
+    from retencion_informes import RESUME_MINUTES
+    if (not 0<=age<=RESUME_MINUTES*60 or partial.get("fase")!="informe" or partial.get("operacion_en_curso") is not None
         or report["fecha_utc"]!=partial["fecha_utc"]
         or report["producto"]!=args.producto or partial["producto"]!=args.producto
         or report["presupuesto_total_eur"]!=args.presupuesto or report["destino"]!=args.destino
@@ -254,12 +255,14 @@ def load_resume(source,args,core):
         checked.append(assess_candidate(dict(row),args,core))
     if len(checked)!=len({x["id_producto"] for x in checked}):
         raise ValueError("FICHA_DUPLICADA_REANUDACION")
-    return report["fecha_utc"],partial["paginas"],found,checked
+    # Reuse the catalogue only; new commercial observations are mandatory.
+    return report["fecha_utc"],partial["paginas"],found,[]
 
 def run(args, core, transport=None, browser_factory=None):
     """Injected transport/browser for regression tests; no retry on restriction."""
     started=time.monotonic()
     now=datetime.now(timezone.utc).isoformat(timespec="seconds")
+    revision_utc=now
     query=args.producto
     target=getattr(args,"finalistas_amazon",5)
     pages_limit=getattr(args,"max_paginas_amazon",20)
@@ -298,12 +301,14 @@ def run(args, core, transport=None, browser_factory=None):
         dest=Path(output).with_suffix(".partial.json")
         dest.parent.mkdir(parents=True,exist_ok=True)
         data={"estado":"PARCIAL_NO_CERTIFICADO","fase":stage,"operacion_en_curso":active,
-            "fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),
+            "fecha_utc":now,"fecha_revision_utc":revision_utc,"duracion_segundos":round(time.monotonic()-started,3),
             "producto":query,"paginas":pages,"paginas_intentadas":len(visited),
             "productos_unicos":len(found),"candidatos_listado":list(found.values()),
             "descartes":excluded,"fichas_terminadas":checked,
             "finalistas_verificados":[x for x in checked if x.get("oferta_actual_verificada")],
             "restricciones":restrictions,"fin_catalogo":finish}
+        from retencion_informes import expiry_fields
+        data.update(expiry_fields(now))
         tmp=dest.with_suffix(".tmp")
         tmp.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8")
         tmp.replace(dest)
@@ -523,7 +528,7 @@ def run(args, core, transport=None, browser_factory=None):
     technical_tasks=review_tasks(sorted(checked,key=lambda x:final_rank(x,args.presupuesto)),target)
     from historial_web import incorporar
     history=incorporar(checked,verificar=getattr(args,"consultar_historico_web",False),max_comprobaciones=2)
-    return {"fecha_utc":now,"duracion_segundos":round(time.monotonic()-started,3),
+    return {"fecha_utc":now,"fecha_revision_utc":revision_utc,"duracion_segundos":round(time.monotonic()-started,3),
         "entorno":"Debian labgestor","presupuesto_total_eur":args.presupuesto,"destino":args.destino,
         "perfil":"general","producto":query,"consultas":[query],"requisitos":list(args.debe_contener),"candidatos_en_listados":len(found),
         "fichas_directas_comprobadas":len(checked),"comprables_verificados":sum(x["estado"]=="COMPRABLE_VERIFICADO" for x in checked),

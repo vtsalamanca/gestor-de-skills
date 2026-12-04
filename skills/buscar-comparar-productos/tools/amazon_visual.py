@@ -268,6 +268,7 @@ class AmazonVisual:
     def search_page(self, url, query):
         from amazon_comparar import valid_next
         _, doc=self.open(url)
+        unresolved=None
         for attempt in range(12):
             meta={"links":set(),"end":False,"truncated":False,"read_errors":0}
             results=self._search_document(doc,query,meta)
@@ -280,6 +281,11 @@ class AmazonVisual:
                         return results,nxt,"SIGUIENTE"
                 if meta["end"] and not meta["links"]:
                     return results,None,"ULTIMA_PAGINA_ACREDITADA"
+                if unresolved is not None or attempt==11:
+                    return results,None,"PAGINACION_NO_ACREDITADA"
+                unresolved=(results,self.last_page_stats)
+            elif unresolved is not None:
+                results,self.last_page_stats=unresolved
                 return results,None,"PAGINACION_NO_ACREDITADA"
             if attempt<11:
                 time.sleep(.8)

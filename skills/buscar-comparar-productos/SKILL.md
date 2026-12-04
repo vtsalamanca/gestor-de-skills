@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.22"
+  version: "0.3.23"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -23,6 +23,10 @@ Aplicar [contraste técnico y selección dinámica](references/contraste-tecnico
 
 ## Comparación Amazon: cobertura y cinco finalistas (hasta diez)
 Para búsquedas generales en Amazon España, usar el modo paginado por defecto (`--tienda Amazon --perfil general`). Examinar superficialmente las páginas reales de la consulta siguiendo sus enlaces Siguiente, deduplicar ASIN, registrar descartes justificados y ordenar candidatos. Abrir solo los finalistas hasta obtener cinco ofertas verificadas por defecto; ampliar a diez cuando el usuario lo solicite o esté justificado (`--finalistas-amazon 10`). Sustituir las incompatibles, agotadas o insuficientemente acreditadas cuando sea posible. El informe exige páginas intentadas/extraídas, estado de paginación, productos únicos, descartes, fichas intentadas/leídas, finalistas verificados y candidatos no consultados. Nunca afirmar cobertura total ni "mejor de Amazon" sin prueba. Límites operativos configurables: por defecto 20 páginas, 20 intentos de ficha y 240 segundos entre operaciones; si se alcanza un límite, falta evidencia de última página, hay extracción parcial o menos de los cinco (o diez) finalistas solicitados, etiquetar COMPARACIÓN INCOMPLETA. Respetar toda restricción confirmada; no cambiar de método para eludirla. La navegación ordinaria de Firefox es alternativa ante HTML sin datos, no ante una denegación. El modo antiguo se conserva para otros perfiles/tiendas; no se presenta como comparación paginada de cinco o diez finalistas.
+
+**Continuidad obligatoria:** antes de retomar, localizar informe y parcial desde un directorio estable. Si faltan, reconstruir el catálogo; si son válidos, usar la reanudación. Un error MCP no acredita bloqueo de Amazon. Aplicar el protocolo de continuidad de la referencia visual antes de cerrar.
+
+**Caducidad obligatoria:** catálogo reutilizable como máximo 48 horas; precio y stock se revalidan en cada consulta. Guardar informes de trabajo hasta 7 días, con caducidad UTC explícita y limpieza acotada al iniciar otra búsqueda; ver política en la referencia visual.
 
 ## Requisitos y decisiones
 1. Extraer categoría, palabras de búsqueda, restricciones obligatorias, presupuesto **total**, destino general (sin pedir dirección exacta), urgencia, estado nuevo/reacondicionado y tiendas solicitadas.

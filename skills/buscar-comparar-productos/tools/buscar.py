@@ -974,7 +974,14 @@ def main(argv=None):
     dest=Path(a.salida or Path(__file__).resolve().parent.parent/"reports"/datetime.now(timezone.utc).strftime("busqueda-%Y%m%d-%H%M%S"))
     dest.parent.mkdir(parents=True,exist_ok=True)
     a.salida=str(dest)
+    from retencion_informes import purge_expired, expiry_fields
+    root=Path(__file__).resolve().parent.parent/'reports'
+    removed=[]
+    if dest.resolve().is_relative_to(root.resolve()):
+        removed=purge_expired(root,protected=[dest.parent],apply=True)
     report=run(a)
+    report.update(expiry_fields(report['fecha_utc']))
+    report['artefactos_caducados_retirados']=len(removed)
     dest.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     dest.with_suffix(".md").write_text(md(report),encoding="utf-8")
     print(json.dumps({"resumen":{k:v for k,v in report.items() if k not in ("ofertas","cobertura_tiendas","candidatos_pendientes_revision","pendientes_destacados")},
