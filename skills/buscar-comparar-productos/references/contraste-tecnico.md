@@ -54,5 +54,8 @@ Formato de evidencias: lista de objetos, uno por URL comercial del informe:
 ```
 Ejemplo ficticio. Para fuentes secundarias especializadas/independientes, indicar además `origen_independiente` solo si se verificó la procedencia; no asignar IDs diferentes a copias sindicadas. El reconciliador comprueba coincidencia de identidades, estructura y contradicciones, no autentica por sí mismo la página ni la lectura del revisor. La salida `revision_tecnica_externa` reordena candidatos con evidencias aportadas; conserva intactos los datos comerciales originales. No promociona automáticamente ofertas: el agente debe reevaluar todos los requisitos y la vigencia de los datos comerciales en esta consulta. Para un candidato originalmente verificado que contradiga otra fuente, suspender recomendación hasta resolver la discrepancia. Una confirmación técnica de un fabricante nunca convierte una oferta inaccesible en comprable.
 
+## Control de salida (obligatorio)
+Antes de responder, verificar cada finalista atributo por atributo. Si falta un dato decisivo, abrir las fuentes externas por orden y buscar sustitutos. Precio y stock no bastan. Una ficha pendiente nunca cuenta entre las recomendaciones. Si no se alcanza el objetivo, declarar comparación incompleta.
+
 ## Entrega
 Distinguir ofertas con requisitos técnicos acreditados + precio y stock actuales de tienda, pendientes técnicos, pendientes comerciales, incompatibles demostrados y conflictos. Citar fuentes técnicas y enlaces directos de tienda, no enlaces de búsqueda. Mostrar fecha y cobertura. Una búsqueda que no alcanza el objetivo de cinco no se declara completa. No pedir al usuario que compruebe por defecto lo que las herramientas disponibles pueden comprobar. Presupuesto adicional 0 €.

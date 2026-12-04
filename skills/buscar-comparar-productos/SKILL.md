@@ -2,7 +2,7 @@
 name: buscar-comparar-productos
 description: Activación obligatoria ante búsquedas de productos y ofertas (Amazon y cualquier tienda). Busca y compara productos físicos, ofertas, precios actuales e históricos, stock y envío; verifica fichas reales con herramientas web disponibles o Debian autorizado. No aplica a definiciones conceptuales de productos.
 metadata:
-  version: "0.3.21"
+  version: "0.3.22"
 ---
 
 # Buscar y comparar productos — ejecutor real en Debian
@@ -14,6 +14,8 @@ Reutilizar preferencias ya dadas. Para trabajo no trivial añadir `organizaciond
 **Puerta obligatoria de respuesta:** buscar en la tienda solicitada y abrir la ficha exacta en esta consulta. Para recomendar, exigir coincidencia, precio actual y stock acreditados. Usar `ofertas_actuales_verificadas`; nunca precios de índices, cachés o históricos como oferta vigente. Si falla el origen, probar una vía autorizada o declarar el bloqueo.
 
 **No descartar por falta de acceso o evidencia:** un error de ficha, identidad dudosa, datos insuficientes o no haberla consultado no prueba incompatibilidad, falta de stock ni sobreprecio. Conservar como `CANDIDATO_PENDIENTE`, sin certificar la oferta. Si un candidato prometedor no se verifica, mostrarlo aparte de las recomendaciones en **Pendientes de verificación**, con su enlace directo identificado en el listado (no un enlace de búsqueda), motivo y datos pendientes. No afirmar que su precio de índice sea vigente ni que el enlace se haya comprobado individualmente. En Amazon paginado, consultar `pendientes_destacados` (todos los finalistas intentados sin verificar más hasta cinco/diez alternativas no consultadas de mejor prioridad) y `candidatos_pendientes_revision` (registro íntegro), informar el número de pendientes restantes y permitir su revisión. No ocultar los finalistas bloqueados aunque haya cinco verificados. Si solo existe informe parcial, recuperar candidatos del listado y la operación en curso, indicando que están pendientes, sin inventar cobertura. Reservar `DESCARTADO` para incumplimientos sustentados en datos del producto correcto. No aumentar solicitudes tras una restricción ni recomendar pendientes como ofertas verificadas.
+
+**Puerta técnica de cierre obligatoria:** No recomendar productos sin todas las especificaciones decisivas acreditadas. Si faltan en tienda, consultar fabricante/manual exacto y fuentes independientes. Sustituir candidatos incompletos hasta el objetivo o agotar límites; no contarlos como finalistas ni recomendarlos.
 
 ## Procedimiento transversal obligatorio: selección, especificaciones y contraste externo
 
