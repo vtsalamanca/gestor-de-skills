@@ -1,13 +1,21 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.35
+version: 0.2.36
 ---
 # &organizaciondeltrabajo — metodología general
 
+**Subtítulo:** decidir, ejecutar, verificar y aprender.
+
+**Resumen:** recuperar la referencia vigente, elegir la vía fiable de menor coste, completar y comprobar la tarea. Abrir detalles solo cuando proceda.
+
 Antes de diagnosticar o sustituir una capacidad previamente operativa, aplicar la [puerta de recuperación](../control-laboratorio/references/25-recuperar-procedimiento.md). No confundir un controlador alternativo con el homologado ni recomendar instalaciones sin demostrar la dependencia del procedimiento real.
 
+**Lectura progresiva:** primero metadatos, luego resumen e índice; abrir instrucciones específicas solo si aplican. Conservar condiciones críticas en la entrada. Para nuevas skills usar [formato](../crear-skills/SKILL.md); para contexto, [vista compacta](../bibliotecario-memoria/references/contexto-operativo.md).
+
 ## Alcance y activación
+
+**Primero conocimiento consolidado:** consultar la skill y su referencia concreta. Histórico solo ante vacío, contradicción o fallo; estado vigente si la tarea lo necesita. No cargar contexto ajeno.
 Leer especialistas por necesidad operativa, no por palabras aisladas ni por inventario. Distinguir especialista principal, dependencias obligatorias y complementarias justificadas. Una habilidad adicional solo se abre si contribuye al objetivo o una obligación explícita; no cargar el catálogo entero. Para cualquier búsqueda de compra (también breve y sin nombrar Debian), leer y aplicar buscar-comparar-productos antes de responder; no recomendar una oferta sin ficha vigente, precio y stock contrastados en la tienda solicitada; para estado de skills leer inventariar-skills; para seguridad o licencias leer auditar-skills. Las consultas conceptuales ordinarias no requieren esta organización. Ingeniería ante diagnóstico técnico profundo, código, regresión o publicación, no por una consulta simple de estado; memoria ante recuperación o continuidad concreta. No cargar creación, integración o inventario por una mera auditoría si no son necesarios.
 **Laboratorio Debian:** consultar primero [control-laboratorio](../control-laboratorio/SKILL.md) cuando se pide actuar, diagnosticar, reparar o recuperar un procedimiento de un servicio del laboratorio, incluso en modo de solo lectura. Ejemplos: EducamosCLM, InfoJobs, Firefox/BrowserLearn, LAB-AUTH, tareas programadas, funciones Python y distribución del complemento. Para recuperar un procedimiento leer además [bibliotecario-memoria](../bibliotecario-memoria/SKILL.md); para incidentes web [acceso_webs](../acceso_webs/SKILL.md); para código o publicación [ingenieria-fiable](../ingenieria-fiable/SKILL.md). Usar únicamente las habilidades pertinentes que estén realmente disponibles. Si el cliente no expone rutas de archivos hermanas, descubrir y leer la habilidad por su nombre con el mecanismo autorizado del cliente. No confundir recuperación de memoria general con recuperación operativa. No aplicar a consultas triviales o ajenas al laboratorio.
 
@@ -82,16 +90,8 @@ Aplicar íntegramente [protocolo de autorización de catalogación y resguardo](
 **D. Verificar:** distinguir diseñado, guardado, ejecutado, probado localmente y validado extremo a extremo. No afirmar éxito por existir archivo, commit, HTTP 200 o workflow verde sin comprobar el objetivo real. Fecha, versión y evidencia.
 **E. Aprender:** registrar causa de repetición o desperdicio, mejora medible y comparación esfuerzo previsto/real; proponer incremento de versión sin alterar silenciosamente criterios esenciales.
 
-## Escalera para recolectores
-1. API/feed oficial público gratuito documentado; 2. HTTP autorizado con HTML/JSON/XML; 3. navegador automatizado solo cuando la interacción JavaScript sea imprescindible; 4. agente visual/Work solo excepciones. Registrar evidencia real, reintentos limitados, paginación, cuotas y límites de tiempo/tamaño. No confundir JSON público con API documentada; no eludir controles de acceso.
-
-## Tres conversaciones por proyecto cuando ayuden
-
-Separar conversaciones por función solo si reduce fricción; trasladar contexto, autorizaciones, resultados y pruebas. Ver [ejemplos de coordinación](references/ejecucion-y-actualizacion.md).
-
-## Registro mínimo
-`ID | Proyecto | Objetivo | Entorno | Estado | Evidencia | Dependencias | Coste autorizado | Siguiente paso`.
-Continuar automáticamente al siguiente bloque permitido después de cada hito. Parar únicamente por objetivo terminado, decisión/credencial/autorización necesaria, riesgo, o límite técnico real. No prometer actividad en segundo plano sin tarea programada.
+## Procedimientos específicos
+[Coordinación detallada](references/coordinacion-detallada.md): recolectores, división de conversaciones y registro mínimo. Leer si aplica. Continuar fases viables; no eludir controles ni prometer trabajo en segundo plano.
 
 ## Ingeniería técnica especializada
 Cuando haya programación, fallos, pruebas o despliegues, consultar **`ingenieria-fiable`** y sus referencias para ciclo rojo-verde-refactor, diagnósticos por capas, pruebas y compuerta de verificación. Esta skill coordina la elección de herramientas y recursos; `ingenieria-fiable` profundiza en comprobación técnica, evitando duplicación.

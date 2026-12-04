@@ -2,19 +2,23 @@
 
 **Revisión:** 2026-12-01 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
 
+**Subtítulo:** catálogo breve de capacidades vigentes.
+
+**Resumen:** seleccionar habilidad y referencia sin abrir manuales ajenos. El índice orienta; la versión instalada y los permisos se verifican aparte.
+
 ## Algoritmo de entrada (30 segundos, sin cargar manuales enteros)
 1. Identificar la tarea y su proyecto exacto; cargar `organizaciondeltrabajo` si no es trivial.
 2. Seleccionar una única skill principal en la tabla; para trabajo de Debian usar antes `control-laboratorio`, y para cambios de software añadir `ingenieria-fiable`.
-3. Buscar último hito en Bibliotecario por título real y, si la búsqueda es ambigua, pasar el ámbito del proyecto; verificar título e ID antes de hacer `brief`.
-4. Abrir únicamente el SKILL.md y la referencia especificada; comprobar la lista `pending_knowledge` antes de tomar como vigente un `next_action` histórico.
+3. Consultar primero el procedimiento consolidado indicado en este índice y en la skill principal. Bibliotecario: solo estado actual del proyecto o recuperación histórica si falta conocimiento aplicable.
+4. Abrir solo la referencia concreta necesaria. Si la tarea retoma un proyecto, verificar su estado actual y pendientes; si es nueva, no recuperar expedientes sin motivo.
 5. Ejecutar, verificar efectos y registrar nueva lección con versión, evidencia y `supersedes` explícito. Sin coste extra ni traslado de trabajo al usuario.
 
 ## Tabla canónica de enrutamiento
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.35 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.17 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
-| `bibliotecario-memoria` | 0.3.14 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
+| `organizaciondeltrabajo` | 0.2.36 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.19 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `bibliotecario-memoria` | 0.3.16 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.1 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `acceso_webs` | 0.5.14 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
 | `buscar-comparar-productos` | 0.3.23 | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |

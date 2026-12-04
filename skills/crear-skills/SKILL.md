@@ -4,6 +4,10 @@ description: Diseña, estructura, documenta y prueba de forma estática skills p
 ---
 # Crear o mejorar skills propias
 
+**Subtítulo:** diseño y mantenimiento de conocimiento reutilizable.
+
+**Resumen:** identificar la necesidad, reutilizar una skill, separar orientación y detalle; probar antes de distribuir.
+
 ## Diseño
 1. Extrae de la conversación el objetivo, disparadores de uso, entrada/salida, fuentes, errores anteriores y reglas de coste/privacidad. Evita preguntar lo que ya consta.
 2. Comprueba skills y plugins existentes para no duplicar; diferencia entre instrucciones declarativas y capacidades reales de herramientas conectadas.
@@ -13,6 +17,9 @@ description: Diseña, estructura, documenta y prueba de forma estática skills p
 6. Añade casos de prueba simples: caso habitual, resultado vacío, autenticación fallida, fuente inaccesible, dependencia no disponible, coste no verificable, resultados duplicados y rollback.
 7. En ChatGPT/Plugin Creator, si el usuario pidió editar un plugin concreto y autorizó la modificación, conserva su identidad y actualiza archivos/versiones con comparación de publicación. En otros entornos prepara las instrucciones correspondientes, sin asumir instalación universal.
 8. Verifica estructura y consistencia de fuentes; indica claramente qué pruebas se han ejecutado y cuáles quedan pendientes. Ninguna skill otorga por sí misma herramientas, credenciales ni acceso remoto.
+
+## Formato de lectura progresiva
+Título y subtítulo precisos; resumen de hasta 300 caracteres, cuándo usar/no usar, procedimiento mínimo y referencias con una frase de alcance. Mantener restricciones críticas en SKILL.md; detalles largos en referencias. No duplicar manuales ni convertir el resumen en prueba de vigencia.
 
 ## Reglas permanentes de coste
 Presupuesto cero predeterminado. No usar funciones con tarifas por uso ni promociones consumibles sin verificar tarifa, saldo, coste estimado y autorización expresa para esa operación. Minimiza llamadas redundantes y reintentos; no sacrifiques exactitud o seguridad.

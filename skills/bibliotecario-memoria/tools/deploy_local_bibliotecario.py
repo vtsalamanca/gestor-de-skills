@@ -11,13 +11,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
+import stat
 
 MAPPING={
  "busqueda_fts5.py":"busqueda.py",
  "knowledge_status.py":"knowledge_status.py",
  "vinculos_contexto.py":"vinculos_contexto.py",
  "contexto_operativo.py":"contexto_operativo.py",
+ "ciclo_vida_contexto.py":"ciclo_vida_contexto.py",
 }
 
 def patch_interface(text):
@@ -51,6 +52,30 @@ def patch_context_interface(text):
     if text.count(needle)!=1:raise ValueError("interface_unknown_version")
     return text.replace(needle,block+needle,1)
 
+def patch_lifecycle_interface(text):
+    text=patch_context_interface(text)
+    block=''' if action in ("active_context","context_essentials","context_detail","context_preview","retention_preview"):
+  import ciclo_vida_contexto as lc
+  if action=="retention_preview":
+   return lc.retention_inventory(b.DB,req["as_of"])
+  snap=lc.snapshot(b.DB,req["work"],knowledge_status.pending)
+  if action=="active_context":
+   return lc.active(snap,req.get("budget_chars",6000))
+  if action=="context_preview":
+   return co_preview(snap,req.get("budget_chars",2000))
+  if action=="context_essentials":
+   return lc.essential_page(snap,req.get("offset",0),req.get("limit",10))
+  return lc.record_detail(snap,req["revision"],req["ordinal"],req["sha256"])
+'''
+    # Resolve preview by its existing implementation, no duplicate logic.
+    block=block.replace('return co_preview(', 'from contexto_operativo import preview\n   return preview(')
+    if block in text:return text
+    if any(x in text for x in ("active_context","context_essentials","context_detail","context_preview","retention_preview")):
+        raise ValueError("lifecycle_interface_conflict")
+    needle=' if action=="resume":'
+    if text.count(needle)!=1:raise ValueError("interface_unknown_version")
+    return text.replace(needle,block+needle,1)
+
 def patch_brief(text):
     if '"pending_knowledge":' in text:return text
     if text.count('"latest_revision":info["job"]["revision"]}')!=1:raise ValueError("brief_unknown_version")
@@ -68,7 +93,7 @@ def plan(source_dir,target_dir):
         path=target_dir/target
         if path.is_symlink():raise ValueError("symlink_destination")
         if not path.exists() or path.read_bytes()!=raw:changes[target]=raw
-    for name,transform in [('interfaz_chat.py',patch_context_interface),('resumen_trabajo.py',patch_brief)]:
+    for name,transform in [('interfaz_chat.py',patch_lifecycle_interface),('resumen_trabajo.py',patch_brief)]:
         path=target_dir/name
         if not path.is_file() or path.is_symlink():raise ValueError("unsafe_existing_module")
         old=path.read_text()
@@ -87,18 +112,60 @@ def apply(source_dir,target_dir,backup_root):
     bundle=backup_root/("bibliotecario-"+datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
     if bundle.exists():raise FileExistsError("backup_collision")
     bundle.mkdir(mode=0o700)
-    for name in changes:
-        existing=target_dir/name
-        if existing.exists():
-            shutil.copyfile(existing,bundle/name)
-            (bundle/name).chmod(0o600)
+    originals={};modes={}
     for name,raw in changes.items():
-        target=target_dir/name
-        tmp=target.with_name(target.name+".new-ext")
+        compile(raw,name,'exec')
+        existing=target_dir/name
+        if existing.is_symlink():raise ValueError("symlink_destination")
+        originals[name]=existing.read_bytes() if existing.exists() else None
+        modes[name]=stat.S_IMODE(existing.stat().st_mode) if existing.exists() else 0o600
+        if originals[name] is not None:
+            (bundle/name).write_bytes(originals[name])
+            (bundle/name).chmod(0o600)
+    manifest={name:{"before":hashlib.sha256(old).hexdigest() if old is not None else None,
+                    "after":hashlib.sha256(changes[name]).hexdigest(),"mode":modes[name]} for name,old in originals.items()}
+    (bundle/"manifest.json").write_text(json.dumps(manifest,sort_keys=True))
+    (bundle/"manifest.json").chmod(0o600)
+    staged={};applied=[]
+    def stage(name,raw,suffix):
+        tmp=target_dir/(name+suffix)
         flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)
-        with os.fdopen(os.open(tmp,flags,0o600),'wb') as f:
-            f.write(raw);f.flush();os.fsync(f.fileno())
-        os.replace(tmp,target)
+        fd=os.open(tmp,flags,0o600)
+        try:
+            with os.fdopen(fd,'wb') as f:
+                f.write(raw);f.flush();os.fchmod(f.fileno(),modes[name]);os.fsync(f.fileno())
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
+        return tmp
+    try:
+        # Prepare every candidate before replacing any target.
+        for name,raw in changes.items():
+            staged[name]=stage(name,raw,".new-ext")
+        for name,tmp in staged.items():
+            target=target_dir/name
+            if target.is_symlink() or (target.read_bytes() if target.exists() else None)!=originals[name]:
+                raise RuntimeError("destination_changed")
+            os.replace(tmp,target)
+            applied.append(name)
+        if any((target_dir/name).read_bytes()!=raw for name,raw in changes.items()):
+            raise RuntimeError("postflight_mismatch")
+    except Exception as exc:
+        # Restore only files installed by this attempt. A crash still requires
+        # explicit reconciliation with the private backup manifest.
+        try:
+            for name in reversed(applied):
+                target=target_dir/name
+                if target.is_symlink() or target.read_bytes()!=changes[name]:
+                    raise RuntimeError("rollback_destination_changed")
+                if originals[name] is None:target.unlink()
+                else:os.replace(stage(name,originals[name],".restore-ext"),target)
+        except Exception as failure:
+            raise RuntimeError("rollback_failed; inspect backup "+str(bundle)) from failure
+        raise RuntimeError("deployment_failed_rolled_back") from exc
+    finally:
+        for tmp in staged.values():
+            if tmp.exists():tmp.unlink()
     return {"status":"applied","files":len(changes),"backup_dir":str(bundle)}
 
 def main():

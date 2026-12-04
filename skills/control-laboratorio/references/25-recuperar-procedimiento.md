@@ -1,6 +1,10 @@
 # Puerta de recuperación de procedimientos homologados (2026-12-04)
+
+**Subtítulo:** reutilizar el método acreditado antes de rediseñar.
+
+**Resumen:** ante una capacidad conocida o un fallo, localizar el procedimiento fijado, contrastar entorno y contrato, probar y diagnosticar sin eludir restricciones.
 Se activa ante «antes funcionaba», «recupera», «repara» o regresión de una capacidad existente. No es autorización ni una vía para esquivar controles.
-1. IDENTIDAD: buscar el expediente por título real y verificar el ID. Leer brief y pendientes vigentes; si la herramienta de continuidad falla, usar find/brief de la interfaz local autorizada. No adivinar IDs ni aceptar coincidencias incidentales.
+1. PROCEDIMIENTO FIJADO: consultar primero la referencia operativa aplicable. Solo si no basta, recuperar expediente y fuentes originales mediante find/brief; verificar título, ID y estado. No adivinar ni aceptar menciones incidentales.
 2. PROCEDIMIENTO: recuperar archivo, versión/commit, contrato y pruebas del último método homologado. Identificar la operación concreta (lectura, gesto o envío) y su alcance. Diferenciar el método habitual de los experimentales.
 3. CONTRASTE: comprobar instalación real, rutas locales, entorno y dependencias del método elegido. No deducir que faltan paquetes por PATH global ni que se desinstalaron sin historial APT/DPKG. Un diagnóstico alternativo no explica una regresión del método habitual.
 4. PRUEBA: ejecutar primero una comprobación inocua del procedimiento original con autorización vigente, y verificar el efecto. Si falla, aislar transporte, contrato, datos y permisos. Ante denegación de seguridad, detener esa vía; nunca usar otro ejecutor para eludirla.
@@ -11,7 +15,7 @@ Gestos: contrastar el esquema de cada herramienta y ejemplos homologados; no inv
 ## Compuerta comprobable
 Modelar con `ingenieria-fiable/tools/plan_operativo.py` la secuencia recuperar → contrastar → probar → diagnosticar → cambiar. No marcar fases posteriores como listas si falta evidencia de las anteriores. Si no existe procedimiento confirmado, declarar el estado y documentar la búsqueda antes de diseñar otro.
 Esta regla y las pruebas estáticas no garantizan activación espontánea en todos los chats. Contrastar la versión instalada y la lectura efectiva en una conversación independiente antes de afirmar que la prevención está desplegada.
-En el plan, `passed` significa que la fase dejó evidencia revisada, no que la función probada funcione. Un fallo observado puede permitir diagnosticar, nunca eludir permisos. Si la prueba original funciona, reutilizar la vía conforme a su alcance y no ejecutar cambios innecesarios. No marcar recuperar como pasada sin expediente/procedimiento comprobado.
+En el plan, `passed` significa que la fase dejó evidencia revisada, no que la función probada funcione. Un fallo observado puede permitir diagnosticar, nunca eludir permisos. Si la prueba original funciona, reutilizar la vía conforme a su alcance y no ejecutar cambios innecesarios. No marcar recuperar como pasada sin procedimiento consolidado identificado o evidencia histórica comprobada cuando sea necesaria.
 
 ### Gestos: contrato comprobado de Firefox
 Clic izquierdo: `{"kind":"click","x":575,"y":559,"button":1}` (ejemplo). `button` es obligatorio. Coordenadas relativas a la ventana: redondear x*ancho_real/ancho_preview e y*alto_real/alto_preview; no sumar origen de pantalla. Validar geometria y foco recientes, objetivo visible y resultado con captura posterior.

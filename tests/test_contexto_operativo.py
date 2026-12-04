@@ -48,3 +48,22 @@ class ContextoTests(unittest.TestCase):
   s=self.snap();e=co.handoff(co.compact(s),"chatgpt","codex")
   with self.assertRaises(ValueError):co.reconcile(e,s,"goose")
 if __name__=="__main__":unittest.main()
+
+class PreviewTests(unittest.TestCase):
+ def test_explicit_header(self):
+  t='Título: Prueba\nSubtítulo: Lectura\nResumen: Resultado comprobado\n\nDetalle reservado'
+  self.assertEqual(co.headings(t)['title'],'Prueba')
+  self.assertIsNone(co.headings('Histórico sin formato'))
+  self.assertIsNone(co.headings(t.replace('Lectura','token: ficticio')))
+  self.assertIsNone(co.headings(t.replace('Prueba','x'*81)))
+ def test_preview_budget_and_no_detail(self):
+  t='Título: Prueba\nSubtítulo: Lectura\nResumen: Verificado\n\nDetalle reservado'
+  r=dict(revision=1,ordinal=0,kind='verified_result',sha256='a'*64,text=t)
+  s=dict(work='x',revision=1,records=[r],pending_truncated=False,historical_unreviewed=0)
+  p=co.preview(s,2000)
+  self.assertEqual(p['state'],'orientation_only')
+  self.assertEqual(p['records'][0]['heading']['title'],'Prueba')
+  self.assertNotIn('Detalle reservado',json.dumps(p))
+  self.assertLessEqual(co.size(co.preview(s,500)),500)
+  with self.assertRaises(ValueError):co.handoff(p,'chatgpt','codex')
+  self.assertEqual(s['records'][0]['text'],t)

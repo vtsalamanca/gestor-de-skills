@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.102
+# Gestor de Skills 0.4.103
+
+Aprendizaje acumulativo: conocimiento consolidado primero, índices breves, condensación selectiva y revisión de retención sin borrado automático.
 
 Gestos Firefox: contrato de clic, escalado y pruebas de regresión.
 

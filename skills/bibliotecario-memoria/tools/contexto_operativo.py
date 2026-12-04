@@ -126,3 +126,35 @@ def reconcile(envelope,snap,recipient):
     incomplete=expected["state"]!="ready_for_review" or packet!=expected
     return {"state":"recovery_required" if stale or unmatched or incomplete else "references_match",
             "stale":stale,"unmatched":unmatched,"incomplete":incomplete,"permissions_transferred":False,"writes":0}
+
+def headings(text):
+    """Explicit local summary, never guessed from legacy free text."""
+    lines=text.splitlines()
+    labels=("Título: ","Subtítulo: ","Resumen: ")
+    limits=(80,120,300)
+    if len(lines)<4 or lines[3]!="":
+        return None
+    values=[]
+    for line,label,limit in zip(lines,labels,limits):
+        if not line.startswith(label):return None
+        value=line[len(label):].strip()
+        if not 1<=len(value)<=limit or not value.isprintable() or SENSITIVE.search(value):
+            return None
+        values.append(value)
+    return dict(zip(("title","subtitle","summary"),values))
+
+
+def preview(snap,budget=2000):
+    """Local orientation only; never handoff, execution or full history."""
+    out=compact(snap,budget,False)
+    out["mode"]="preview"
+    out["state"]="orientation_only"
+    index={(r["revision"],r["ordinal"],r["sha256"]):r for r in snap["records"]}
+    for ref in out["records"]:
+        key=(ref["revision"],ref["ordinal"],ref["sha256"])
+        head=headings(index[key]["text"])
+        if head:
+            ref["heading"]=head
+            if size(out)>budget:del ref["heading"]
+    if size(out)>budget:raise ValueError("budget_exceeded")
+    return out

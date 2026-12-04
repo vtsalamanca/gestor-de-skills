@@ -1,9 +1,17 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.14
+version: 0.3.16
 ---
 # Bibliotecario — memoria y documentación
+
+**Subtítulo:** continuidad y recuperación selectiva.
+
+**Resumen:** localizar el expediente y estado vigente; consultar primero el resumen y luego únicamente la evidencia necesaria.
+
+**Memoria operativa:** priorizar la habilidad y su referencia consolidada. Bibliotecario para estado vigente o investigar vacíos, contradicciones y fallos; aplicar [aprendizaje operativo](references/aprendizaje-operativo.md).
+
+**Almacenamiento:** usar título, subtítulo, resumen y detalle en nuevos hitos útiles; conservar un único registro y consultar primero su vista de orientación. [Formato y límites](references/contexto-operativo.md). No inventar resúmenes antiguos.
 
 ## Consulta transversal de pendientes
 Si no se nombra expediente, no inventar ID ni llamar a continuidad con uno arbitrario. Consultar la vista paginada de trabajos y pendientes mediante tools/knowledge_status.py; completar páginas o declarar cobertura parcial. En Debian, ejecutar desde el repositorio canónico: `python3 skills/bibliotecario-memoria/tools/knowledge_status.py $HOME/bibliotecario-piloto/piloto.sqlite3 --limit 20 --offset 0`. Usar next_offset hasta null; informar errores y acciones truncadas.
@@ -37,6 +45,8 @@ La implementación canónica verificable está en [tools/busqueda_fts5.py](tools
 Para transferir avances sin delegar autoridad, consultar [traspaso-seguro.md](references/traspaso-seguro.md) y usar el script propio `tools/traspaso_seguro.py` con un JSON privado saneado. El recibo solo contiene hechos, evidencias y **autorizaciones históricas**; no constituye aprobación activa ni sustituye el control de permisos de la sesión receptora. Siempre reconciliar el destino antes de repetir una escritura.
 
 ## Contexto compacto y traspaso por referencias
+
+Usar primero el [ciclo de vida del contexto](references/ciclo-vida-contexto.md): índice breve, vista activa, apertura de referencias exactas y revisión de caducidad. La implementación candidata `tools/ciclo_vida_contexto.py` es de solo lectura; comprobar despliegue antes de usar las nuevas operaciones. No borrar históricos ni retirar restricciones sin revisión.
 
 Cuando el despliegue local lo admita, usar `compact_context` con el ID exacto del expediente y `budget_chars` (500–30000). Por defecto devuelve referencias, no textos. Para lectura local autorizada, `include_text:true` prioriza restricciones y pendientes vigentes; indica omisiones, redacciones, truncamiento y estado incompleto. El presupuesto mide caracteres serializados, no tokens; las restricciones históricas requieren revisión. No tomar el resumen por memoria completa.
 

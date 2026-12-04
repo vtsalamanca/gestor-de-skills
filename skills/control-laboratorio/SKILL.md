@@ -1,12 +1,12 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
-version: 0.2.17
+version: 0.2.19
 ---
 
 # Control del laboratorio — entrada principal
 
-**Regresión de una capacidad conocida:** aplicar obligatoriamente [recuperación del procedimiento homologado](references/25-recuperar-procedimiento.md) antes de diagnosticar dependencias, cambiar software o pedir intervención. Consultar Bibliotecario por título y fuente original; contrastar contrato y versión activos.
+**Regresión de una capacidad conocida:** aplicar obligatoriamente [recuperación del procedimiento homologado](references/25-recuperar-procedimiento.md) antes de diagnosticar dependencias, cambiar software o pedir intervención. Consultar primero el procedimiento consolidado; acudir al Bibliotecario si falta evidencia o estado vigente. Contrastar contrato y versión activos.
 
 ## Entrada y dependencias obligatorias por intención
 - Una comprobación operativa de BrowserLearn (por ejemplo, emparejamiento Firefox sin alterar el perfil) requiere leer este manifiesto **y** `acceso_webs`, aunque no se diga Debian; no confundir con una explicación conceptual de Firefox o CAPTCHA.
@@ -33,6 +33,8 @@ Esta es la **habilidad de coordinación operativa** del laboratorio. Se activa a
 **No es un ejecutor ni una fuente omnisciente.** Una skill no crea herramientas, permisos, sesión, memoria automática, autenticación ni ejecución desatendida. Comprobar todo en la sesión presente. El objetivo es recordar **cómo buscar la verdad operativa**, seleccionar la ruta autorizada, actuar con controles y documentar resultados, nunca repetir una arquitectura histórica sin comprobar.
 
 ## Contrato de arranque (siempre que exista trabajo operativo)
+
+Consultar primero el procedimiento consolidado del [índice operativo](references/20-indice-operativo.md). Recuperar histórico solo ante vacío, duda o fallo. Verificar contrato y permisos actuales.
 1. **Recuperar el objetivo real:** conservar restricciones, permisos ya concedidos, proyectos, resultados anteriores, coste máximo 0 € adicional; no hacer repetir decisiones ni reabrir asuntos resueltos. Identificar el expediente correcto del Bibliotecario por título, recuperar últimas revisiones y distinguir hechos probados, hipótesis, caducidad y pendientes.
 2. **Verificar entorno actual:** descubrir las herramientas MCP y plugins realmente disponibles; verificar conexión, usuario, host, perfil, repositorio, servicio y alcance de permisos. Control Debian — Sustituto independiente es la vía preferente de Debian; no asumir que todas sus herramientas históricas se encuentran hoy en el catálogo. Un diagnóstico aislado de túnel no invalida otro canal que sí responde.
 3. **Consultar fuente canónica local antes de intervenir:** proyecto Debian y su procedimiento más reciente; Biblioteca de manuales y catálogo como índices, no como autoridad sobre un estado vivo. Leer código, servicios, documentos y estado Git cuando importen. Identificar las rutas usando las referencias; no buscar indiscriminadamente secretos o todo el HOME.
