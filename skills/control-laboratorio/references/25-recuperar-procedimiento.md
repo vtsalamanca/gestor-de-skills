@@ -12,3 +12,9 @@ Gestos: contrastar el esquema de cada herramienta y ejemplos homologados; no inv
 Modelar con `ingenieria-fiable/tools/plan_operativo.py` la secuencia recuperar → contrastar → probar → diagnosticar → cambiar. No marcar fases posteriores como listas si falta evidencia de las anteriores. Si no existe procedimiento confirmado, declarar el estado y documentar la búsqueda antes de diseñar otro.
 Esta regla y las pruebas estáticas no garantizan activación espontánea en todos los chats. Contrastar la versión instalada y la lectura efectiva en una conversación independiente antes de afirmar que la prevención está desplegada.
 En el plan, `passed` significa que la fase dejó evidencia revisada, no que la función probada funcione. Un fallo observado puede permitir diagnosticar, nunca eludir permisos. Si la prueba original funciona, reutilizar la vía conforme a su alcance y no ejecutar cambios innecesarios. No marcar recuperar como pasada sin expediente/procedimiento comprobado.
+
+### Gestos: contrato comprobado de Firefox
+Clic izquierdo: `{"kind":"click","x":575,"y":559,"button":1}` (ejemplo). `button` es obligatorio. Coordenadas relativas a la ventana: redondear x*ancho_real/ancho_preview e y*alto_real/alto_preview; no sumar origen de pantalla. Validar geometria y foco recientes, objetivo visible y resultado con captura posterior.
+Prueba base desechable: clic con button, `ctrl+l`, `{"kind":"type","text":"about:blank"}`, `Return`; exige cuatro pasos y limpieza. No implica escritura libre. Si el texto real es rechazado, verificar si se aplico y respetar el alcance; no trocearlo ni cambiar de ejecutor para evitar la denegacion.
+
+Usar `tools/gui_click_plan.py` para calcular una propuesta de clic; no ejecuta ni autoriza nada. Verificar identidad y foco por MCP antes de aplicarla.

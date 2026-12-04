@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.101
+# Gestor de Skills 0.4.102
+
+Gestos Firefox: contrato de clic, escalado y pruebas de regresión.
 
 Recuperación obligatoria del procedimiento homologado antes de reparar capacidades existentes.
 

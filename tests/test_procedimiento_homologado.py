@@ -20,3 +20,12 @@ class RecoveryGate(unittest.TestCase):
  def test_rules_linked(self):
   for skill in ("organizaciondeltrabajo","control-laboratorio","acceso_webs"):
    self.assertIn("25-recuperar-procedimiento.md",(ROOT/"skills"/skill/"SKILL.md").read_text())
+
+sys.path.insert(0,str(ROOT/'skills/control-laboratorio/tools'))
+from gui_click_plan import click_step
+class ClickContract(unittest.TestCase):
+ def test_scaled_click(self):
+  self.assertEqual(click_step(505,491,1200,537,1366,611),dict(kind='click',x=575,y=559,button=1))
+ def test_reject_outside(self):
+  for args in ((1200,1,1200,537,1366,611),(1,1,0,537,1366,611)):
+   with self.assertRaises(ValueError):click_step(*args)
