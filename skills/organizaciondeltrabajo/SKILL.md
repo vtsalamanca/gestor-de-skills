@@ -1,9 +1,11 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.34
+version: 0.2.35
 ---
 # &organizaciondeltrabajo — metodología general
+
+Antes de diagnosticar o sustituir una capacidad previamente operativa, aplicar la [puerta de recuperación](../control-laboratorio/references/25-recuperar-procedimiento.md). No confundir un controlador alternativo con el homologado ni recomendar instalaciones sin demostrar la dependencia del procedimiento real.
 
 ## Alcance y activación
 Leer especialistas por necesidad operativa, no por palabras aisladas ni por inventario. Distinguir especialista principal, dependencias obligatorias y complementarias justificadas. Una habilidad adicional solo se abre si contribuye al objetivo o una obligación explícita; no cargar el catálogo entero. Para cualquier búsqueda de compra (también breve y sin nombrar Debian), leer y aplicar buscar-comparar-productos antes de responder; no recomendar una oferta sin ficha vigente, precio y stock contrastados en la tienda solicitada; para estado de skills leer inventariar-skills; para seguridad o licencias leer auditar-skills. Las consultas conceptuales ordinarias no requieren esta organización. Ingeniería ante diagnóstico técnico profundo, código, regresión o publicación, no por una consulta simple de estado; memoria ante recuperación o continuidad concreta. No cargar creación, integración o inventario por una mera auditoría si no son necesarios.

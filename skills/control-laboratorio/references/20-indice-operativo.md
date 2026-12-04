@@ -12,11 +12,11 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.34 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.15 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `organizaciondeltrabajo` | 0.2.35 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.16 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.14 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.1 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
-| `acceso_webs` | 0.5.13 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
+| `acceso_webs` | 0.5.14 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
 | `buscar-comparar-productos` | 0.3.23 | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
 | `descubrir-skills` | sin versión individual | Buscar alternativas de habilidades | `skills/descubrir-skills/SKILL.md` | L0 |
 | `auditar-skills` | sin versión individual | Seguridad/coste/licencia de habilidades | `skills/auditar-skills/SKILL.md` | L0 |
@@ -82,3 +82,6 @@ Desde 0.4.59, el evaluador rechaza trazas vacías y reconoce el identificador `s
 - LAB-HOOKS: [23-lab-hooks.md](23-lab-hooks.md), observacion, vinculacion explicita, cierre y agentes.
 
 - LAB-OPS: [24-lab-ops.md](24-lab-ops.md), panel, vinculacion, aprendizaje, seleccion y mantenimiento.
+
+## Regresión de capacidades conocidas
+Aplicar primero la [puerta de recuperación](25-recuperar-procedimiento.md); no diagnosticar un método alternativo como si fuera el habitual.

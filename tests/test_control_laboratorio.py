@@ -29,7 +29,7 @@ class ControlLaboratorioTests(unittest.TestCase):
             self.assertIn(term, hdr)
 
     def test_complete_references_no_broken_links(self):
-        self.assertEqual(len(self.refs), 25)
+        self.assertEqual(len(self.refs), 26)
         self.assertIn('evaluacion-operativa.md', self.refs)
         self.assertIn("22-conversaciones-chatgpt.md", self.refs)
         self.assertIn("23-lab-hooks.md", self.refs)

@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.100
+# Gestor de Skills 0.4.101
+
+Recuperación obligatoria del procedimiento homologado antes de reparar capacidades existentes.
 
 Amazon: oferta actual solo con ficha, precio y stock contrastados; inicio ESR y cierre selectivo de pestañas corregidos.
 

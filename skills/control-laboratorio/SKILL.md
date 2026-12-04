@@ -1,10 +1,12 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, envío y recuperación de respuestas verificadas.
-version: 0.2.15
+version: 0.2.16
 ---
 
 # Control del laboratorio — entrada principal
+
+**Regresión de una capacidad conocida:** aplicar obligatoriamente [recuperación del procedimiento homologado](references/25-recuperar-procedimiento.md) antes de diagnosticar dependencias, cambiar software o pedir intervención. Consultar Bibliotecario por título y fuente original; contrastar contrato y versión activos.
 
 ## Entrada y dependencias obligatorias por intención
 - Una comprobación operativa de BrowserLearn (por ejemplo, emparejamiento Firefox sin alterar el perfil) requiere leer este manifiesto **y** `acceso_webs`, aunque no se diga Debian; no confundir con una explicación conceptual de Firefox o CAPTCHA.
