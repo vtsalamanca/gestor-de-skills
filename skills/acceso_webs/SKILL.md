@@ -1,7 +1,7 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.14
+version: 0.5.15
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
@@ -77,6 +77,7 @@ Al resolver un problema, registrar estrategia validada y métricas, añadir un c
 TinyFetch: https://www.tinyfish.ai/pricing (0 EUR, 150 URL/min, 1000/dia; verificar cuota). Solo fetch gratuito, sin secretos, login ni evasion. ttl:0 pide frescura pero no garantiza origen; contrastar contenido y fecha. No sustituye LAB-AUTH ni repara MCP. Ante ERROR_CONECTOR diagnosticar Control Debian y probar la postcondicion antes de cambiar de canal.
 
 ## Entrada verificada en formularios públicos (0.5.7)
+Este método solo cubre consultas públicas: máximo 256 caracteres, sin controles ASCII ni saltos de línea. No es el contrato general de Firefox, Selenium ni de formularios autenticados. Para estos casos recuperar el procedimiento homologado y comprobar su autorización; no eludir rechazos.
 Usar FirefoxVisual.introducir_texto_publico con callbacks que comprueben documento y foco sin alterar el portapapeles. Pega la consulta completa, verifica el valor exacto y no envía el formulario si difiere. No utilizar para credenciales ni pagos. La evidencia de pruebas en sitios concretos se conserva en sus proyectos consumidores. Once pruebas del navegador superadas; conservar el límite de intentos y cerrar solo pestañas propias.
 
 ## Continuidad del navegador y HTML grande

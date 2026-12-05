@@ -23,3 +23,7 @@ Regresar con quién recibió el encargo, versión y canal, inicio y final reales
 
 
 Para abrir conversaciones normales y recuperar sus respuestas mediante Firefox autorizado, consultar [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md). CDC no sustituye la apertura.
+
+## Descubrimiento del CDC local (05/12/2026)
+Si no aparece una funcion MCP CDC, consultar primero `$HOME/proyectos/comunicacion-chats/PROTOCOLO_PARA_CHATS.md`. El gateway `cdc_gateway.py` admite JSON por stdin. Control Debian, con consentimiento local vigente, ha verificado `send` y `status` mediante `printf` de una linea JSON y `python3 -u cdc_gateway.py` en ese directorio. No confundir queued con respuesta. Respetar rechazos y aliases autorizados.
+Preferir invocaciones no interactivas autorizadas: `send`, `status`, `claim_next`, `reply_claimed` y `result` por stdin, siguiendo el esquema real del gateway. 05/12: intercambio entre dos chats verificado con hash exacto tras orientacion; el puente interactivo devolvio not initialized. No afirmar descubrimiento autonomo ni identidad nativa por alias. Verificar estado antes de repetir.

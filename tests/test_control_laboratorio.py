@@ -29,7 +29,10 @@ class ControlLaboratorioTests(unittest.TestCase):
             self.assertIn(term, hdr)
 
     def test_complete_references_no_broken_links(self):
-        self.assertEqual(len(self.refs), 26)
+        self.assertEqual(len(self.refs), 27)
+        self.assertIn("26-recuperacion-tunel.md", self.refs)
+        self.assertIn("PROTOCOLO_PARA_CHATS.md", self.refs["07-agentes-y-cdc.md"])
+        self.assertIn("CDC", self.text.split("---", 2)[1])
         self.assertIn('evaluacion-operativa.md', self.refs)
         self.assertIn("22-conversaciones-chatgpt.md", self.refs)
         self.assertIn("23-lab-hooks.md", self.refs)
@@ -75,7 +78,7 @@ class ControlLaboratorioTests(unittest.TestCase):
         self.assertFalse(re.search(r"(?i)(password|token|secret)[ \t]*[:=][ \t]*['\"][^'\"]{8,}", all_text))
 
     def test_non_executable_knowledge_only(self):
-        self.assertEqual({str(p.relative_to(HUB)) for p in HUB.rglob("*") if p.is_file() and p.suffix != ".md" and "__pycache__" not in p.parts}, {"tools/gui_click_plan.py", "tools/inventario_herramientas.py", "tools/eficiencia_mcp.py", "tools/supervisor_operaciones.py", "tools/laboratorio_doctor.py", "tools/supervision_diaria.py", "tools/preflight_agentes.py", "tools/arranque_seguro_agentes.py", "tools/ensayo_restauracion.py", "tools/supervisor_revision.py", "tools/mcp_sesion_diagnostico.py", "tools/eval_skill_routing.py", "tools/evaluacion_operativa.py", "tools/auditoria_diaria.py", "tools/auditar_contratos_mcp.py", "references/eval_cases.jsonl", "references/eval_cases_v2.jsonl"})
+        self.assertEqual({str(p.relative_to(HUB)) for p in HUB.rglob("*") if p.is_file() and p.suffix != ".md" and "__pycache__" not in p.parts}, {"tools/gui_form_plan.py", "tools/gui_click_plan.py", "tools/inventario_herramientas.py", "tools/eficiencia_mcp.py", "tools/supervisor_operaciones.py", "tools/laboratorio_doctor.py", "tools/supervision_diaria.py", "tools/preflight_agentes.py", "tools/arranque_seguro_agentes.py", "tools/ensayo_restauracion.py", "tools/supervisor_revision.py", "tools/mcp_sesion_diagnostico.py", "tools/eval_skill_routing.py", "tools/evaluacion_operativa.py", "tools/auditoria_diaria.py", "tools/auditar_contratos_mcp.py", "references/eval_cases.jsonl", "references/eval_cases_v2.jsonl"})
         generator = (HUB / "tools/inventario_herramientas.py").read_text(encoding="utf-8")
         for forbidden in ("import subprocess", "import requests", "import socket", "import keyring", "os.system(", "os.popen(", "eval(", "exec("):
             self.assertNotIn(forbidden, generator)

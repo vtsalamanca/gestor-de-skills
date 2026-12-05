@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.36
+version: 0.2.37
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -45,6 +45,7 @@ Si una herramienta devuelve error o pierde conexión tras invocar un efecto, com
 Conseguir resultados fiables y verificables con el menor gasto razonable de tiempo del usuario, operaciones manuales, créditos, cuotas y dinero. Presupuesto adicional por defecto **0 €**. Nunca utilizar servicio/API/plugin/ejecutor de pago por uso, aun con saldo promocional, sin comprobar tarifa, saldo y coste estimado y obtener autorización expresa por operación. Si coste desconocido, bloquear. No comprometer calidad, seguridad, legalidad ni verificabilidad por ahorrar.
 
 ## Puerta de eficiencia antes de actuar
+Medir fricción de las tareas ordinarias: minutos, intervenciones manuales y reintentos. Distinguir restricciones propias, del conector, del sitio y del anfitrión; corregir causas demostradas con cambios proporcionados y reversibles, sin relajar controles de seguridad ni permisos por conveniencia.
 1. Recuperar objetivo, limitaciones, autorizaciones, estado maestro y decisiones previas; examinar primero resultados, pruebas, archivos y repositorios. Distinguir VERIFICADO, COMUNICADO, HIPÓTESIS, PENDIENTE, BLOQUEADO y DESCARTADO.
    Cuando exista un procedimiento de publicación, despliegue o recuperación ya ejecutado con éxito y aún compatible, reutilizarlo como ruta base antes de improvisar otra; confirmar identidad, versión, precondiciones y diferencias del entorno, y registrar cualquier desviación necesaria.
 2. Descubrir skills y conectores **realmente disponibles** para este entorno, revisar permisos y coste antes de inventar soluciones. No suponer que Chat, Codex y Work comparten capacidades. Reutilizar código/librerías compatibles previa auditoría de licencia, seguridad y mantenimiento.
