@@ -1,7 +1,7 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.15
+version: 0.5.16
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 

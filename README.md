@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.104
+# Gestor de Skills 0.4.107
+
+**Novedades 0.4.107:** acceso_webs 0.5.16: foco asíncrono, escritura y envío único verificados; recuperación de adaptadores y regresiones.
 
 n**Novedades 0.4.104:** CDC no interactivo verificado, recuperación de túnel y sesión, diagnóstico de productividad y planificación de formularios con datos sintéticos. Diferenciar prueba local de permiso MCP; descubrimiento autónomo aún por evaluar.
 Aprendizaje acumulativo: conocimiento consolidado primero, índices breves, condensación selectiva y revisión de retención sin borrado automático.
