@@ -20,7 +20,7 @@ LINK = re.compile(r"\]\(((?:references|tools)/[^)#\s]+)(?:#[^)]*)?\)")
 REQUIRED_SKILLS = {"organizaciondeltrabajo", "ingenieria-fiable", "acceso_webs",
     "buscar-comparar-productos", "bibliotecario-memoria", "descubrir-skills",
     "auditar-skills", "crear-skills", "integrar-skills", "inventariar-skills",
-    "control-laboratorio"}
+    "control-laboratorio", "conectividad-local"}
 
 
 def check(root: Path, paths: list[Path] | None = None) -> dict:

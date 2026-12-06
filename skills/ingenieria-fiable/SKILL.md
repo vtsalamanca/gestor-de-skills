@@ -1,7 +1,7 @@
 ---
 name: ingenieria-fiable
 description: Corrige funciones Python y otros programas del laboratorio, diagnostica fallos, diseña pruebas de regresión y verifica automatizaciones e integraciones. Prepara, prueba y verifica actualizaciones y publicación autorizada del complemento de habilidades. Presupuesto adicional cero.
-version: 0.1.1
+version: 0.1.2
 ---
 # Ingeniería fiable · metodología adaptada
 

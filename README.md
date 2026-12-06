@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.108
+# Gestor de Skills 0.4.109
+
+**Novedades 0.4.109:** conectividad-local 0.1.0: LAB-CONNECT, transporte LocalSend, diagnostico y procedimientos Taildrop/CDC; configuracion privada separada.
 
 **Novedades 0.4.108:** acceso_webs 0.5.17: contrato Firefox y preflight de gestos; escritura revisada pendiente de habilitacion.
 
@@ -19,7 +21,8 @@ LAB-HOOKS: seguimiento local, verificacion de evidencias y agentes. Los hooks na
 
 Repositorio canónico independiente para skills transversales de ChatGPT y Codex.
 
-Complemento privado con once skills especializadas. [Índice de activación y procedimientos vigentes](skills/control-laboratorio/references/20-indice-operativo.md):
+Complemento privado con doce skills especializadas. [Índice de activación y procedimientos vigentes](skills/control-laboratorio/references/20-indice-operativo.md):
+- `conectividad-local`: LocalSend, Tailscale, Taildrop y seleccion de canales autorizados; LAB-CONNECT.
 - `control-laboratorio`: **habilidad principal** para operar Debian, LAB-AUTH, Bibliotecario y GitHub; incluye inventario MCP, análisis de eficiencia y registro de BrowserLearn local para grabación manual de procedimientos web.
 - `descubrir-skills`: búsqueda y comparación de skills en GitHub, Skills.sh y Agensi (fichas; no importar contenidos sin licencia y auditoría).
 - `auditar-skills`: revisión estática y control de seguridad/costes.

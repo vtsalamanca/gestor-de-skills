@@ -7,7 +7,7 @@ class TestRutas(unittest.TestCase):
     def test_canonical_index_has_all_versions(self):
         text=INDEX.read_text()
         skills=list((ROOT/'skills').glob('*/SKILL.md'))
-        self.assertEqual(len(skills),11)
+        self.assertEqual(len(skills),12)
         for path in skills:
             name=path.parent.name
             self.assertIn(f'| `{name}` |',text)
@@ -19,6 +19,7 @@ class TestRutas(unittest.TestCase):
         text=INDEX.read_text()
         cases={
           'actualiza el complemento':'control-laboratorio',
+          'envia archivo por LocalSend':'conectividad-local',
           'publica el plugin sin ZIP manual':'ingenieria-fiable',
           'repara BrowserLearn':'acceso_webs',
           'entra en InfoJobs':'acceso_webs',

@@ -45,13 +45,13 @@ class ControlLaboratorioTests(unittest.TestCase):
                 self.assertGreater(len(content), 600)
                 self.assertLess(len(content), 14000)
 
-    def test_short_router_with_ten_specialists(self):
+    def test_short_router_with_eleven_specialists(self):
         self.assertLess(len(self.text), 14000, "No crear una skill monolitica")
         specialists = {
             "organizaciondeltrabajo", "ingenieria-fiable", "acceso_webs",
             "buscar-comparar-productos", "bibliotecario-memoria",
             "descubrir-skills", "auditar-skills", "crear-skills",
-            "integrar-skills", "inventariar-skills",
+            "integrar-skills", "inventariar-skills", "conectividad-local",
         }
         for name in specialists:
             self.assertIn(name, self.text)
@@ -65,7 +65,7 @@ class ControlLaboratorioTests(unittest.TestCase):
         self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
         self.assertEqual(entry["version"], manifest["version"])
         self.assertEqual(manifest["interface"]["capabilities"], ["Read"])
-        self.assertIn("once habilidades", manifest["interface"]["longDescription"])
+        self.assertIn("doce habilidades", manifest["interface"]["longDescription"])
         self.assertIn("control-laboratorio", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_no_secrets_or_private_identifiers(self):

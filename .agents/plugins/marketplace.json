@@ -6,8 +6,8 @@
   "plugins": [
     {
       "name": "gestor-de-skills",
-      "description": "Once habilidades con control-laboratorio e inventario individual MCP verificable, LAB-AUTH y Bibliotecario.",
-      "version": "0.4.108",
+      "description": "Doce habilidades con control-laboratorio e inventario individual MCP verificable, LAB-AUTH y Bibliotecario.",
+      "version": "0.4.109",
       "source": {
         "source": "local",
         "path": "."

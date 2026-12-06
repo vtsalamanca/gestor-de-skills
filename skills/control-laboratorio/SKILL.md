@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos y respuestas entre conversaciones, recuperación verificada.
-version: 0.2.20
+version: 0.2.21
 ---
 
 # Control del laboratorio — entrada principal
@@ -19,6 +19,9 @@ En recuperación de EducamosCLM o InfoJobs abrir [bibliotecario-memoria](../bibl
 
 
 **Entrada de recuperación:** leer el [índice operativo y mapa de habilidades](references/20-indice-operativo.md) antes de elegir un procedimiento histórico; usar versiones y pruebas como evidencia, no como promesa de activación automática.
+
+## Conectividad entre dispositivos
+Para LocalSend, Tailscale, Taildrop, transferencias con Android y diagnostico de canales, leer [conectividad-local](../conectividad-local/SKILL.md). LAB-CONNECT no sustituye permisos ni CDC.
 
 ## Conversaciones ChatGPT
 CDC: consultar [07-agentes-y-cdc.md](references/07-agentes-y-cdc.md) y el protocolo local antes de declarar que falta una herramienta específica.

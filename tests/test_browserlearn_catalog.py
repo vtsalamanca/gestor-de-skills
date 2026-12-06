@@ -23,7 +23,7 @@ class BrowserLearnCatalogTests(unittest.TestCase):
         self.assertIn("BrowserLearn", control)
         self.assertIn("BrowserLearn", inventory)
         self.assertTrue(MANUAL.is_file())
-        self.assertEqual(len([p for p in (ROOT / "skills").iterdir() if p.is_dir()]), 11)
+        self.assertEqual(len([p for p in (ROOT / "skills").iterdir() if p.is_dir()]), 12)
         self.assertFalse((ROOT / "skills" / "browserlearn").exists())
 
     def test_manual_describes_local_only_limits_and_recovery(self):
