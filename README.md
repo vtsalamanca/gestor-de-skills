@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.107
+# Gestor de Skills 0.4.108
+
+**Novedades 0.4.108:** acceso_webs 0.5.17: contrato Firefox y preflight de gestos; escritura revisada pendiente de habilitacion.
 
 **Novedades 0.4.107:** acceso_webs 0.5.16: foco asíncrono, escritura y envío único verificados; recuperación de adaptadores y regresiones.
 

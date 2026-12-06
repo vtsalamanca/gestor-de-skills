@@ -1,11 +1,13 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.16
+version: 0.5.17
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
 **Firefox del laboratorio:** recuperar primero la [ruta homologada y su contrato](../control-laboratorio/references/25-recuperar-procedimiento.md). Distinguir el adaptador de lectura pública, el controlador de gestos y el controlador nativo alternativo. No usar una ruta distinta para eludir una denegación de seguridad.
+
+**Gestos Firefox:** consultar [contrato y escritura revisada](references/firefox-gestos-escritura.md) y validar con tools/firefox_gesture_preflight.py antes de invocar.
 
 ## Decisión inicial: operativo frente a conceptual
 Emparejar, comprobar, diagnosticar o reparar BrowserLearn en Firefox es una operación del laboratorio: antes de consultar estado, leer **también** [control-laboratorio](../control-laboratorio/SKILL.md) por el lector de skills disponible. Esta dependencia es obligatoria incluso en solo lectura o planificación; si no se puede leer, informar de la limitación. Una pregunta sobre qué es Firefox o qué significa CAPTCHA no exige esta habilidad ni acceso al perfil.
