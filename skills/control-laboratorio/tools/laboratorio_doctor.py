@@ -50,6 +50,18 @@ def check_audit(home):
     except (OSError,KeyError,TypeError,ValueError,UnicodeError):
         return result("error","audit unavailable or unreadable")
 
+def check_clock():
+    """No network or privileged repair. Synchronization flag is not an offset measurement."""
+    rc, body = command(["timedatectl", "show", "-p", "NTP", "-p", "NTPSynchronized"])
+    if rc != 0:
+        return result("warning", "clock synchronization could not be queried")
+    fields = dict(line.split("=", 1) for line in body.splitlines() if "=" in line)
+    if any(fields.get(k) not in ("yes", "no") for k in ("NTP", "NTPSynchronized")):
+        return result("warning", "clock synchronization state incomplete")
+    if fields["NTP"] != "yes" or fields["NTPSynchronized"] != "yes":
+        return result("error", "NTP inactive or clock not synchronized; verify time before sensitive operations")
+    return result("ok", "NTP active and synchronized; external offset not measured")
+
 def check_services():
     out={}
     for name in SERVICES:
@@ -270,6 +282,7 @@ def doctor(home,with_systemd=True):
     checks["deployed_integrity"]=check_deployed_integrity(home)
     checks["catalog_capture"]=check_inventory(home,now)
     if with_systemd:
+        checks["clock_sync"]=check_clock()
         checks.update(check_services())
         checks["node_child"]=check_node_process()
         for timer in TIMERS:

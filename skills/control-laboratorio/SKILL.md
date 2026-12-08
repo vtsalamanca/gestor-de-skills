@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos y respuestas entre conversaciones, recuperación verificada.
-version: 0.2.21
+version: 0.2.22
 ---
 
 # Control del laboratorio — entrada principal
@@ -80,3 +80,8 @@ Para el **inventario individual MCP**, leer [17-inventario-operativo.md](referen
 - [LAB-HOOKS](references/23-lab-hooks.md) y [LAB-OPS](references/24-lab-ops.md).
 
 **Incidente de tunel 401 y productividad:** [procedimiento](references/26-recuperacion-tunel.md).
+
+### Salud temporal y administración
+Consultar [mantenimiento del reloj](references/06-escritorio-y-mantenimiento.md#reloj-fiable-y-administración-autorizada). El Doctor verifica NTP; antes de tareas sensibles comprobar hora y autorización. Si se requiere privilegio del sistema, el titular usa su sesión propia; no convertir la autorización de comandos no privilegiados en acceso root.
+
+**Gestión de ventanas X11:** [WMCTRL](references/wmctrl-x11.md).

@@ -28,3 +28,12 @@ Editar con revisión de la fuente, comprobación de hash/versión y cambio míni
 
 ## Evaluación de éxito
 Servicio active significa proceso en marcha, no función útil. Comando exit_code 0 significa retorno del programa, no necesariamente efecto final. Una interfaz E2E precisa leer la ventana/documento/estado correcto. Archivos equivalentes requieren hash y ubicación, no solo nombre.
+
+## Reloj fiable y administración autorizada
+- Antes de MFA/TOTP, OAuth, operaciones sensibles a la fecha o tareas bursátiles intradía, comprobar `timedatectl show -p NTP -p NTPSynchronized`, estado del proveedor NTP y zona horaria. El Doctor incorpora el estado NTP sin red; para medir desfase, contrastar NTP y dos referencias HTTPS independientes, sin secretos, con latencia y cabeceras Date. Date tiene resolución limitada y no sustituye NTP.
+- Caso real: VM Debian con NTP inactivo, timesyncd instalado y habilitado pero detenido, Guest Additions activos. Retraso ~15 min corroborado por dos proveedores. La presencia de Guest Additions no certifica sincronización. El titular ejecutó `sudo timedatectl set-ntp true` mediante su sesión SSH privada desde Android. Se verificaron servicio active/enabled, NTPSynchronized=yes y offset NTP subsegundo; no se necesitó reinstalar, cambiar zona horaria ni conceder root al conector.
+- Si falta autoridad administrativa, conservar el diagnóstico y pedir al titular autorizar la acción exacta en su sesión propia. No almacenar credenciales administrativas para automatizar escaladas ni ampliar el conector no privilegiado. NTP puede mantenerse por systemd sin intervenciones del agente. No sustituir el reloj del sistema por offsets calculados en tareas sensibles.
+- Comprobar persistencia: unidad enabled, política de reinicio, NTP activo, nuevo paquete recibido, y verificación real posterior a un reinicio o reanudación planificados. No suspender/reiniciar la única vía remota sin canal de recuperación. Configuración de arranque correcta no equivale a prueba de reinicio.
+- Si la hora no es verificable, marcar el estado como degradado y bloquear las acciones sensibles a la hora. Los históricos pueden analizarse con corte conservador documentado, nunca presentarse como cotización actual.
+
+Gestión de geometría X11: [WMCTRL](wmctrl-x11.md), con prueba local y límites.

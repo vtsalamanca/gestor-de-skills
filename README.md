@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.109
+# Gestor de Skills 0.4.110
+
+**Novedades 0.4.110:** consolidación de WMCTRL, reloj/MFA, conectividad privada, recuperación transversal y control de cierre.
 
 **Novedades 0.4.109:** conectividad-local 0.1.0: LAB-CONNECT, transporte LocalSend, diagnostico y procedimientos Taildrop/CDC; configuracion privada separada.
 

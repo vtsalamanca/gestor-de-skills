@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.38
+version: 0.2.39
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -106,3 +106,6 @@ Reutilizar [lección de Educamos](references/ejecucion-y-actualizacion.md): anal
 - [Histórico operativo, no normativo](references/historico-operativo.md).
 
 Trabajos duraderos: aplicar [LAB-HOOKS](../control-laboratorio/references/23-lab-hooks.md) y [LAB-OPS](../control-laboratorio/references/24-lab-ops.md). Recuperar contexto, vincular y verificar cierre; respetar permisos.
+
+### Evidencia de consolidación al cierre
+Para cada capacidad material nueva, verificar cinco estados separados: ejecución probada, catálogo, referencia reutilizable, resguardo versionado y distribución efectiva. Registrar evidencia o bloqueo por estado; no dar por cerrado si falta una fase aplicable. Respetar autorización específica y no publicar datos privados.

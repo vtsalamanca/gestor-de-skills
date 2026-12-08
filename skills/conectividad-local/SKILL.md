@@ -1,7 +1,7 @@
 ---
 name: conectividad-local
 description: Conecta dispositivos autorizados del laboratorio, selecciona LocalSend, Tailscale, Taildrop, CDC y otros canales; verifica entregas, diagnostica fallos de red y recupera procedimientos sin copiar secretos ni eludir permisos.
-version: 0.1.0
+version: 0.1.1
 ---
 # Conectividad local — LAB-CONNECT
 
@@ -19,3 +19,6 @@ Al enviar o recuperar archivos entre ordenador, teléfono y máquina virtual; di
 6. Registrar resultados y fallos útiles en el expediente correspondiente, sin direcciones privadas, tokens, claves, conversaciones o documentos personales en el repositorio distribuible. Consultar [Tailscale y Taildrop](references/taildrop.md) y [manual de herramienta](references/herramienta.md). Coste adicional cero; no instalar ni activar servicios de coste desconocido.
 
 La skill orienta y el software realiza acciones acotadas; ninguno confiere permisos. Una denegación de seguridad se respeta, no se usa un canal alternativo para esquivarla. La instalación de componentes en el destinatario corresponde al agente y usuario autorizados de ese equipo.
+
+## Acceso remoto del titular
+Para SSH desde Android mediante Tailscale y ConnectBot, seguir [procedimiento privado verificado](references/taildrop.md#acceso-ssh-privado-del-titular-desde-android). No crear una exposición pública ni exportar claves privadas.

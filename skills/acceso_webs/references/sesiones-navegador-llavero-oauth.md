@@ -62,3 +62,5 @@ Estados: DOCUMENTADO, PROBADO_SINTETICO, VERIFICADO_EN_ORIGEN, VERIFICADO_EXTREM
 ## Criterio de cierre
 
 Producir matriz «infraestructura | sesión | credenciales | consentimiento | transporte | DOM | dato | archivo | seguimiento | recuperación», con estado y evidencia POR CASILLA. No declarar un login por haber leído una contraseña; no declarar autorización OAuth por haber redactado el cliente.
+## Maestro de llaves: fuente vigente
+Antes de elegir backend o migrar credenciales, consultar el procedimiento privado vigente del Maestro de Llaves por el catálogo del Bibliotecario. Distinguir archivo cifrado, colección operativa y sesión autorizada; comprobar metadatos sin revelar secretos. No copiar bases, contraseñas ni claves maestras al repositorio, plugin o chat.

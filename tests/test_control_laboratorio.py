@@ -29,7 +29,7 @@ class ControlLaboratorioTests(unittest.TestCase):
             self.assertIn(term, hdr)
 
     def test_complete_references_no_broken_links(self):
-        self.assertEqual(len(self.refs), 27)
+        self.assertEqual(len(self.refs), 28)
         self.assertIn("26-recuperacion-tunel.md", self.refs)
         self.assertIn("PROTOCOLO_PARA_CHATS.md", self.refs["07-agentes-y-cdc.md"])
         self.assertIn("CDC", self.text.split("---", 2)[1])

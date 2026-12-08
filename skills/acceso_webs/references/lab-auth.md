@@ -36,3 +36,6 @@ Cuando la web pública está bloqueada a HTTP o a WebDriver, comparar primero co
 - Conservar solo resultados sanitizados y fecha/versión en el expediente local, según autorización. Los manuales y evidencias permanecen en Debian; GitHub público contiene **únicamente** este procedimiento genérico, nunca claves ni datos personales.
 
 **Alcance:** esta skill describe qué hacer y cuándo; no ejecuta el login por sí misma. Su capacidad depende del MCP conectado, permisos actuales, herramientas locales y autorización del titular.
+
+## Comprobación temporal antes de MFA
+Ante errores de TOTP, OAuth o certificados, comprobar primero la sincronización NTP del equipo. No repetir códigos ni restablecer MFA por un reloj incorrecto. Consultar control-laboratorio/references/06-escritorio-y-mantenimiento.md; no cambiar el reloj sin autorización administrativa.

@@ -41,3 +41,5 @@ Si el navegador normal está disponible y autorizado, emplear `M50_NAVEGADOR_VIS
 
 ## M56 — navegación no confirmada (18-11-2026)
 Si la URL de una pestaña autorizada no se confirma tras el primer intento, verificar ventana, propietario, foco y URL permitida, y repetir la navegación una sola vez con Firefox normal. Si persiste, informar NAVEGACION_NO_CONFIRMADA_TRAS_REINTENTO. No alterar certificados, cookies, red ni identidad. Implementado en tools/navegador_visual.py y clasificado en references/modalidades.json.
+
+Para preparar y verificar la geometría de ventanas X11, consultar [WMCTRL](../../control-laboratorio/references/wmctrl-x11.md). No sustituye el control autorizado de la web.
