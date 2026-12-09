@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.119
+# Gestor de Skills 0.4.120
+
+**Novedades 0.4.120:** control-laboratorio 0.2.28 hace explícito el enlace a recuperación de conversaciones para que el Bibliotecario entregue el procedimiento específico en consultas exclusivas y mixtas. Corrección documental mínima, sin cambios de motor, contratos MCP ni permisos; regresión específica del defecto observado en una conversación independiente.
 
 **Novedades 0.4.119:** Bibliotecario 0.3.23 y conectividad-local 0.1.3 delimitan recuperación entre chats frente a transferencia entre dispositivos, preservando consultas mixtas; control-laboratorio 0.2.27 recoge el criterio de persistencia seguro ante contención del commit y la evaluación de WAL. La actualización del observador local se verifica y autoriza por separado.
 

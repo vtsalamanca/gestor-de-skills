@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio con Control Debian, diagnóstico MCP y salud de conexión del host, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos/respuestas, recuperación verificada.
-version: 0.2.27
+version: 0.2.28
 ---
 
 # Control del laboratorio — entrada principal
@@ -25,7 +25,7 @@ Para LocalSend, Tailscale, Taildrop, transferencias con Android y diagnostico de
 
 ## Conversaciones ChatGPT
 CDC: consultar [07-agentes-y-cdc.md](references/07-agentes-y-cdc.md) y el protocolo local antes de declarar que falta una herramienta específica.
-Abrir chats, enviar y recuperar respuestas: [procedimiento](references/22-conversaciones-chatgpt.md). Verificar cada efecto.
+[Abrir chat, enviar consultas y recuperar respuestas de conversaciones ChatGPT](references/22-conversaciones-chatgpt.md). Verificar cada efecto.
 
 ## Evaluación operativa y entregas
 
