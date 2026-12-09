@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.118
+# Gestor de Skills 0.4.119
+
+**Novedades 0.4.119:** Bibliotecario 0.3.23 y conectividad-local 0.1.3 delimitan recuperación entre chats frente a transferencia entre dispositivos, preservando consultas mixtas; control-laboratorio 0.2.27 recoge el criterio de persistencia seguro ante contención del commit y la evaluación de WAL. La actualización del observador local se verifica y autoriza por separado.
 
 **Novedades 0.4.118:** ensayo de carga progresiva del Bibliotecario 0.3.22: manual principal compacto, reglas críticas visibles y contratos detallados en referencias canónicas. Sin nueva memoria ni cambios en permisos, motor de búsqueda o ejecución. La recuperación de candidatos y la aplicación conductual se evalúan por separado.
 

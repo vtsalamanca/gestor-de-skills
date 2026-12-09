@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.22
+version: 0.3.23
 ---
 # Bibliotecario — memoria y documentación
 
@@ -23,7 +23,7 @@ version: 0.3.22
 
 Consultar índices originales de habilidades versionadas, MCP y utilidades. Gestor mantiene manuales; ejecutor verifica contrato vivo y permisos. Buscar candidatos con debian_bibliotecario_catalog_search si está anunciado o interfaz local catalog_search. Ejemplo: `{"action":"catalog_search","query":"salud conexion host","kind":"all","limit":5}`. No exigir consulta de catálogo para cada tarea trivial, ni sustituir find/brief o dependencias obligatorias.
 
-Leer [ciclo de vida del contexto](references/ciclo-vida-contexto.md) para recuperar procedimientos, cautelas, routing_refs y antecedentes de ámbito explícito. Ejemplos: LocalSend enviar archivo → conectividad-local y LAB-CONNECT; salud conexion host → control-laboratorio y salud tipada. El motor routing-v2 es léxico, no certifica lectura L4. Comprobar coverage, fuente, versión, vigencia y disponibilidad. Un índice ausente o candidato recuperado no acredita ausencia, ejecución ni autorización. No crear otra memoria.
+Leer [ciclo de vida del contexto](references/ciclo-vida-contexto.md) para recuperar procedimientos, cautelas, routing_refs y antecedentes de ámbito explícito. Ejemplos: LocalSend enviar archivo → conectividad-local y LAB-CONNECT; salud conexion host → control-laboratorio y salud tipada. El motor routing-v2 es léxico, no certifica lectura L4. No abrir conectividad-local para recuperar respuestas entre chats salvo que también se trate de dispositivos o redes. Comprobar coverage, fuente, versión, vigencia y disponibilidad. Un índice ausente o candidato recuperado no acredita ausencia, ejecución ni autorización. No crear otra memoria.
 
 ## Registro verificado y continuación
 

@@ -281,7 +281,7 @@ def clearly_conceptual(query):
         return False
     if re.search(r"(?:\by\b|[;.])\s*(?:abre|ejecuta|repara|corrige|instala|comprueba|verifica|busca|compara|diagnostica|envia|recupera)\b",norm):
         return False
-    return bool(re.match(r"^(?:(?:explicame\s+)?que (?:es|significa|hace)|cuanto (?:es|son)|en que ano|traduce\b|inventa\b|corrige las faltas\b)",norm))
+    return bool(re.match(r"^(?:(?:explicame\s+)?que (?:es|significa|hace)|cuanto (?:es|son)|en que ano|traduce\b|inventa\b|corrige las faltas\b|(?:explica|explicame) la diferencia entre\b)",norm))
 
 def contextual_manual_refs(query,rows):
     """Propose roles from documented operational context, not proof of intent or permission."""
@@ -414,6 +414,19 @@ def procedure_candidates(query,row):
             "procedure_scan_truncated":truncated,
             "procedure_state":"candidate_links" if refs else "no_specific_link"}
 
+def chat_only_route(query,rows):
+    """Narrow boundary, supported by the canonical conversation route.
+    Never exclude explicit manual requests or mixed device transfers.
+    """
+    q=manual_tokens(query)
+    chat=bool(q&{"chat","chats","chatgpt","conversacion"})
+    action=bool(q&{"recupera","respuesta","encargo","comunicacion","envia","literal","cdc"})
+    device=bool(q&{"localsend","local","taildrop","tailscale","movil","telefono","portatil","ordenador","dispositivo","dispositivos","red","lan","wifi","archivo","fichero","foto","fotos","conectividad"})
+    policy=any(r["id"]=="control-laboratorio" and any(
+        e.get("role")=="primary" and {"conversacion","chatgpt","respuesta"}<=manual_tokens(e["example"])
+        for e in r.get("routing_examples",[])) for r in rows)
+    return chat and action and not device and policy
+
 def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     import math
     from collections import Counter
@@ -440,6 +453,7 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
         len(q&manual_tokens(e["example"]))/max(1,len(manual_tokens(e["example"])))>=.60
         for r in rows if r["id"]!="buscar-comparar-productos"
         for e in r.get("routing_examples",[]))
+    chat_route=kind=="manual" and chat_only_route(query,rows)
     docs=[]
     for r in rows:
         if kind!="all" and r["kind"]!=kind:continue
@@ -459,6 +473,7 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     df=Counter(w for r,a,b,c in docs for w in a|b|c)
     hits=[]
     for r,a,b,c in docs:
+        if chat_route and r["id"]=="conectividad-local" and query.strip()!=r["id"]:continue
         # A context-supported operational query can incidentally match the shopping
         # manual via generic terms. Preserve explicit/mixed shopping requests.
         if kind=="manual" and (context_refs or route_supported) and r["id"]=="buscar-comparar-productos":
