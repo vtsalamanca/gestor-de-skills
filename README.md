@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.114
+# Gestor de Skills 0.4.115
+
+**Novedades 0.4.115:** Bibliotecario 0.3.20: recuperación contextual routing-v2 basada en el índice y política canónicos, sin duplicar catálogos. Banco conocido: 33/34 referencias requeridas entre cinco candidatos; no acredita activación de asistentes. LAB-OPS: distinguir evidencia fechada de publicación y comprobación remota actual.
 
 **Novedades 0.4.114:** Bibliotecario 0.3.19 conserva la descripción de activación y el resumen, relaciona fichas locales con manuales citados y prioriza cobertura de conceptos. Conectividad-local 0.1.2 recupera LocalSend y LAB-CONNECT; control-laboratorio 0.2.23 explicita salud de conexión. Adaptador MCP de catálogo de solo lectura y regresiones; su despliegue y visibilidad se comprueban por separado.
 

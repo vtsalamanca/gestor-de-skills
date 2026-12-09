@@ -187,6 +187,135 @@ def catalog_tokens(s):
     s=unicodedata.normalize('NFKD',s.lower())
     s=''.join(c for c in s if not unicodedata.combining(c))
     return set(re.findall(r'[a-z0-9]+',s))-CATALOG_STOP
+# Manual-only vocabulary normalization. Do not change tool-name matching.
+MANUAL_FORMS=(
+    ("skill","skills","habilidad","habilidades"),
+    ("inventario","inventaria","inventariar","inventariado","inventariadas"),
+    ("auditoria","audita","auditar","auditada","auditadas"),
+    ("instalado","instalada","instalados","instaladas","instalacion"),
+    ("version","versiones"),
+    ("recupera","recuperar","recuperacion"),
+    ("retoma","retomar","continuar","continua","continuidad"),
+    ("publica","publicar","publicacion","publicado"),
+    ("distribuye","distribuir","distribucion"),
+    ("actualiza","actualizar","actualizacion","actualizado"),
+    ("comprueba","comprobar","comprobacion","compruebe"),
+    ("verifica","verificar","verificacion"),
+    ("diagnostica","diagnosticar","diagnostico"),
+    ("repara","reparar","reparacion"),
+    ("corrige","corregir","correccion"),
+    ("busca","buscar","busqueda"),
+    ("compara","comparar","comparacion"),
+    ("oferta","ofertas"),
+    ("precio","precios"),
+    ("prueba","pruebas"),
+    ("dependencia","dependencias"),
+    ("licencia","licencias"),
+    ("permiso","permisos"),
+    ("riesgo","riesgos"),
+    ("procedimiento","procedimientos"),
+    ("expediente","expedientes"),
+    ("hito","hitos"),
+    ("conector","conectores"),
+    ("archivo","archivos","fichero","ficheros"),
+    ("envia","enviar","envio","manda","mandar","transferir","transferencia","transferencias"),
+)
+MANUAL_NORMAL={word:group[0] for group in MANUAL_FORMS for word in group}
+def manual_tokens(s):
+    norm="".join(c for c in unicodedata.normalize("NFKD",s.casefold()) if not unicodedata.combining(c))
+    words=set(re.findall(r"[a-z0-9]+",norm))-(CATALOG_STOP-{"debian","comprueba","consulta","consultar"})
+    return {MANUAL_NORMAL.get(w,w) for w in words}
+
+def add_route_examples(root,rows):
+    """Derive examples and explicit links from the canonical operational index."""
+    from pathlib import Path
+    root=Path(root)
+    rel="control-laboratorio/references/20-indice-operativo.md"
+    path=root/rel
+    if not path.is_file() or path.is_symlink() or path.resolve()!=root.resolve()/rel:
+        return
+    with path.open(encoding="utf-8") as f:raw=f.read(65537)
+    if len(raw)>65536:raise ValueError("routing_index_limit")
+    by_id={r["id"]:r for r in rows if r["kind"]=="manual"}
+    in_section=False
+    for line_no,line in enumerate(raw.splitlines(),1):
+        if line.startswith("## "):
+            in_section=line.startswith("## Enrutamiento obligatorio por intención")
+        if not in_section or not line.startswith("| "):continue
+        cells=[c.strip() for c in line.strip("|").split("|")]
+        if len(cells)!=3:continue
+        primary=re.fullmatch(r"\x60([a-z0-9_-]+)\x60",cells[1])
+        if primary is None or primary[1] not in by_id:continue
+        ids=[primary[1]]
+        # Conditional references are suggestions only, never automatic obligations.
+        ids.extend(n for n in re.findall(r"\x60([a-z0-9_-]+)\x60",cells[2]) if n in by_id and n not in ids)
+        for i,n in enumerate(ids):
+            by_id[n].setdefault("routing_examples",[]).append(
+                {"example":cells[0],"role":"primary" if i==0 else "related",
+                 "ref":rel+":"+str(line_no)})
+
+def add_context_refs(root,rows):
+    """Tie contextual suggestions to the existing policy text, not a copied catalog."""
+    from pathlib import Path
+    root=Path(root)
+    policy="organizaciondeltrabajo/SKILL.md"
+    p=root/policy
+    if not p.is_file() or p.is_symlink() or p.resolve()!=root.resolve()/policy:return
+    with p.open(encoding="utf-8") as f:raw=f.read(16385)
+    if len(raw)>16384:raw=raw[:16384].rsplit("\n",1)[0]
+    for i,line in enumerate(raw.splitlines(),1):
+        if line.startswith("**Laboratorio Debian:**"):
+            for row in rows:
+                if row["id"] in ("control-laboratorio","bibliotecario-memoria","acceso_webs","ingenieria-fiable") and row["id"] in line:
+                    row["lab_context_ref"]=policy+":"+str(i)
+                    # Verify named examples actually exist in the source.
+                    row["lab_context_examples"]=[n for n in ("debian","infojobs","educamosclm","firefox","browserlearn","lab-auth") if n in line.casefold()]
+        if line.startswith("Aplicar proactivamente al iniciar, retomar o cambiar"):
+            for row in rows:
+                if row["id"]=="organizaciondeltrabajo":
+                    row["coordination_ref"]=policy+":"+str(i)
+
+def clearly_conceptual(query):
+    norm="".join(c for c in unicodedata.normalize("NFKD",query.casefold()) if not unicodedata.combining(c))
+    norm=norm.strip(" ¿?¡!.,")
+    # Explicit search for a manual is never suppressed. Nor a mixed action request.
+    if re.search(r"\b(?:manual|procedimiento|catalogo|skill|habilidad)\b",norm):
+        return False
+    if re.search(r"(?:\by\b|[;.])\s*(?:abre|ejecuta|repara|corrige|instala|comprueba|verifica|busca|compara|diagnostica|envia|recupera)\b",norm):
+        return False
+    return bool(re.match(r"^(?:(?:explicame\s+)?que (?:es|significa|hace)|cuanto (?:es|son)|en que ano|traduce\b|inventa\b|corrige las faltas\b)",norm))
+
+def contextual_manual_refs(query,rows):
+    """Propose roles from documented operational context, not proof of intent or permission."""
+    q=manual_tokens(query)
+    repair={"repara","corrige","diagnostico","regresion"}
+    complex_action=repair|{"publica","distribuye","actualiza","retoma","recupera"}
+    inspect={"comprueba","consulta","consultar","inspecciona","verifica","estado"}
+    tech={"laboratorio","debian","mcp","codigo","python","software","script","servicio","automatizacion","complemento","plugin","regresion","error"}
+    risk={"riesgo","permiso","dependencia","licencia","seguridad"}
+    commerce={"precio","oferta","producto","productos","historico","historicos","stock"}
+    anchors=set()
+    for r in rows:
+        anchors.update(w for name in r.get("lab_context_examples",[]) for w in manual_tokens(name))
+    named=anchors&q
+    operational=bool(q&(complex_action|inspect|{"acceso","entra","empareja","emparejamiento"}))
+    lab=bool(q&{"laboratorio","debian","mcp"} or named&{"infojobs","educamosclm","browserlearn"} or ("firefox" in named and q&{"laboratorio","debian","browserlearn"}))
+    coordinating=bool((q&complex_action and (q&tech or lab)) or
+        (q&{"auditoria","revisar","revisa"} and q&risk) or
+        (q&{"busca","compara","investiga"} and (q&commerce or ("skill" in q and q&{"nueva","nuevas","alternativa","alternativas","licencia"}))))
+    out={}
+    for r in rows:
+        n=r["id"]
+        ref=r.get("lab_context_ref")
+        if n=="organizaciondeltrabajo" and coordinating and r.get("coordination_ref"):
+            out[n]=r["coordination_ref"]
+        elif ref and operational and lab:
+            if n=="control-laboratorio":out[n]=ref
+            elif n=="acceso_webs" and named&{"infojobs","firefox","browserlearn"}:out[n]=ref
+            elif n=="bibliotecario-memoria" and q&{"retoma","recupera"}:out[n]=ref
+            elif n=="ingenieria-fiable" and q&(repair|{"publica","distribuye","actualiza"}) and q&tech:out[n]=ref
+    return out
+
 def catalog_rows(skill_root,inventory,tool_catalogs=()):
     from pathlib import Path
     from ciclo_vida_contexto import catalog
@@ -202,6 +331,8 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
               "ref":r["manual"],"source":"canonical_skill"}
               for r in page["items"])
             offset=page["next_offset"]
+        add_route_examples(skill_root,rows)
+        add_context_refs(skill_root,rows)
     if inventory is not None:
         raw=Path(inventory).read_bytes();data=json.loads(raw)
         tools=data["tools"];names=[r["name"] for r in tools]
@@ -245,22 +376,26 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     if type(query) is not str or len(query)>500:raise ValueError("invalid_query")
     if group is not None and type(group) is not str:raise ValueError("invalid_group")
     if source not in (None,"canonical_skill","mcp_inventory","local_catalog"):raise ValueError("invalid_source")
-    q=catalog_tokens(query)
+    tokenizer=manual_tokens if kind=="manual" else catalog_tokens
+    q=tokenizer(query)
     if len(query)>500 or not q:raise ValueError("invalid_query")
-    query_concepts=[{x}|set(CATALOG_LEX.get(x,"").split()) for x in sorted(q)]
+    query_concepts=[{x}|(manual_tokens(CATALOG_LEX.get(x,"")) if kind=="manual"
+                       else set(CATALOG_LEX.get(x,"").split())) for x in sorted(q)]
     expanded=set().union(*query_concepts)
     def searchable(r):
         return " ".join((r["description"],r.get("activation_description") or "",
                          r.get("subtitle") or ""))
     manuals={r["id"]:r for r in rows if r["kind"]=="manual"
              and r.get("source")=="canonical_skill"}
+    context_refs=contextual_manual_refs(query,rows) if kind=="manual" else {}
+    conceptual=kind=="manual" and any(r.get("coordination_ref") for r in rows) and clearly_conceptual(query)
     docs=[]
     for r in rows:
         if kind!="all" and r["kind"]!=kind:continue
         if group is not None and r.get("group")!=group:continue
         if source is not None and r.get("source")!=source:continue
-        a=catalog_tokens(r["title"]+" "+r["id"])
-        b=catalog_tokens(searchable(r))
+        a=tokenizer(r["title"]+" "+r["id"])
+        b=tokenizer(searchable(r))
         c=set()
         if r.get("source")=="local_catalog":
             # Use explicit existing references only; no guessed tool-to-skill mapping.
@@ -279,18 +414,36 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
         # Prefer coverage of distinct query terms over many aliases of a generic word.
         covered=sum(bool(group_words&(a|b|c)) for group_words in query_concepts)
         score*= (covered/len(query_concepts))**1.5
+        if kind=="manual":
+            if conceptual and query.strip()!=r["id"]:continue
+            matched=[]
+            for e in r.get("routing_examples",[]):
+                terms=manual_tokens(e["example"])
+                common=terms&q
+                if len(common)>=2 and len(common)/len(terms)>=.60:
+                    weight=1.0 if e["role"]=="primary" else .70
+                    matched.append((weight*len(common)/len(terms)*5,e["ref"]))
+            if matched:
+                score+=max(x[0] for x in matched)
+                r={**r,"routing_refs":sorted({x[1] for x in matched})}
+            if r["id"] in context_refs:
+                score+=6
+                r={**r,"routing_refs":sorted(set(r.get("routing_refs",[]))|{context_refs[r["id"]]}),
+                   "context_suggestion":True}
         if query.strip()==r["id"]:score+=1000
         if score>0:hits.append((score,r))
     hits.sort(key=lambda x:(-x[0],x[1]["id"]))
     out=[]
     for score,r in hits[:limit]:
-        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle")}
+        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle","routing_examples","lab_context_ref","lab_context_examples","coordination_ref")}
         item.update(score=round(score,3),summary=r["description"][:220],
             live_verified=False,authorization_granted=False)
         out.append(item)
     return {"results":out,"candidate_count":len(hits),"scope":kind,
         "group":group,"source":source,"authorization_granted":False,"execution":"disabled",
-        "limitation":"Candidate references only; verify live contract and permission."}
+        "catalog_engine":"routing-v2",
+        "routing_hint":"conceptual_only" if conceptual else "candidate_reference",
+        "limitation":"Candidate references only; contextual suggestions are not verified activation, contract or permission."}
 
 def catalog_query(query,kind="all",limit=5,group=None,source=None):
     from pathlib import Path
