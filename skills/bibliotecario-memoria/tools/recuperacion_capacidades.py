@@ -551,6 +551,44 @@ def personal_procedure_fallback(skill):
     return [ref for ref in refs if (root/ref).is_file()
             and (root/ref).resolve().is_relative_to(root)]
 
+def personal_export_reference(skill):
+    """Metadata for an owner-exported private snapshot; never return its contents."""
+    import hashlib, os, stat, zipfile
+    from pathlib import Path
+    if not re.fullmatch(r"[a-z0-9_-]{1,100}", skill):
+        return None
+    root=Path.home()/"bibliotecario-piloto"/"manuales-personales"
+    folder=root/skill
+    archive=folder/"original.zip"
+    manual=folder/"SKILL.md"
+    meta=folder/"manifest.json"
+    try:
+        for directory in (root,folder):
+            s=directory.lstat()
+            if not stat.S_ISDIR(s.st_mode) or s.st_uid!=os.getuid() or s.st_mode&0o077:
+                return None
+        for path,cap in ((archive,2_000_000),(manual,32768),(meta,65536)):
+            s=path.lstat()
+            if not stat.S_ISREG(s.st_mode) or s.st_uid!=os.getuid() or s.st_mode&0o077 or s.st_size>cap or s.st_nlink!=1:
+                return None
+        d=json.loads(meta.read_bytes())
+        raw=archive.read_bytes()
+        b=manual.read_bytes()
+        digest=hashlib.sha256(b).hexdigest()
+        archive_digest=hashlib.sha256(raw).hexdigest()
+        if d["schema"]!=1 or d["name"]!=skill or d["source"]!="official_user_export" or d["files"]["SKILL.md"]!=digest or d["archive_sha256"]!=archive_digest:
+            return None
+        import io
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            m=z.getinfo(skill+"/SKILL.md")
+            if m.file_size>32768 or z.read(m)!=b:
+                return None
+        return {"ref":"manuales-personales/"+skill+"/SKILL.md",
+                "manual_sha256":digest,"archive_sha256":archive_digest}
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,zipfile.BadZipFile):
+        return None
+
+
 def merge_client_skills(rows, path):
     """Merge a bounded observation of the client's advertised skills into the existing index.
     Metadata only: no execution, permission, installation or activation inferred.
@@ -595,6 +633,8 @@ def merge_client_skills(rows, path):
             if plugin=="user":
                 row["native_read_state"]="observed_only"
                 row["fallback_refs"]=personal_procedure_fallback(skill)
+                export=personal_export_reference(skill)
+                if export is not None:row["private_export"]=export
             rows.append(row);added+=1
         row.update(client_observed=True,observed_at=date,observed_version=version)
     return {"status":"read","scope":data["scope"],"observed_at":date,

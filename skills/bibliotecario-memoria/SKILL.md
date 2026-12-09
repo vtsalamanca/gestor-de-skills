@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.25
+version: 0.3.26
 ---
 # Bibliotecario — memoria y documentación
 
@@ -20,7 +20,7 @@ version: 0.3.25
 5. Python estándar y SQLite local; coste adicional 0 €. Si las herramientas tipadas faltan, usar interfaz_chat.py con JSON por stdin en Debian autorizado. Si falla el canal, consultar [continuidad y alternativas](references/interpretacion-y-continuidad.md); no simular acceso ni eludir denegaciones. No exponer credenciales ni datos de otros expedientes.
 
 ## Biblioteca central: manuales y herramientas
-La cobertura por cliente, versiones y URI se describe en [ciclo de vida del contexto](references/ciclo-vida-contexto.md). Para manuales personales observados, native_read_state=observed_only no acredita acceso. Si el lector nativo no anuncia la URI o la rechaza, seguir fallback_refs como referencias operativas canónicas existentes; no afirmar haber leído el original, no copiarlo ni eludir permisos.
+La cobertura por cliente, versiones y URI se describe en [ciclo de vida del contexto](references/ciclo-vida-contexto.md). Para manuales personales observados, native_read_state=observed_only no acredita acceso. Si el lector nativo no anuncia la URI, consultar `private_export` si existe: resguardo privado descargado por la vía oficial con autorización del titular, distinto de lectura nativa. Leer desde la raíz local `~/bibliotecario-piloto/` solo con acceso autorizado y verificar `manual_sha256`. Si no existe o no es accesible, seguir `fallback_refs`; no eludir denegaciones, no inferir activación ni publicar datos privados.
 
 Consultar índices originales de habilidades versionadas, MCP y utilidades. Gestor mantiene manuales; ejecutor verifica contrato vivo y permisos. Buscar candidatos con debian_bibliotecario_catalog_search si está anunciado o interfaz local catalog_search. Ejemplo: `{"action":"catalog_search","query":"salud conexion host","kind":"all","limit":5}`. No exigir consulta de catálogo para cada tarea trivial, ni sustituir find/brief o dependencias obligatorias.
 

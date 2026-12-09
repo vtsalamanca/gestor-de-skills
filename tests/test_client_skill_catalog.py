@@ -70,6 +70,34 @@ class ClientSkillIndexTests(unittest.TestCase):
             out=adapter.search({"query":"consulta-educamos","kind":"manual","limit":1})
         self.assertEqual(len(out["results"][0]["fallback_refs"]),2)
 
+    def test_private_export_is_exact_and_never_grants_native_access(self):
+        import hashlib, zipfile
+        name="sample"
+        self.snapshot([{"uri":"skill://user/"+"a"*32+"/"+name+"/SKILL.md","description":"Personal sample"}])
+        root=self.path.parent/"manuales-personales"
+        root.mkdir(mode=0o700)
+        folder=root/name;folder.mkdir(mode=0o700)
+        manual=folder/"SKILL.md"
+        manual.write_text("---\nname: sample\n---\n# Original")
+        archive=folder/"original.zip"
+        with zipfile.ZipFile(archive,"w") as z:z.write(manual,name+"/SKILL.md")
+        sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+        meta=folder/"manifest.json"
+        meta.write_text(json.dumps({"schema":1,"name":name,"source":"official_user_export","archive_sha256":sha(archive),"files":{"SKILL.md":sha(manual)}}))
+        for p in (manual,archive,meta):p.chmod(0o600)
+        def lookup():
+            with patch("pathlib.Path.home",return_value=self.home):
+                return adapter.search({"query":name,"kind":"manual","limit":1})["results"][0]
+        row=lookup()
+        self.assertEqual(row["private_export"]["manual_sha256"],sha(manual))
+        self.assertFalse(row["live_verified"])
+        self.assertFalse(row["authorization_granted"])
+        self.assertEqual(row["native_read_state"],"observed_only")
+        manual.write_text("changed")
+        self.assertNotIn("private_export",lookup())
+        manual.unlink();manual.symlink_to(meta)
+        self.assertNotIn("private_export",lookup())
+
     def manual(self,root,name,desc,version):
         path=root/name/"SKILL.md"
         path.parent.mkdir(parents=True)

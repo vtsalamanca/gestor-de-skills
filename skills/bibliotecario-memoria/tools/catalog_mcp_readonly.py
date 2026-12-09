@@ -39,6 +39,14 @@ def _project_row(row):
     out={k:row[k] for k in FIELDS if k in row}
     if row.get("kind")=="manual" and row.get("source")=="observed_skill" and row.get("plugin")=="user":
         out["native_read_state"]="observed_only"
+        export=row.get("private_export")
+        if isinstance(export,dict) and set(export)=={"ref","manual_sha256","archive_sha256"}:
+            ref=export.get("ref")
+            if (isinstance(ref,str) and re.fullmatch(r"manuales-personales/[a-z0-9_-]{1,100}/SKILL\.md",ref)
+                and ref=="manuales-personales/"+row["id"].rsplit("/",1)[-1]+"/SKILL.md"
+                and all(isinstance(export.get(k),str) and re.fullmatch(r"[a-f0-9]{64}",export[k])
+                        for k in ("manual_sha256","archive_sha256"))):
+                out["private_export"]={**export,"source":"verified_owner_export","base":"bibliotecario-piloto","live_verified":False}
         refs=row.get("fallback_refs",[])
         if isinstance(refs,list):
             out["fallback_refs"]=list(dict.fromkeys(r for r in refs[:20] if isinstance(r,str)

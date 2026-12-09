@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.124
+# Gestor de Skills 0.4.125
+
+**Novedades 0.4.125:** el Bibliotecario referencia resguardos privados de exportaciones oficiales con verificación de integridad; separa acceso local autorizado de lectura y activación nativas. No contiene archivos personales.
 
 **Novedades 0.4.124:** el catálogo distingue observación de una habilidad personal de lectura nativa y aporta referencias operativas existentes cuando el lector no la anuncia. Sin copia de manuales personales ni nuevos permisos.
 
