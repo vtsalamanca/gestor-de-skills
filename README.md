@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.123
+# Gestor de Skills 0.4.124
+
+**Novedades 0.4.124:** el catálogo distingue observación de una habilidad personal de lectura nativa y aporta referencias operativas existentes cuando el lector no la anuncia. Sin copia de manuales personales ni nuevos permisos.
 
 **Novedades 0.4.123:** recuperación de manuales del cliente y procedimientos de Educamos e InfoJobs. La validación del catálogo contrasta la respuesta del MCP activo con el adaptador en disco.
 **Novedades 0.4.122:** control-laboratorio 0.2.30 incorpora la revalidación real del intercambio CDC aislado y distingue reserva, recepción íntegra, respuesta pertinente e integridad. Conectividad-local 0.1.4 explicita el enlace de transferencia de archivos a móviles para consultas genéricas y mixtas. Sin cambios de motor, contratos MCP ni permisos.

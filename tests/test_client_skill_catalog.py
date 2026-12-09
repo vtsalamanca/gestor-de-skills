@@ -42,6 +42,34 @@ class ClientSkillIndexTests(unittest.TestCase):
         merge_client_skills(rows, self.path)
         self.assertEqual((rows[0]["id"], rows[0]["ref"]), ("user/sample", uri))
 
+    def test_personal_metadata_has_existing_canonical_fallback(self):
+        names=("consulta-educamos","busqueda-empleo","autenticarse","otro-manual")
+        self.snapshot([{"uri":"skill://user/"+str(i)*32+"/"+name+"/SKILL.md",
+                        "description":"Manual personal de prueba"}
+                       for i,name in enumerate(names,1)])
+        refs=self.main/"control-laboratorio/references"
+        for name in ("16-procedimientos-especializados.md","09-rutas-y-fuentes.md","04-lab-auth.md"):
+            (refs/name).write_text("# Procedimiento de prueba")
+        self.manual(self.main,"acceso_webs","Navegación autorizada","0.1.0")
+        a=self.main/"acceso_webs/references"
+        a.mkdir()
+        (a/"lab-auth.md").write_text("# Referencia de prueba")
+        for name in names:
+            with patch("pathlib.Path.home",return_value=self.home):
+                out=adapter.search({"query":name,"kind":"manual","limit":1})
+            row=out["results"][0]
+            self.assertEqual(row["native_read_state"],"observed_only")
+            self.assertFalse(row["live_verified"])
+            self.assertFalse(row["authorization_granted"])
+            self.assertEqual(len(row["fallback_refs"]),0 if name=="otro-manual" else 3)
+            for ref in row["fallback_refs"]:
+                self.assertTrue((self.main/ref).is_file())
+        (refs/"09-rutas-y-fuentes.md").unlink()
+        (refs/"09-rutas-y-fuentes.md").symlink_to(self.path)
+        with patch("pathlib.Path.home",return_value=self.home):
+            out=adapter.search({"query":"consulta-educamos","kind":"manual","limit":1})
+        self.assertEqual(len(out["results"][0]["fallback_refs"]),2)
+
     def manual(self,root,name,desc,version):
         path=root/name/"SKILL.md"
         path.parent.mkdir(parents=True)

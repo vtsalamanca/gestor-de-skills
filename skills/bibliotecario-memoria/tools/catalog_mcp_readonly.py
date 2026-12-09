@@ -37,6 +37,12 @@ _CANONICAL_REF = re.compile(r"[a-z0-9_-]+/(?:SKILL\.md|references/[a-z0-9_-]+\.m
 
 def _project_row(row):
     out={k:row[k] for k in FIELDS if k in row}
+    if row.get("kind")=="manual" and row.get("source")=="observed_skill" and row.get("plugin")=="user":
+        out["native_read_state"]="observed_only"
+        refs=row.get("fallback_refs",[])
+        if isinstance(refs,list):
+            out["fallback_refs"]=list(dict.fromkeys(r for r in refs[:20] if isinstance(r,str)
+                       and len(r)<=200 and _CANONICAL_REF.fullmatch(r)))[:4]
     if row.get("kind")=="manual" and row.get("source")=="canonical_skill":
         for key in ("routing_refs","procedure_refs","caution_refs"):
             refs=row.get(key)

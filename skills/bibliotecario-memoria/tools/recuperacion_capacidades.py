@@ -533,6 +533,24 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
 
 _SKILL_URI=re.compile(r"skills://plugins/([a-z0-9_-]+)/([a-z0-9_-]+)")
 
+def personal_procedure_fallback(skill):
+    """Existing canonical references, never a copy or native read of a personal skill."""
+    from pathlib import Path
+    terms=set(skill.split("-"))
+    if terms & {"educamos", "educamosclm", "empleo", "infojobs"}:
+        refs=("control-laboratorio/SKILL.md",
+              "control-laboratorio/references/16-procedimientos-especializados.md",
+              "control-laboratorio/references/09-rutas-y-fuentes.md")
+    elif terms & {"autentificarse", "autenticarse", "autenticacion"}:
+        refs=("acceso_webs/SKILL.md",
+              "control-laboratorio/references/04-lab-auth.md",
+              "acceso_webs/references/lab-auth.md")
+    else:
+        refs=()
+    root=(Path.home()/"proyectos/gestor-de-skills/skills").resolve()
+    return [ref for ref in refs if (root/ref).is_file()
+            and (root/ref).resolve().is_relative_to(root)]
+
 def merge_client_skills(rows, path):
     """Merge a bounded observation of the client's advertised skills into the existing index.
     Metadata only: no execution, permission, installation or activation inferred.
@@ -574,6 +592,9 @@ def merge_client_skills(rows, path):
                  "description":desc[:300],"activation_description":desc,
                  "version":None,"ref":uri,"source":"observed_skill",
                  "skill_uri":uri,"plugin":plugin}
+            if plugin=="user":
+                row["native_read_state"]="observed_only"
+                row["fallback_refs"]=personal_procedure_fallback(skill)
             rows.append(row);added+=1
         row.update(client_observed=True,observed_at=date,observed_version=version)
     return {"status":"read","scope":data["scope"],"observed_at":date,
