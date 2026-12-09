@@ -17,7 +17,7 @@
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
 | `organizaciondeltrabajo` | 0.2.41 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.24 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `control-laboratorio` | 0.2.25 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.20 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.2 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `conectividad-local` | 0.1.2 | Transferencias y conexiones entre dispositivos (LocalSend, Taildrop, CDC) | `skills/conectividad-local/SKILL.md` | L0 + sondas LAN |
@@ -33,7 +33,7 @@
 Para instrucciones de varios asistentes: `organizaciondeltrabajo` → `references/personalizacion-maestra.md`. Separar generación, aplicación, carga y comportamiento; mantener configuraciones privadas fuera del repositorio.
 
 ## Conversaciones independientes
-Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-laboratorio` → [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md), más `acceso_webs` si procede. Apertura y respuesta visible acreditadas; extracción literal completa solo cuando se verifica.
+Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-laboratorio` → [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md), más `acceso_webs` si procede. Apertura, envío único, recuperación visual final y retorno acreditados el 09/12/2026; reutilizar pestañas dentro de una única ventana verificada. Transferencia literal completa solo cuando se verifica por CDC u otro canal autorizado; no confundir comunicación completa con encargo resuelto.
 
 ## Enrutamiento obligatorio por intención (mínimos observables)
 | Consulta de usuario | Skill principal | Añadir / procedimiento |

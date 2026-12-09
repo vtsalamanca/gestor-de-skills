@@ -95,6 +95,21 @@ class ControlLaboratorioTests(unittest.TestCase):
         self.assertIn("ticket", self.refs["02-control-debian.md"])
         self.assertIn("readback", self.refs["03-bibliotecario.md"])
 
+    def test_conversation_recovery_is_a_completion_requirement(self):
+        doc = self.refs["22-conversaciones-chatgpt.md"]
+        for requirement in ("única ventana normal Firefox", "pestañas propias",
+                            "envío", "capturas solapadas", "content_items",
+                            "ancho_real/ancho_preview", "sin botón de detener generación",
+                            "enviado_pendiente_respuesta", "retorno al chat de origen",
+                            "resultado del encargo", "no garantiza una copia literal",
+                            "nunca fragmentar para eludir"):
+            self.assertIn(requirement, doc)
+        self.assertIn("exchange_id", self.refs["07-agentes-y-cdc.md"])
+        self.assertIn("hash de respuesta", self.refs["07-agentes-y-cdc.md"])
+        self.assertNotRegex(doc, r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")
+        self.assertNotRegex(doc, r"chatgpt\.com/c/[^\s]+")
+        self.assertIn("0.2.25", self.refs["20-indice-operativo.md"])
+
     def test_inventory_reference_and_generator(self):
         guide = self.refs["17-inventario-operativo.md"]
         self.assertIn("inventario-mcp.json", guide)

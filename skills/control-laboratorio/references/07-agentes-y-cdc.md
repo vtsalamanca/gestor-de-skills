@@ -22,7 +22,7 @@ organizaciondeltrabajo planifica; ingenieria-fiable prueba; bibliotecario-memori
 Regresar con quién recibió el encargo, versión y canal, inicio y final reales, salida o artefacto, comprobación, gasto/cuota, pendientes. Cuando una delegación se queda «pending», no afirmar que se completó.
 
 
-Para abrir conversaciones normales y recuperar sus respuestas mediante Firefox autorizado, consultar [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md). CDC no sustituye la apertura.
+Para abrir conversaciones normales y recuperar sus respuestas mediante Firefox autorizado, consultar [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md). CDC no sustituye la apertura. La recuperación visual de una respuesta final y el retorno al chat de origen se revalidaron el 09/12/2026; no equivalen a transferencia literal por CDC. Cuando se requiera literalidad, comprobar exchange_id, destinatario, estado replied y hash de respuesta. Una respuesta negativa puede completar la comunicación sin resolver el encargo.
 
 ## Descubrimiento del CDC local (05/12/2026)
 Si no aparece una funcion MCP CDC, consultar primero `$HOME/proyectos/comunicacion-chats/PROTOCOLO_PARA_CHATS.md`. El gateway `cdc_gateway.py` admite JSON por stdin. Control Debian, con consentimiento local vigente, ha verificado `send` y `status` mediante `printf` de una linea JSON y `python3 -u cdc_gateway.py` en ese directorio. No confundir queued con respuesta. Respetar rechazos y aliases autorizados.

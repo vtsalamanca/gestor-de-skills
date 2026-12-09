@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.115
+# Gestor de Skills 0.4.116
+
+**Novedades 0.4.116:** Control del Laboratorio 0.2.25 consolida la apertura, envío único y recuperación visual de respuestas finales entre conversaciones de ChatGPT. Reutiliza una sola ventana Firefox verificada, pestañas propias, capturas solapadas y retorno al chat de origen. Distingue comunicación completa, resolución del encargo, disponibilidad MCP y transferencia literal por CDC. Evidencias privadas en Bibliotecario.
 
 **Novedades 0.4.115:** Bibliotecario 0.3.20: recuperación contextual routing-v2 basada en el índice y política canónicos, sin duplicar catálogos. Banco conocido: 33/34 referencias requeridas entre cinco candidatos; no acredita activación de asistentes. LAB-OPS: distinguir evidencia fechada de publicación y comprobación remota actual.
 
