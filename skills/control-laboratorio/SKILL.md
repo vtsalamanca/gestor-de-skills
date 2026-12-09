@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
-description: Coordina el laboratorio mediante Control Debian, diagnóstico MCP, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos y respuestas entre conversaciones, recuperación verificada.
-version: 0.2.22
+description: Coordina el laboratorio con Control Debian, diagnóstico MCP y salud de conexión del host, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos/respuestas, recuperación verificada.
+version: 0.2.23
 ---
 
 # Control del laboratorio — entrada principal

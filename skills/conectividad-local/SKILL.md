@@ -1,14 +1,14 @@
 ---
 name: conectividad-local
-description: Conecta dispositivos autorizados del laboratorio, selecciona LocalSend, Tailscale, Taildrop, CDC y otros canales; verifica entregas, diagnostica fallos de red y recupera procedimientos sin copiar secretos ni eludir permisos.
-version: 0.1.1
+description: Conecta dispositivos autorizados del laboratorio, selecciona LocalSend (Local Send), Tailscale, Taildrop, CDC y otros canales; verifica entregas, diagnostica fallos de red y recupera procedimientos sin copiar secretos ni eludir permisos.
+version: 0.1.2
 ---
 # Conectividad local — LAB-CONNECT
 
-**Resumen:** elegir el canal adecuado, identificar los extremos autorizados, comprobar disponibilidad, transferir y verificar la recepción. No confundir red, transporte, ejecución ni autorización.
+**Resumen:** LocalSend para enviar y recibir archivos, texto o fotos entre equipos y móvil por red local; diagnosticar «esperando respuesta» y recepción automática por favoritos autorizados. Elegir entre LocalSend, Tailscale, Taildrop y CDC; verificar identidad y recepción. No confundir red, transporte, ejecución ni autorización.
 
 ## Cuándo utilizar
-Al enviar o recuperar archivos entre ordenador, teléfono y máquina virtual; diagnosticar LocalSend, Tailscale, Taildrop o conexiones entre agentes; configurar recepción de un dispositivo conocido. Para actuar en Debian leer también control-laboratorio. Para recuperar un incidente leer bibliotecario-memoria; para cambios de software ingenieria-fiable. No cargar esta skill para una definición conceptual sin operación.
+Al enviar o recuperar archivos entre ordenador, teléfono y máquina virtual; diagnosticar LocalSend, Tailscale, Taildrop o conexiones entre agentes; configurar recepción de un dispositivo conocido. Activar también si se pide «mandar un fichero al móvil», «Local Send», «esperando respuesta» o recibir automáticamente desde un favorito. Para LocalSend abrir primero [el procedimiento específico](references/localsend.md) y contrastar el programa LAB-CONNECT en el catálogo local; no presupone una operación MCP de LocalSend ni autoriza a cambiar ajustes o reenviar. Para actuar en Debian leer también control-laboratorio. Para recuperar un incidente leer bibliotecario-memoria; para cambios de software ingenieria-fiable. No cargar esta skill para una definición conceptual sin operación.
 
 ## Flujo mínimo
 1. Consultar inventario local y autorización concreta; no descubrir o controlar equipos ajenos. El programa instalado se encuentra en el proyecto local LAB-CONNECT; localizarlo mediante el inventario o Bibliotecario, no asumir una ruta privada en otros equipos.

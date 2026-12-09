@@ -66,6 +66,28 @@ class RecoveryTests(unittest.TestCase):
     def test_no_single_term_match_for_multi_concept(self):
         self.assertEqual(retrieve("escritura Unicode astronomia",[snap("a",record(1,"verified_result","Unicode"))],{"a"})["result_refs"],[])
 
+class CanonicalRoutingRegression(unittest.TestCase):
+    """Real canonical manual metadata, independent of the private tool inventory."""
+
+    def test_existing_manuals_for_known_operations(self):
+        from recuperacion_capacidades import catalog_rows, discover_catalog
+        rows, _ = catalog_rows(ROOT / "skills", None)
+        cases = [
+            ("LocalSend enviar archivo", "conectividad-local"),
+            ("salud conexion host", "control-laboratorio"),
+            ("transferir archivos entre dispositivos", "conectividad-local"),
+            ("recepción automática LocalSend", "conectividad-local"),
+            ("acceso InfoJobs", "acceso_webs"),
+            ("comprar cable Amazon", "buscar-comparar-productos"),
+            ("recuperar expediente pendiente", "bibliotecario-memoria"),
+        ]
+        for query, skill in cases:
+            with self.subTest(query=query):
+                r = discover_catalog(query, rows, "manual", limit=3)
+                self.assertIn(skill, [x["id"] for x in r["results"]])
+                self.assertFalse(r["authorization_granted"])
+        self.assertEqual(discover_catalog("xyzzyflorb", rows, "manual")["results"], [])
+
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.rows=[
@@ -80,6 +102,33 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(f("leer fichero",self.rows,"tool",group="files")["results"][0]["id"],"read_file")
         self.assertEqual(f("xyzzyflorb",self.rows)["results"],[])
         self.assertEqual(f("leer fichero",self.rows,"manual")["results"],[])
+    def test_structured_catalog_and_explicit_manual_link(self):
+        import tempfile
+        from recuperacion_capacidades import catalog_rows, discover_catalog
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            skill=root/"skills"/"conectividad-local"
+            skill.mkdir(parents=True)
+            (skill/"SKILL.md").write_text(
+                "---\nname: conectividad-local\ndescription: LocalSend enviar archivo\n"
+                "version: 0.1.2\n---\n# Conectividad\n\n**Resumen:** elegir canal.\n",
+                encoding="utf-8")
+            tool=root/"catalog.md"
+            tool.write_text("- LAB-CONNECT | lab_connect.py; conectividad-local 0.1.2 | Canal autorizado\n"
+                            "- Esto es una nota sin estructura\n",encoding="utf-8")
+            rows,_=catalog_rows(root/"skills",None,(tool,))
+            rows.append(dict(kind="tool",id="read_file",title="read_file",
+                             description="read file",source="mcp_inventory"))
+            self.assertEqual(len(rows),3)
+            self.assertEqual(discover_catalog("LocalSend",rows,"manual")["results"][0]["id"],
+                             "conectividad-local")
+            hit=discover_catalog("LocalSend enviar archivo",rows,"tool")["results"][0]
+            self.assertEqual(hit["title"],"LAB-CONNECT")
+            self.assertEqual(hit["related_manual_refs"],["conectividad-local/SKILL.md"])
+            self.assertFalse(hit["authorization_granted"])
+            self.assertFalse(hit["live_verified"])
+            self.assertEqual(discover_catalog("LocalSend",rows,"tool",source="mcp_inventory")["results"],[])
+
     def test_scope_and_no_execution(self):
         from recuperacion_capacidades import discover_catalog as f
         r=f("write_file",self.rows,"tool",1)

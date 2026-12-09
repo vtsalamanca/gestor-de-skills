@@ -15,6 +15,7 @@ import stat
 
 MAPPING={
  "recuperacion_capacidades.py":"recuperacion_capacidades.py",
+ "catalog_mcp_readonly.py":"catalog_mcp_readonly.py",
  "busqueda_fts5.py":"busqueda.py",
  "knowledge_status.py":"knowledge_status.py",
  "vinculos_contexto.py":"vinculos_contexto.py",

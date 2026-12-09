@@ -227,6 +227,8 @@ def catalog(root,offset=0,limit=5):
         rows.append({"id":meta["name"],"title":(title.group(1) if title else meta["name"])[:80],
                      "subtitle":subtitle.group(1)[:120] if subtitle else None,
                      "summary":desc[:300],"summary_truncated":len(desc)>300,
+                     "description":meta["description"][:1000],
+                     "description_truncated":len(meta["description"])>1000,
                      "version":meta.get("version"),"manual":str(p.relative_to(root)),"installed_verified":False})
     end=offset+len(rows)
     return {"items":rows,"total":len(files),"next_offset":end if end<len(files) and rows else None}

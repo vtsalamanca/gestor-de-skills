@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.18
+version: 0.3.19
 ---
 # Bibliotecario — memoria y documentación
 
@@ -89,3 +89,5 @@ Para continuidad del MCP, Gestor de Skills o CDC, leer [procedimiento de continu
 Los manuales son las habilidades versionadas; las herramientas son operaciones MCP y utilidades reales. El Bibliotecario consulta sus índices originales y relaciona candidatos con fuentes, sin duplicar documentos, crear otro almacén o inferir permisos. Gestor de Skills mantiene los manuales; el ejecutor verifica disponibilidad y contrato vivo.
 
 Consulta optativa de solo lectura por la interfaz local existente: `{"action":"catalog_search","query":"salud conexion host","kind":"all","limit":5}`. `kind`: manual, tool o all (resultados separados). `source`: canonical_skill, mcp_inventory o local_catalog; `group` filtra herramientas. Lee las fichas y sus referencias, no el corpus completo. Comprueba `coverage`, fuente, versión, captura y contrato. Un índice ausente no demuestra ausencia de capacidad. No ejecuta acciones, no concede autorización y no acredita que el cliente tenga las herramientas. Si no está disponible, usar índices y descubrimiento nativos. No hacer obligatoria la búsqueda: evaluación de consultas nuevas aún insuficiente. No sustituir find/brief ni las dependencias obligatorias.
+
+La recuperación de candidatos usa descripción de activación, título, resumen y subtítulo canónicos sin indexar el cuerpo completo. Lee las fichas tabulares y las entradas estructuradas de los catálogos originales; `kind:all` permite relacionar una herramienta local con manuales citados explícitamente en su ficha (`related_manual_refs`). La cobertura de conceptos de la consulta reduce coincidencias genéricas; sigue siendo recuperación léxica asistida, no una prueba semántica general ni una orden de ejecución. Ejemplo: «LocalSend enviar archivo» debe recuperar conectividad-local y LAB-CONNECT; «salud conexion host» debe recuperar control-laboratorio y la herramienta tipada de salud. Verificar el contrato vivo, permisos y evidencia antes de operar. El adaptador candidato `tools/catalog_mcp_readonly.py` ofrece un contrato tipado y saneado; su existencia o tests no acreditan que `debian_bibliotecario_catalog_search` esté instalado o expuesto al cliente. Mantener la interfaz local autorizada hasta verificar una integración aprobada.

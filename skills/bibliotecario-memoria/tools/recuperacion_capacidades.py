@@ -93,8 +93,8 @@ CATALOG_LEX={'abiertos': 'open list',
  'aislada': 'sandbox',
  'alto': 'height geometry',
  'ancho': 'width geometry',
- 'archivo': 'file',
- 'archivos': 'files file',
+ 'archivo': 'archivos fichero ficheros file files',
+ 'archivos': 'archivo fichero ficheros file files',
  'arrancar': 'start',
  'aspiradora': 'vacuum',
  'bateria': 'battery',
@@ -117,6 +117,9 @@ CATALOG_LEX={'abiertos': 'open list',
  'dimensiones': 'geometry',
  'editar': 'edit',
  'encendido': 'uptime running',
+ 'enviar': 'envio mandar transferir send upload',
+ 'envio': 'enviar mandar transferir send upload',
+ 'mandar': 'enviar envio transferir send',
  'escribir': 'write',
  'escritorio': 'desktop',
  'espacio': 'workspace',
@@ -194,7 +197,8 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
         while offset is not None:
             page=catalog(skill_root,offset,20)
             rows.extend({"kind":"manual","id":r["id"],"title":r["title"],
-              "description":r["summary"],"version":r["version"],
+              "description":r["summary"],"activation_description":r.get("description",""),
+              "subtitle":r.get("subtitle"),"version":r["version"],
               "ref":r["manual"],"source":"canonical_skill"}
               for r in page["items"])
             offset=page["next_offset"]
@@ -218,8 +222,13 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
         raw=path.read_bytes()
         meta[path.name+"_sha256"]=hashlib.sha256(raw).hexdigest()
         for n,line in enumerate(raw.decode("utf-8").splitlines(),1):
-            if not line.startswith("| "):continue
-            cells=[s.strip() for s in line.strip("|").split("|")]
+            if line.startswith("| "):
+                cells=[s.strip() for s in line.strip("|").split("|")]
+            elif re.match(r"^[-*] [^|]+\s+\|\s+[^|]+\s+\|\s+[^|]+$",line):
+                # Structured maintenance entries in the original Markdown catalog.
+                cells=[s.strip() for s in line[2:].split("|")]
+            else:
+                continue
             if len(cells)<2 or cells[0] in ("Herramienta","Programa") or set(cells[0])<={"-",":"," "}:continue
             title=re.sub(r"\[([^]]+)\]\([^)]*\)",r"\1",cells[0]).strip("* ")
             if not title:continue
@@ -238,26 +247,44 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     if source not in (None,"canonical_skill","mcp_inventory","local_catalog"):raise ValueError("invalid_source")
     q=catalog_tokens(query)
     if len(query)>500 or not q:raise ValueError("invalid_query")
-    expanded=q|{w for x in q for w in CATALOG_LEX.get(x,"").split()}
+    query_concepts=[{x}|set(CATALOG_LEX.get(x,"").split()) for x in sorted(q)]
+    expanded=set().union(*query_concepts)
+    def searchable(r):
+        return " ".join((r["description"],r.get("activation_description") or "",
+                         r.get("subtitle") or ""))
+    manuals={r["id"]:r for r in rows if r["kind"]=="manual"
+             and r.get("source")=="canonical_skill"}
     docs=[]
     for r in rows:
         if kind!="all" and r["kind"]!=kind:continue
         if group is not None and r.get("group")!=group:continue
         if source is not None and r.get("source")!=source:continue
-        a=catalog_tokens(r["title"]+" "+r["id"]);b=catalog_tokens(r["description"])
-        docs.append((r,a,b))
-    df=Counter(w for r,a,b in docs for w in a|b)
+        a=catalog_tokens(r["title"]+" "+r["id"])
+        b=catalog_tokens(searchable(r))
+        c=set()
+        if r.get("source")=="local_catalog":
+            # Use explicit existing references only; no guessed tool-to-skill mapping.
+            linked=[m for name,m in manuals.items() if
+                    re.search(r"(?<![\w-])"+re.escape(name)+r"(?![\w-])",r["description"],re.I)]
+            if linked:
+                c=set().union(*(catalog_tokens(searchable(m)+" "+m["id"]) for m in linked))
+                r={**r,"related_manual_refs":[m["ref"] for m in linked]}
+        docs.append((r,a,b,c))
+    df=Counter(w for r,a,b,c in docs for w in a|b|c)
     hits=[]
-    for r,a,b in docs:
+    for r,a,b,c in docs:
         score=sum(math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*
-          (3 if w in a else 1)
-          for w in expanded&(a|b))
+          (3 if w in a else 1 if w in b else .65)
+          for w in expanded&(a|b|c))
+        # Prefer coverage of distinct query terms over many aliases of a generic word.
+        covered=sum(bool(group_words&(a|b|c)) for group_words in query_concepts)
+        score*= (covered/len(query_concepts))**1.5
         if query.strip()==r["id"]:score+=1000
         if score>0:hits.append((score,r))
     hits.sort(key=lambda x:(-x[0],x[1]["id"]))
     out=[]
     for score,r in hits[:limit]:
-        item={k:v for k,v in r.items() if k!="description"}
+        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle")}
         item.update(score=round(score,3),summary=r["description"][:220],
             live_verified=False,authorization_granted=False)
         out.append(item)
