@@ -1,6 +1,6 @@
 # Índice operativo del Gestor de Skills (punto de entrada ligero)
 
-**Revisión:** 2026-12-01 · **fuente:** repo canónico `vtsalamanca/gestor-de-skills`, rama publicada. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
+**Revisión:** 2026-12-09 · **fuente:** checkout canónico local `vtsalamanca/gestor-de-skills`; comprobar release publicada por separado. **Evidencia:** L0 documentos y tests en Debian; NO demuestra activación espontánea en nuevos chats ni ejecución autenticada E2E.
 
 **Subtítulo:** catálogo breve de capacidades vigentes.
 
@@ -14,11 +14,11 @@
 5. Ejecutar, verificar efectos y registrar nueva lección con versión, evidencia y `supersedes` explícito. Sin coste extra ni traslado de trabajo al usuario.
 
 ## Tabla canónica de enrutamiento
-| Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
+| Skill | Versión fuente local | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
 | `organizaciondeltrabajo` | 0.2.41 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.29 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
-| `bibliotecario-memoria` | 0.3.23 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
+| `control-laboratorio` | 0.2.31 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `bibliotecario-memoria` | 0.3.24 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.3 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `conectividad-local` | 0.1.4 | Transferencias y conexiones entre dispositivos (LocalSend, Taildrop, Tailscale) | `skills/conectividad-local/SKILL.md` | L0 + sondas LAN |
 | `acceso_webs` | 0.5.19 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
@@ -39,13 +39,19 @@ Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-
 | Consulta de usuario | Skill principal | Añadir / procedimiento |
 |---|---|---|
 | recupera respuesta de otra conversacion ChatGPT | `control-laboratorio` | `bibliotecario-memoria` para recuperación de procedimiento; `acceso_webs` si procede; CDC literal en 07-agentes-y-cdc.md |
-| envia encargo a otro chat por CDC | `control-laboratorio` | 07-agentes-y-cdc.md; no activar conectividad-local salvo transferencia entre dispositivos |
+| abre otro chat | `control-laboratorio` | `comunicacion-chats` si hay delegación; 22-conversaciones-chatgpt.md |
+| abrir otra conversacion ChatGPT y recuperar respuesta | `control-laboratorio` | `comunicacion-chats` para transferencia literal; 22-conversaciones-chatgpt.md |
+| enviar encargo a otro chat | `comunicacion-chats` | `control-laboratorio` para activación gráfica; 07-agentes-y-cdc.md |
+| envia encargo a otro chat por CDC | `comunicacion-chats` | `control-laboratorio`; 07-agentes-y-cdc.md; no activar conectividad-local salvo transferencia entre dispositivos |
+| recuperar respuesta de otro chat por CDC | `comunicacion-chats` | `control-laboratorio` para la activación; follow y comprobación literal |
+| coordinar varios buzones CDC | `cdc-laboratorio/coordinador-cdc` | `comunicacion-chats`; verificar contratos y alias |
 | envia archivo por LocalSend | `conectividad-local` | `control-laboratorio` si opera Debian; verificar receptor |
 | actualiza el complemento | `control-laboratorio` | `ingenieria-fiable` → `actualizar-skills.md` vigente |
 | publica el plugin sin ZIP manual | `ingenieria-fiable` | `publicacion-autonoma-complemento.md` |
 | repara BrowserLearn | `acceso_webs` | `control-laboratorio` + `ingenieria-fiable` y referencia BrowserLearn |
 | comprueba emparejamiento BrowserLearn | `acceso_webs` | `control-laboratorio` obligatorio; ingeniería si hay reparación de código |
 | entra en InfoJobs | `acceso_webs` | `control-laboratorio` + LAB-AUTH |
+| InfoJobs | `user/busqueda-de-empleo-personal` | `control-laboratorio` |
 | consulta Educamos | `control-laboratorio` | LAB-AUTH y automatizaciones |
 | busca oferta en Amazon | `buscar-comparar-productos` | comprobación de vendedor y precio real |
 | busca ofertas o histórico de precios | `buscar-comparar-productos` | fichas y fuente histórica; organización si no trivial |

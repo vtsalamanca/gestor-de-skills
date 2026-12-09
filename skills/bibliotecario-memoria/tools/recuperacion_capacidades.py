@@ -108,6 +108,7 @@ CATALOG_LEX={'abiertos': 'open list',
  'contenido': 'content read',
  'crear': 'create',
  'detener': 'stop',
+ 'despliega': 'deploy deployment deployments',
  'diagnostico': 'diagnostic doctor',
  'dimensiones': 'geometry',
  'editar': 'edit',
@@ -210,6 +211,12 @@ MANUAL_FORMS=(
     ("riesgo","riesgos"),
     ("procedimiento","procedimientos"),
     ("conversacion","conversaciones"),
+    ("abre","abrir","apertura"),
+    ("chat","chats"),
+    ("otro","otra","otros","otras"),
+    ("coordina","coordinar","coordinacion"),
+    ("buzon","buzones"),
+    ("despliega","desplegar","despliegue"),
     ("respuesta","respuestas"),
     ("criterio","criterios"),
     ("expediente","expedientes"),
@@ -242,11 +249,11 @@ def add_route_examples(root,rows):
         if not in_section or not line.startswith("| "):continue
         cells=[c.strip() for c in line.strip("|").split("|")]
         if len(cells)!=3:continue
-        primary=re.fullmatch(r"\x60([a-z0-9_-]+)\x60",cells[1])
+        primary=re.fullmatch(r"\x60([a-z0-9_-]+(?:/[a-z0-9_-]+)?)\x60",cells[1])
         if primary is None or primary[1] not in by_id:continue
         ids=[primary[1]]
         # Conditional references are suggestions only, never automatic obligations.
-        ids.extend(n for n in re.findall(r"\x60([a-z0-9_-]+)\x60",cells[2]) if n in by_id and n not in ids)
+        ids.extend(n for n in re.findall(r"\x60([a-z0-9_-]+(?:/[a-z0-9_-]+)?)\x60",cells[2]) if n in by_id and n not in ids)
         for i,n in enumerate(ids):
             by_id[n].setdefault("routing_examples",[]).append(
                 {"example":cells[0],"role":"primary" if i==0 else "related",
@@ -491,9 +498,10 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
             for e in r.get("routing_examples",[]):
                 terms=manual_tokens(e["example"])
                 common=terms&q
-                if len(common)>=2 and len(common)/len(terms)>=.60:
+                if terms==q or (len(common)>=2 and len(common)/len(terms)>=.60):
                     weight=1.0 if e["role"]=="primary" else .70
-                    matched.append((weight*len(common)/len(terms)*5,e["ref"]))
+                    exact_primary=e["role"]=="primary" and terms==q
+                    matched.append((weight*len(common)/len(terms)*(15 if exact_primary else 5),e["ref"]))
             if matched:
                 score+=max(x[0] for x in matched)
                 r={**r,"routing_refs":sorted({x[1] for x in matched})}
@@ -501,7 +509,10 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
                 score+=6
                 r={**r,"routing_refs":sorted(set(r.get("routing_refs",[]))|{context_refs[r["id"]]}),
                    "context_suggestion":True}
-        if query.strip()==r["id"]:score+=1000
+        exact=query.strip().casefold()
+        if exact==r["id"].casefold() or exact==str(r.get("skill_uri","")).casefold():score+=1000
+        elif r.get("source")=="observed_skill" and exact==r["id"].rsplit("/",1)[-1].casefold():score+=900
+        elif exact=="cdc" and r.get("skill_uri")=="skills://plugins/cdc-laboratorio/comunicacion-chats":score+=1000
         if score>0:hits.append((score,r))
     hits.sort(key=lambda x:(-x[0],x[1]["id"]))
     out=[]
@@ -520,6 +531,57 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
         "routing_hint":"conceptual_only" if conceptual else "candidate_reference",
         "limitation":"Candidate references only; contextual suggestions are not verified activation, contract or permission."}
 
+_SKILL_URI=re.compile(r"skills://plugins/([a-z0-9_-]+)/([a-z0-9_-]+)")
+
+def merge_client_skills(rows, path):
+    """Merge a bounded observation of the client's advertised skills into the existing index.
+    Metadata only: no execution, permission, installation or activation inferred.
+    Preserve local versions independently of observed versions and namespace external IDs.
+    """
+    import hashlib
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>1000000:
+        raise ValueError("invalid_client_skill_snapshot")
+    raw=path.read_bytes()
+    data=json.loads(raw)
+    if type(data) is not dict or set(data)!={"scope","observed_at","skills"} or data["scope"]!="single_client_observation":
+        raise ValueError("invalid_snapshot_scope")
+    date=data["observed_at"]
+    skills=data["skills"]
+    if type(date) is not str or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",date):
+        raise ValueError("invalid_observation_date")
+    if type(skills) is not list or not 1<=len(skills)<=1000:
+        raise ValueError("invalid_snapshot_size")
+    seen=set(); validated=[]
+    for item in skills:
+        if type(item) is not dict or not {"uri","description"}<=set(item) or set(item)-{"uri","description","version"}:
+            raise ValueError("invalid_skill_entry")
+        uri=item["uri"]; desc=item["description"]; version=item.get("version")
+        m=_SKILL_URI.fullmatch(uri) if isinstance(uri,str) and len(uri)<=240 else None
+        if not m and isinstance(uri,str) and len(uri)<=240:
+            m=re.fullmatch(r"skill://(user)/[a-f0-9]{32}/([a-z0-9_-]+)/SKILL[.]md",uri)
+        if not m or uri in seen or not isinstance(desc,str) or not 1<=len(desc)<=4000 or any(ord(x)<32 and x not in "\\n\\t" for x in desc):
+            raise ValueError("invalid_or_duplicate_skill")
+        if version is not None and (not isinstance(version,str) or not re.fullmatch(r"[0-9A-Za-z.+_-]{1,60}",version)):
+            raise ValueError("invalid_observed_version")
+        seen.add(uri); validated.append((uri,m[1],m[2],desc,version))
+    local={r["skill_uri"]:r for r in rows if r.get("skill_uri")}
+    added=matched=0
+    for uri,plugin,skill,desc,version in validated:
+        if uri in local:
+            row=local[uri]; matched+=1
+        else:
+            row={"kind":"manual","id":plugin+"/"+skill,"title":skill,
+                 "description":desc[:300],"activation_description":desc,
+                 "version":None,"ref":uri,"source":"observed_skill",
+                 "skill_uri":uri,"plugin":plugin}
+            rows.append(row);added+=1
+        row.update(client_observed=True,observed_at=date,observed_version=version)
+    return {"status":"read","scope":data["scope"],"observed_at":date,
+            "observed_count":len(seen),"plugin_count":len({x[1] for x in validated}),
+            "matched_local":matched,"entries":added,
+            "sha256":hashlib.sha256(raw).hexdigest(),
+            "live_verified":False,"authorization_granted":False}
+
 def catalog_query(query,kind="all",limit=5,group=None,source=None):
     from pathlib import Path
     home=Path.home()
@@ -531,6 +593,9 @@ def catalog_query(query,kind="all",limit=5,group=None,source=None):
     sources=[]
     if kind in ("manual","all") and source in (None,"canonical_skill"):
         sources.append(("canonical_skill",home/"proyectos/gestor-de-skills/skills",None,()))
+        cdc_root=home/"proyectos/comunicacion-chats/skills"
+        if cdc_root.is_dir():
+            sources.append(("cdc_local_skill",cdc_root,None,()))
     if kind in ("tool","all") and source in (None,"mcp_inventory"):
         sources.append(("mcp_inventory",None,util/"control-laboratorio/inventario-mcp.json",()))
     if kind in ("tool","all") and source in (None,"local_catalog"):
@@ -543,14 +608,40 @@ def catalog_query(query,kind="all",limit=5,group=None,source=None):
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as err:
             coverage[name]={"status":"unavailable","error":type(err).__name__}
         else:
+            if name in ("canonical_skill","cdc_local_skill"):
+                plugin="gestor-de-skills" if name=="canonical_skill" else "cdc-laboratorio"
+                if name=="cdc_local_skill":
+                    # The coordinator local copy is not part of the tracked canonical source.
+                    # Its advertised client metadata is still discoverable below.
+                    entries=[r for r in entries if r["id"]=="comunicacion-chats"]
+                for r in entries:
+                    r.update(plugin=plugin,skill_uri="skills://plugins/"+plugin+"/"+r["id"])
+                    if r["id"]=="comunicacion-chats" and plugin=="cdc-laboratorio":
+                        r["related_manual_refs"]=["control-laboratorio/references/22-conversaciones-chatgpt.md",
+                                                  "control-laboratorio/references/07-agentes-y-cdc.md"]
             rows.extend(entries);meta.update(details)
             coverage[name]={"status":"read","entries":len(entries)}
+    client_catalog={"status":"not_configured","scope":"single_client_observation","live_verified":False}
+    if kind in ("manual","all") and source is None:
+        observation=home/"bibliotecario-piloto/skills_cliente_observadas.json"
+        if observation.exists() or observation.is_symlink():
+            try:
+                client_catalog=merge_client_skills(rows,observation)
+            except (OSError,ValueError,TypeError,KeyError) as err:
+                client_catalog={"status":"unavailable","error":type(err).__name__,"live_verified":False}
+            coverage["client_skill_snapshot"]=client_catalog
+    if kind in ("manual","all") and source in (None,"canonical_skill"):
+        # Resolve cross-plugin routing references only after all selected sources are merged.
+        for row in rows:
+            row.pop("routing_examples",None)
+        add_route_examples(home/"proyectos/gestor-de-skills/skills",rows)
     if kind=="all":
         result={"manuals":discover_catalog(query,rows,"manual",limit,None,source),
             "tools":discover_catalog(query,rows,"tool",limit,group,source),
             "authorization_granted":False,"execution":"disabled"}
     else:result=discover_catalog(query,rows,kind,limit,group,source)
     result["sources"]=meta
+    result["client_catalog"]=client_catalog
     result["coverage"]=coverage
     result["complete_selected_sources"]=all(v["status"]=="read" for v in coverage.values())
     result["counts"]={k:sum(r["kind"]==k for r in rows) for k in ("manual","tool")}

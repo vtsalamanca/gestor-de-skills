@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
-description: Coordina el laboratorio con Control Debian, diagnóstico MCP y salud de conexión del host, automatizaciones y recuperación de procedimientos (EducamosCLM, InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos/respuestas, recuperación verificada.
-version: 0.2.29
+description: Coordina el laboratorio con Control Debian, diagnóstico MCP y salud de conexión del host, automatizaciones y recuperación de procedimientos (Educamos (EducamosCLM), InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos/respuestas, recuperación verificada.
+version: 0.2.31
 ---
 
 # Control del laboratorio — entrada principal
@@ -24,6 +24,7 @@ En recuperación de EducamosCLM o InfoJobs abrir [bibliotecario-memoria](../bibl
 Para LocalSend, Tailscale, Taildrop, transferencias con Android y diagnostico de canales, leer [conectividad-local](../conectividad-local/SKILL.md). LAB-CONNECT no sustituye permisos ni CDC.
 
 ## Conversaciones ChatGPT
+CDC: localizar comunicacion-chats o coordinador-cdc según el número de buzones.
 CDC: consultar [07-agentes-y-cdc.md](references/07-agentes-y-cdc.md) y el protocolo local antes de declarar que falta una herramienta específica.
 [Abrir chat, enviar consultas y recuperar respuestas de conversaciones ChatGPT](references/22-conversaciones-chatgpt.md). Verificar cada efecto.
 
@@ -65,7 +66,7 @@ Consultar [capacidades y enrutamiento detallado](references/15-herramientas-y-ca
 - Incidencias y permisos [10](references/10-incidencias-y-seguridad.md); Doctor, Supervisor y reconciliación [18](references/18-fiabilidad-y-recuperacion.md); agentes y gasto [19](references/19-controles-agentes.md).
 
 ## Relación con las diez skills originales
-No sustituirlas ni copiar sus manuales: **organizaciondeltrabajo** coordina fases y presupuesto; **ingenieria-fiable** especifica pruebas, diagnósticos y regresiones; **acceso_webs** gestiona modalidades de navegación y autenticación; **bibliotecario-memoria** impone recuperación y registro; **buscar-comparar-productos** resuelve compras sin construir históricos propios; **descubrir-skills**, **auditar-skills**, **crear-skills**, **integrar-skills** e **inventariar-skills** gestionan el ciclo de vida de capacidades. Esta habilidad actúa como **enrutador y manual de integración**, no como una undécima versión de las otras.
+Especialistas: organizaciondeltrabajo, ingenieria-fiable, acceso_webs, bibliotecario-memoria, buscar-comparar-productos, descubrir-skills, auditar-skills, crear-skills, integrar-skills e inventariar-skills.
 
 Aplicar primero [01-arquitectura.md](references/01-arquitectura.md) y [09-rutas-y-fuentes.md](references/09-rutas-y-fuentes.md) para localizar el componente y su documento real. Aplicar [11-pruebas-y-aceptacion.md](references/11-pruebas-y-aceptacion.md) a toda modificación sustancial.
 Para el **inventario individual MCP**, leer [17-inventario-operativo.md](references/17-inventario-operativo.md), comprobar la captura local y contrastarla con el catálogo efectivo de este chat. Para analizar eficiencia y posibles redundancias, usar `tools/eficiencia_mcp.py` sobre el inventario observado, sin atribuir a su proxy textual un coste real de tokens y sin desconectar herramientas automáticamente. La visibilidad de una función NO es una prueba de operación. Consultar también [15-herramientas-y-capacidades.md](references/15-herramientas-y-capacidades.md) para seleccionar funciones del conector y [16-procedimientos-especializados.md](references/16-procedimientos-especializados.md) para operaciones de impresión, multimedia, Windows, navegación y periféricos. Consultar además [13-lecciones-reutilizables.md](references/13-lecciones-reutilizables.md) para incidentes históricos y [14-guia-rapida.md](references/14-guia-rapida.md) como checklist de entrada y cierre.
@@ -85,3 +86,5 @@ Para el **inventario individual MCP**, leer [17-inventario-operativo.md](referen
 Consultar [mantenimiento del reloj](references/06-escritorio-y-mantenimiento.md#reloj-fiable-y-administración-autorizada). El Doctor verifica NTP; antes de tareas sensibles comprobar hora y autorización. Si se requiere privilegio del sistema, el titular usa su sesión propia; no convertir la autorización de comandos no privilegiados en acceso root.
 
 **Gestión de ventanas X11:** [WMCTRL](references/wmctrl-x11.md).
+
+[Educamos, EducamosCLM e InfoJobs](references/16-procedimientos-especializados.md).

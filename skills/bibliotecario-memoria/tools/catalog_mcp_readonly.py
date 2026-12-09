@@ -11,7 +11,7 @@ KINDS = ("all", "manual", "tool")
 SOURCES = ("canonical_skill", "mcp_inventory", "local_catalog")
 FIELDS = ("kind", "id", "title", "ref", "source", "version", "group", "score",
           "related_manual_refs", "manual_ref", "captured_at", "contract_sha256",
-          "read_only_hint")
+          "read_only_hint", "skill_uri", "plugin", "client_observed", "observed_at", "observed_version")
 MAX_RESPONSE = 16000
 
 
@@ -80,6 +80,8 @@ def search(args):
         raise ValueError("incompatible_source")
     result = catalog_query(q, kind, limit, group, source)
     out = {k:result[k] for k in ("coverage","counts","complete_selected_sources","sources")}
+    if "client_catalog" in result:
+        out["client_catalog"]=result["client_catalog"]
     if kind=="all":
         out.update(manuals=_section(result["manuals"]), tools=_section(result["tools"]))
     else:

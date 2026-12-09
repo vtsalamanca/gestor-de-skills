@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.23
+version: 0.3.24
 ---
 # Bibliotecario — memoria y documentación
 
@@ -20,6 +20,7 @@ version: 0.3.23
 5. Python estándar y SQLite local; coste adicional 0 €. Si las herramientas tipadas faltan, usar interfaz_chat.py con JSON por stdin en Debian autorizado. Si falla el canal, consultar [continuidad y alternativas](references/interpretacion-y-continuidad.md); no simular acceso ni eludir denegaciones. No exponer credenciales ni datos de otros expedientes.
 
 ## Biblioteca central: manuales y herramientas
+La cobertura por cliente, versiones y URI se describe en [ciclo de vida del contexto](references/ciclo-vida-contexto.md).
 
 Consultar índices originales de habilidades versionadas, MCP y utilidades. Gestor mantiene manuales; ejecutor verifica contrato vivo y permisos. Buscar candidatos con debian_bibliotecario_catalog_search si está anunciado o interfaz local catalog_search. Ejemplo: `{"action":"catalog_search","query":"salud conexion host","kind":"all","limit":5}`. No exigir consulta de catálogo para cada tarea trivial, ni sustituir find/brief o dependencias obligatorias.
 
