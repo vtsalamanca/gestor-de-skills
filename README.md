@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.120
+# Gestor de Skills 0.4.121
+
+**Novedades 0.4.121:** control-laboratorio 0.2.29 incorpora la revalidación real del intercambio CDC aislado y distingue reserva, recepción íntegra, respuesta pertinente e integridad. Conectividad-local 0.1.4 explicita el enlace de transferencia de archivos a móviles para consultas genéricas y mixtas. Sin cambios de motor, contratos MCP ni permisos.
 
 **Novedades 0.4.120:** control-laboratorio 0.2.28 hace explícito el enlace a recuperación de conversaciones para que el Bibliotecario entregue el procedimiento específico en consultas exclusivas y mixtas. Corrección documental mínima, sin cambios de motor, contratos MCP ni permisos; regresión específica del defecto observado en una conversación independiente.
 

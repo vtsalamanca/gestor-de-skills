@@ -21,6 +21,11 @@ class ProcedureLocatorTests(unittest.TestCase):
             self.assertIn(REF,self.row(q,"control-laboratorio")["procedure_refs"])
  def test_cdc_explicit(self):
     self.assertIn(CDC,self.row(CASES[1],"control-laboratorio")["procedure_refs"])
+ def test_generic_transfer_procedure(self):
+    for q in (CASES[0],"Como enviar un archivo al movil",
+              "Localiza el procedimiento para enviar un fichero entre el movil y Debian"):
+        with self.subTest(q=q):
+            self.assertIn(LOCAL,self.row(q,"conectividad-local")["procedure_refs"])
  def test_mixed_preserves_device(self):
     q="Recupera la respuesta de otro chat y envia un fichero al movil por LocalSend"
     self.assertIn(REF,self.row(q,"control-laboratorio")["procedure_refs"])
