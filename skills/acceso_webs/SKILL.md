@@ -93,3 +93,5 @@ Una palabra como CAPTCHA, access denied o checking your browser dentro de script
 
 ## Contenido multimedia público
 M10: descubrir oEmbed/reproductor oficial; M20: leer JSON estructurado del HTML público. Validar ID exacto, estado y campos; separar descripción, subtítulos y reproducción real. Error del lector no implica denegación del origen. No sortear restricciones ni registrar URLs firmadas.
+
+Subtítulos públicos: comprobar idioma, formato y marcas temporales; contrastar duración y no confundirlos con audio escuchado. Verificar MIME y alcance antes de leer recursos.
