@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.40
+version: 0.2.41
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -113,3 +113,6 @@ Trabajos duraderos: aplicar [LAB-HOOKS](../control-laboratorio/references/23-lab
 
 ### Evidencia de consolidación al cierre
 Para cada capacidad material nueva, verificar cinco estados separados: ejecución probada, catálogo, referencia reutilizable, resguardo versionado y distribución efectiva. Registrar evidencia o bloqueo por estado; no dar por cerrado si falta una fase aplicable. Respetar autorización específica y no publicar datos privados.
+
+## Biblioteca común del laboratorio
+El Bibliotecario es la referencia central de manuales (skills), herramientas, expedientes y experiencia. Cuando no esté claro qué capacidad o procedimiento usar, consultar selectivamente sus índices originales y seguir la referencia vigente. No crear sistemas paralelos de búsqueda o memoria. Si el manual es conocido, leerlo directamente; para continuidad recuperar el expediente y estado. Mantener el descubrimiento nativo como alternativa, verificar contrato y permisos vivos y omitir esta consulta en tareas triviales. Gestor de Skills mantiene los manuales; LAB-OPS coordina la ejecución y los verificadores acreditan resultados.

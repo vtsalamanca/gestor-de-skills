@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.17
+version: 0.3.18
 ---
 # Bibliotecario — memoria y documentación
 
@@ -84,3 +84,8 @@ Para continuidad del MCP, Gestor de Skills o CDC, leer [procedimiento de continu
 
 ## Recuperación transversal
 `tools/recuperacion_capacidades.py` devuelve referencias de candidatos y cautelas de expedientes con ámbito explícito. No concede permisos ni acredita vigencia; releer el hito y verificar la capacidad real.
+
+## Biblioteca central: manuales y herramientas
+Los manuales son las habilidades versionadas; las herramientas son operaciones MCP y utilidades reales. El Bibliotecario consulta sus índices originales y relaciona candidatos con fuentes, sin duplicar documentos, crear otro almacén o inferir permisos. Gestor de Skills mantiene los manuales; el ejecutor verifica disponibilidad y contrato vivo.
+
+Consulta optativa de solo lectura por la interfaz local existente: `{"action":"catalog_search","query":"salud conexion host","kind":"all","limit":5}`. `kind`: manual, tool o all (resultados separados). `source`: canonical_skill, mcp_inventory o local_catalog; `group` filtra herramientas. Lee las fichas y sus referencias, no el corpus completo. Comprueba `coverage`, fuente, versión, captura y contrato. Un índice ausente no demuestra ausencia de capacidad. No ejecuta acciones, no concede autorización y no acredita que el cliente tenga las herramientas. Si no está disponible, usar índices y descubrimiento nativos. No hacer obligatoria la búsqueda: evaluación de consultas nuevas aún insuficiente. No sustituir find/brief ni las dependencias obligatorias.

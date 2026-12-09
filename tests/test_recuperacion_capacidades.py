@@ -65,3 +65,54 @@ class RecoveryTests(unittest.TestCase):
 
     def test_no_single_term_match_for_multi_concept(self):
         self.assertEqual(retrieve("escritura Unicode astronomia",[snap("a",record(1,"verified_result","Unicode"))],{"a"})["result_refs"],[])
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.rows=[
+          dict(kind="manual",id="acceso_webs",title="Acceso web",description="navegacion y extraccion",ref="acceso_webs/SKILL.md"),
+          dict(kind="tool",id="host_connection_health",title="host_connection_health",description="read-only diagnostics",group="host"),
+          dict(kind="tool",id="write_file",title="write_file",description="write document",group="files"),
+          dict(kind="tool",id="read_file",title="read_file",description="read file",group="files")]
+    def test_selective_catalog(self):
+        from recuperacion_capacidades import discover_catalog as f
+        self.assertEqual(f("salud conexion host",self.rows,"tool")["results"][0]["id"],"host_connection_health")
+        self.assertEqual(f("acceso web",self.rows,"manual")["results"][0]["id"],"acceso_webs")
+        self.assertEqual(f("leer fichero",self.rows,"tool",group="files")["results"][0]["id"],"read_file")
+        self.assertEqual(f("xyzzyflorb",self.rows)["results"],[])
+        self.assertEqual(f("leer fichero",self.rows,"manual")["results"],[])
+    def test_scope_and_no_execution(self):
+        from recuperacion_capacidades import discover_catalog as f
+        r=f("write_file",self.rows,"tool",1)
+        self.assertEqual(r["results"][0]["id"],"write_file")
+        self.assertFalse(r["authorization_granted"])
+        self.assertFalse(r["results"][0]["live_verified"])
+        self.assertEqual(r["execution"],"disabled")
+        for kind,limit in (("bad",5),("all",0),("all",11)):
+            with self.assertRaises(ValueError):f("file",self.rows,kind,limit)
+
+    def test_existing_indexes_and_partial_coverage(self):
+        import json,tempfile
+        from unittest.mock import patch
+        from recuperacion_capacidades import catalog_query
+        with tempfile.TemporaryDirectory() as tmp:
+            home=pathlib.Path(tmp)
+            skill=home/"proyectos/gestor-de-skills/skills/acceso_webs"
+            skill.mkdir(parents=True)
+            (skill/"SKILL.md").write_text("---\nname: acceso_webs\ndescription: Acceso web\nversion: 1.0.0\n---\n# Acceso web\n")
+            inv=home/"utilidades/control-laboratorio/inventario-mcp.json"
+            inv.parent.mkdir(parents=True)
+            inv.write_text(json.dumps({"total":1,"tools":[{"name":"read_file","description":"read file"}]}))
+            with patch("pathlib.Path.home",return_value=home):
+                r=catalog_query("acceso web")
+                self.assertEqual(r["manuals"]["results"][0]["id"],"acceso_webs")
+                self.assertFalse(r["complete_selected_sources"])
+                self.assertEqual(r["counts"],{"manual":1,"tool":1})
+                r=catalog_query("leer archivo","tool",source="mcp_inventory")
+                self.assertEqual(r["results"][0]["id"],"read_file")
+                self.assertTrue(r["complete_selected_sources"])
+                inv.unlink()
+                r=catalog_query("acceso web","manual")
+                self.assertTrue(r["complete_selected_sources"])
+                self.assertEqual(r["results"][0]["id"],"acceso_webs")
+                self.assertEqual(catalog_query("read file","tool",source="mcp_inventory")["results"],[])
+                self.assertFalse(catalog_query("read file","tool",source="mcp_inventory")["complete_selected_sources"])

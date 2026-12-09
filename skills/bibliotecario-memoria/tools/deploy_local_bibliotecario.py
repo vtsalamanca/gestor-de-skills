@@ -14,6 +14,7 @@ from pathlib import Path
 import stat
 
 MAPPING={
+ "recuperacion_capacidades.py":"recuperacion_capacidades.py",
  "busqueda_fts5.py":"busqueda.py",
  "knowledge_status.py":"knowledge_status.py",
  "vinculos_contexto.py":"vinculos_contexto.py",
@@ -83,6 +84,18 @@ def patch_brief(text):
     return text.replace('"latest_revision":info["job"]["revision"]}',
      '"latest_revision":info["job"]["revision"],\n         "pending_knowledge":knowledge_status.pending(b.DB,work,limit=10)}',1)
 
+def patch_catalog_interface(text):
+    text=patch_lifecycle_interface(text)
+    block=''' if action=="catalog_search":
+  from recuperacion_capacidades import catalog_query
+  return catalog_query(req["query"],req.get("kind","all"),req.get("limit",5),req.get("group"),req.get("source"))
+'''
+    if block in text:return text
+    if "catalog_search" in text:raise ValueError("catalog_interface_conflict")
+    needle=' if action=="resume":'
+    if text.count(needle)!=1:raise ValueError("interface_unknown_version")
+    return text.replace(needle,block+needle,1)
+
 def plan(source_dir,target_dir):
     source_dir=Path(source_dir);target_dir=Path(target_dir)
     if not target_dir.is_dir() or target_dir.is_symlink():
@@ -93,7 +106,7 @@ def plan(source_dir,target_dir):
         path=target_dir/target
         if path.is_symlink():raise ValueError("symlink_destination")
         if not path.exists() or path.read_bytes()!=raw:changes[target]=raw
-    for name,transform in [('interfaz_chat.py',patch_lifecycle_interface),('resumen_trabajo.py',patch_brief)]:
+    for name,transform in [('interfaz_chat.py',patch_catalog_interface),('resumen_trabajo.py',patch_brief)]:
         path=target_dir/name
         if not path.is_file() or path.is_symlink():raise ValueError("unsafe_existing_module")
         old=path.read_text()

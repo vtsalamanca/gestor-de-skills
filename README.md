@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.112
+# Gestor de Skills 0.4.113
+
+**Novedades 0.4.113:** Bibliotecario: búsqueda selectiva sobre índices originales de manuales y herramientas.
 
 **Novedades 0.4.112:** acceso_webs 0.5.19: oEmbed, datos estructurados y subtítulos públicos verificados.
 

@@ -84,3 +84,219 @@ if __name__=="__main__":
     p.add_argument("--limit",type=int,default=8)
     a=p.parse_args()
     print(json.dumps(search(a.database,a.query,a.works,a.limit),ensure_ascii=False))
+
+# Derived search over the original manual and tool indexes.
+# No execution, permissions, installation or persistent index.
+CATALOG_LEX={'abiertos': 'open list',
+ 'abrir': 'open',
+ 'activo': 'active',
+ 'aislada': 'sandbox',
+ 'alto': 'height geometry',
+ 'ancho': 'width geometry',
+ 'archivo': 'file',
+ 'archivos': 'files file',
+ 'arrancar': 'start',
+ 'aspiradora': 'vacuum',
+ 'bateria': 'battery',
+ 'busca': 'search find',
+ 'buscar': 'search find',
+ 'capacidad': 'capability',
+ 'capacidades': 'capabilities',
+ 'captura': 'capture preview',
+ 'carpeta': 'directory workspace',
+ 'cerrar': 'close stop',
+ 'codigo': 'source code',
+ 'comprobar': 'check verify',
+ 'conectividad': 'connection',
+ 'conexion': 'connection',
+ 'consumo': 'usage',
+ 'contenido': 'content read',
+ 'crear': 'create',
+ 'detener': 'stop',
+ 'diagnostico': 'diagnostic doctor',
+ 'dimensiones': 'geometry',
+ 'editar': 'edit',
+ 'encendido': 'uptime running',
+ 'escribir': 'write',
+ 'escritorio': 'desktop',
+ 'espacio': 'workspace',
+ 'estadisticas': 'statistics stats',
+ 'estado': 'status state health',
+ 'fichero': 'file',
+ 'ficheros': 'files file',
+ 'foco': 'focus',
+ 'fuente': 'source',
+ 'funciona': 'health status',
+ 'funcionando': 'health status',
+ 'geometria': 'geometry',
+ 'guardado': 'saved',
+ 'herramientas': 'tool tools',
+ 'hito': 'hito checkpoint',
+ 'informacion': 'info',
+ 'inspeccion': 'inspect',
+ 'lectura': 'read',
+ 'leer': 'read',
+ 'lineas': 'lines',
+ 'lista': 'list',
+ 'listar': 'list reviewed',
+ 'llamadas': 'calls',
+ 'mide': 'measure geometry',
+ 'monitor': 'monitor status',
+ 'mover': 'move',
+ 'nativo': 'native',
+ 'ordenador': 'computer host',
+ 'pantalla': 'screen desktop window',
+ 'permisos': 'permissions',
+ 'proceso': 'process',
+ 'procesos': 'processes process',
+ 'programas': 'applications apps windows',
+ 'proyecto': 'project',
+ 'recibo': 'ticket',
+ 'reciente': 'recent',
+ 'registrar': 'register registrar',
+ 'registro': 'record checkpoint',
+ 'remoto': 'remote host',
+ 'resultado': 'result',
+ 'resumen': 'summary resumen',
+ 'revisar': 'review inspect',
+ 'revision': 'revision',
+ 'salida': 'output',
+ 'salud': 'health',
+ 'seleccionada': 'selected',
+ 'seleccionado': 'selected',
+ 'sesiones': 'sessions',
+ 'terminal': 'terminal',
+ 'texto': 'text',
+ 'tiempo': 'uptime time',
+ 'tunel': 'tunnel connection',
+ 'ultimas': 'recent',
+ 'ultimos': 'recent',
+ 'uso': 'usage',
+ 'varios': 'multiple',
+ 'ventana': 'window',
+ 'ventanas': 'windows window',
+ 'verificar': 'verify',
+ 'version': 'version',
+ 'vigente': 'current',
+ 'vista': 'preview'}
+CATALOG_STOP=set('a al de del el la los las un una unos unas y o con sin para por en me mi mis que como cual quiero dame comprueba consulta consultar obtener muestra ver cual es se esta este eso tool tools debian'.split())
+def catalog_tokens(s):
+    s=unicodedata.normalize('NFKD',s.lower())
+    s=''.join(c for c in s if not unicodedata.combining(c))
+    return set(re.findall(r'[a-z0-9]+',s))-CATALOG_STOP
+def catalog_rows(skill_root,inventory,tool_catalogs=()):
+    from pathlib import Path
+    from ciclo_vida_contexto import catalog
+    import hashlib
+    rows=[];meta={}
+    if skill_root is not None:
+        offset=0
+        while offset is not None:
+            page=catalog(skill_root,offset,20)
+            rows.extend({"kind":"manual","id":r["id"],"title":r["title"],
+              "description":r["summary"],"version":r["version"],
+              "ref":r["manual"],"source":"canonical_skill"}
+              for r in page["items"])
+            offset=page["next_offset"]
+    if inventory is not None:
+        raw=Path(inventory).read_bytes();data=json.loads(raw)
+        tools=data["tools"];names=[r["name"] for r in tools]
+        if not names or len(names)!=data["total"] or len(set(names))!=len(names):
+            raise ValueError("invalid_tool_index")
+        for r in tools:
+            rows.append({"kind":"tool","id":r["name"],"title":r["name"],
+                "description":r["description"],"group":r.get("group"),
+                "source":"mcp_inventory","ref":r["name"],
+                "manual_ref":"control-laboratorio/references/17-inventario-operativo.md",
+                "captured_at":data.get("captured_at"),
+                "contract_sha256":r.get("descriptor_sha256"),
+                "read_only_hint":r.get("read_only_declared") is True
+                    and r.get("effect")!="accion_potencial"})
+        meta.update(inventory_sha256=hashlib.sha256(raw).hexdigest(),inventory_captured_at=data.get("captured_at"))
+    for path in tool_catalogs:
+        path=Path(path)
+        raw=path.read_bytes()
+        meta[path.name+"_sha256"]=hashlib.sha256(raw).hexdigest()
+        for n,line in enumerate(raw.decode("utf-8").splitlines(),1):
+            if not line.startswith("| "):continue
+            cells=[s.strip() for s in line.strip("|").split("|")]
+            if len(cells)<2 or cells[0] in ("Herramienta","Programa") or set(cells[0])<={"-",":"," "}:continue
+            title=re.sub(r"\[([^]]+)\]\([^)]*\)",r"\1",cells[0]).strip("* ")
+            if not title:continue
+            rows.append({"kind":"tool","id":path.name+":"+str(n),
+                "title":title,"description":" ".join(cells[1:]),
+                "source":"local_catalog","ref":path.name+":"+str(n)})
+    return rows,meta
+
+def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
+    import math
+    from collections import Counter
+    if kind not in ("manual","tool","all") or type(limit) is not int or not 1<=limit<=10:
+        raise ValueError("invalid_catalog_scope_or_limit")
+    if type(query) is not str or len(query)>500:raise ValueError("invalid_query")
+    if group is not None and type(group) is not str:raise ValueError("invalid_group")
+    if source not in (None,"canonical_skill","mcp_inventory","local_catalog"):raise ValueError("invalid_source")
+    q=catalog_tokens(query)
+    if len(query)>500 or not q:raise ValueError("invalid_query")
+    expanded=q|{w for x in q for w in CATALOG_LEX.get(x,"").split()}
+    docs=[]
+    for r in rows:
+        if kind!="all" and r["kind"]!=kind:continue
+        if group is not None and r.get("group")!=group:continue
+        if source is not None and r.get("source")!=source:continue
+        a=catalog_tokens(r["title"]+" "+r["id"]);b=catalog_tokens(r["description"])
+        docs.append((r,a,b))
+    df=Counter(w for r,a,b in docs for w in a|b)
+    hits=[]
+    for r,a,b in docs:
+        score=sum(math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*
+          (3 if w in a else 1)
+          for w in expanded&(a|b))
+        if query.strip()==r["id"]:score+=1000
+        if score>0:hits.append((score,r))
+    hits.sort(key=lambda x:(-x[0],x[1]["id"]))
+    out=[]
+    for score,r in hits[:limit]:
+        item={k:v for k,v in r.items() if k!="description"}
+        item.update(score=round(score,3),summary=r["description"][:220],
+            live_verified=False,authorization_granted=False)
+        out.append(item)
+    return {"results":out,"candidate_count":len(hits),"scope":kind,
+        "group":group,"source":source,"authorization_granted":False,"execution":"disabled",
+        "limitation":"Candidate references only; verify live contract and permission."}
+
+def catalog_query(query,kind="all",limit=5,group=None,source=None):
+    from pathlib import Path
+    home=Path.home()
+    util=home/"utilidades"
+    if kind not in ("manual","tool","all") or source not in (None,"canonical_skill","mcp_inventory","local_catalog"):
+        raise ValueError("invalid_catalog_scope")
+    if (kind=="manual" and source not in (None,"canonical_skill")) or (kind=="tool" and source=="canonical_skill"):
+        raise ValueError("incompatible_catalog_scope")
+    sources=[]
+    if kind in ("manual","all") and source in (None,"canonical_skill"):
+        sources.append(("canonical_skill",home/"proyectos/gestor-de-skills/skills",None,()))
+    if kind in ("tool","all") and source in (None,"mcp_inventory"):
+        sources.append(("mcp_inventory",None,util/"control-laboratorio/inventario-mcp.json",()))
+    if kind in ("tool","all") and source in (None,"local_catalog"):
+        for name in ("CATALOGO - Herramientas del laboratorio.md","CATALOGO - Programas del Bibliotecario.md"):
+            sources.append((name,None,None,(util/name,)))
+    rows=[];meta={};coverage={}
+    for name,root,inventory,paths in sources:
+        try:
+            entries,details=catalog_rows(root,inventory,paths)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as err:
+            coverage[name]={"status":"unavailable","error":type(err).__name__}
+        else:
+            rows.extend(entries);meta.update(details)
+            coverage[name]={"status":"read","entries":len(entries)}
+    if kind=="all":
+        result={"manuals":discover_catalog(query,rows,"manual",limit,None,source),
+            "tools":discover_catalog(query,rows,"tool",limit,group,source),
+            "authorization_granted":False,"execution":"disabled"}
+    else:result=discover_catalog(query,rows,kind,limit,group,source)
+    result["sources"]=meta
+    result["coverage"]=coverage
+    result["complete_selected_sources"]=all(v["status"]=="read" for v in coverage.values())
+    result["counts"]={k:sum(r["kind"]==k for r in rows) for k in ("manual","tool")}
+    return result

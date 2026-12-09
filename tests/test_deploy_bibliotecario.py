@@ -19,7 +19,9 @@ class TestDeploy(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    dst=self.fixture(d)
    first=m.plan(src,dst)
-   self.assertEqual(len(first),7)
+   self.assertEqual(len(first),8)
+   self.assertIn(b"catalog_search",first["interfaz_chat.py"])
+   self.assertIn("recuperacion_capacidades.py",first)
    self.assertIn("contexto_operativo.py",first)
    self.assertIn("ciclo_vida_contexto.py",first)
    self.assertIn(b"context_handoff",first["interfaz_chat.py"])
