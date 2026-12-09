@@ -30,4 +30,37 @@ class OperationalTests(unittest.TestCase):
  def test_configuration_no_delete(self):
   r=self.call("configuration",{"entries":[],"expected":[["read","local"]]})
   self.assertEqual(r["automatic_removals"],0);self.assertEqual(len(r["issues"]),1)
+class MethodologyTests(unittest.TestCase):
+ def setUp(self):
+  self.checks=[dict(check="activation",sources=["native_trace"]),dict(check="context_recovery",sources=["artifact","verified_receipt"]),dict(check="delivery",sources=["verified_receipt"])]
+ def event(self,id,check,state,source):
+  return dict(run="case1",id=id,check=check,state=state,source=source,evidence_sha256=H)
+ def test_missing_is_not_noncompliance(self):
+  r=eo.methodology("case1",self.checks,[])
+  self.assertEqual([x["state"] for x in r["checks"]],["unobserved"]*3)
+  self.assertFalse(r["root_cause_proven"]);self.assertFalse(r["automatic_retry"])
+ def test_report_not_native_trace(self):
+  r=eo.methodology("case1",self.checks,[self.event("a","activation","passed","reported")])
+  self.assertEqual(r["checks"][0]["state"],"insufficient_source")
+ def test_conflict_and_failure(self):
+  e=[self.event("a","activation","passed","native_trace"),
+     self.event("b","context_recovery","failed","artifact"),
+     self.event("c","context_recovery","passed","verified_receipt"),
+     self.event("d","delivery","failed","verified_receipt")]
+  r=eo.methodology("case1",self.checks,e)
+  self.assertEqual([x["state"] for x in r["checks"]],["passed","conflicting","failed"])
+  self.assertEqual(r["state"],"unresolved")
+  self.assertFalse(r["authorization_granted"])
+ def test_reject_wrong_run_or_conflicting_id(self):
+  e=self.event("a","activation","passed","native_trace")
+  for rows in ([{**e,"run":"other"}],[e,{**e,"state":"failed"}]):
+   with self.assertRaises(ValueError):eo.methodology("case1",self.checks,rows)
+ def test_declared_evidence_not_automatic_approval(self):
+  e=[self.event("a","activation","passed","native_trace"),
+     self.event("b","context_recovery","passed","artifact"),
+     self.event("c","delivery","passed","verified_receipt")]
+  r=eo.methodology("case1",self.checks,e)
+  self.assertEqual(r["state"],"ready_for_review")
+  self.assertFalse(r["provenance_verified"])
+  self.assertFalse(r["automatic_approval"])
 if __name__=="__main__":unittest.main()

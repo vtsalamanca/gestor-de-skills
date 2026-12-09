@@ -108,7 +108,9 @@ class ControlLaboratorioTests(unittest.TestCase):
         self.assertIn("hash de respuesta", self.refs["07-agentes-y-cdc.md"])
         self.assertNotRegex(doc, r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")
         self.assertNotRegex(doc, r"chatgpt\.com/c/[^\s]+")
-        self.assertIn("0.2.25", self.refs["20-indice-operativo.md"])
+        version = re.search(r"(?m)^version: (\d+\.\d+\.\d+)$", self.text).group(1)
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (0, 2, 25))
+        self.assertIn(f"| `control-laboratorio` | {version} |", self.refs["20-indice-operativo.md"])
 
     def test_inventory_reference_and_generator(self):
         guide = self.refs["17-inventario-operativo.md"]

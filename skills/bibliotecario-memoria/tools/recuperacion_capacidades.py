@@ -78,12 +78,7 @@ def search(db,query,works,limit=8):
         raise ValueError("invalid_scope")
     return retrieve(query,[snapshot(db,w,pending) for w in works],set(works),limit)
 
-if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("database");p.add_argument("query");p.add_argument("works",nargs="+")
-    p.add_argument("--limit",type=int,default=8)
-    a=p.parse_args()
-    print(json.dumps(search(a.database,a.query,a.works,a.limit),ensure_ascii=False))
+
 
 # Derived search over the original manual and tool indexes.
 # No execution, permissions, installation or persistent index.
@@ -214,6 +209,9 @@ MANUAL_FORMS=(
     ("permiso","permisos"),
     ("riesgo","riesgos"),
     ("procedimiento","procedimientos"),
+    ("conversacion","conversaciones"),
+    ("respuesta","respuestas"),
+    ("criterio","criterios"),
     ("expediente","expedientes"),
     ("hito","hitos"),
     ("conector","conectores"),
@@ -328,7 +326,8 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
             rows.extend({"kind":"manual","id":r["id"],"title":r["title"],
               "description":r["summary"],"activation_description":r.get("description",""),
               "subtitle":r.get("subtitle"),"version":r["version"],
-              "ref":r["manual"],"source":"canonical_skill"}
+              "ref":r["manual"],"source":"canonical_skill",
+              "_skill_root":str(Path(skill_root).resolve())}
               for r in page["items"])
             offset=page["next_offset"]
         add_route_examples(skill_root,rows)
@@ -368,6 +367,53 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
                 "source":"local_catalog","ref":path.name+":"+str(n)})
     return rows,meta
 
+def procedure_candidates(query,row):
+    """Resolve only references explicitly linked by a selected canonical manual.
+    Return bounded locators, not executable text or inferred instructions.
+    """
+    from pathlib import Path
+    if row.get("source")!="canonical_skill" or not row.get("_skill_root"):
+        return {}
+    root=Path(row["_skill_root"]); sid=row["id"]
+    if not re.fullmatch(r"[a-z0-9_-]+",sid):return {}
+    manual=root/sid/"SKILL.md"
+    if manual.resolve()!=manual or manual.is_symlink() or not manual.is_file():
+        return {}
+    q=manual_tokens(re.sub(r"\blocal\s+send\b","localsend",query,flags=re.I))
+    with manual.open(encoding="utf-8") as f:raw=f.read(32769)
+    truncated=len(raw)>32768
+    if truncated:raw=raw[:32768].rsplit("\n",1)[0]
+    scores={}
+    for line in raw.splitlines():
+        # Restrict to direct references of this manual, no arbitrary URLs or traversal.
+        for m in re.finditer(r"\[([^\]\n]{1,180})\]\(references/([a-z0-9_-]+\.md)(?:#[^)\s]+)?\)",line):
+            path=root/sid/"references"/m[2]
+            if path.resolve()!=path or not path.is_file() or path.is_symlink():continue
+            direct=manual_tokens(m[1]+" "+m[2].removesuffix(".md"))
+            common=q&direct
+            if not common:continue
+            # One specific link term suffices; common structural words do not.
+            generic={"procedimiento","manual","referencia","guia","detalle","operativo","actual","herramienta","estado","consulta","debian","laboratorio","comprueba"}
+            specific=common-generic
+            if not specific:continue
+            score=4*len(specific)+len(common)
+            ref=str(path.relative_to(root))
+            scores[ref]=max(scores.get(ref,0),score)
+    refs=sorted(scores,key=lambda x:(-scores[x],x))[:2]
+    cautions=[]
+    for ref in refs:
+        with (root/ref).open(encoding="utf-8") as f:body=f.read(12289)
+        if len(body)>12288:
+            truncated=True;body=body[:12288].rsplit("\n",1)[0]
+        for n,line in enumerate(body.splitlines(),1):
+            if re.match(r"^#{2,4}\s+",line) and re.search(
+                r"diagn[oó]stic|riesg|fall[oa]|error|seguridad|l[ií]mit|reintent|restricci|salvaguard",line,re.I):
+                cautions.append(ref+":"+str(n))
+                break
+    return {"procedure_refs":refs,"caution_refs":cautions,
+            "procedure_scan_truncated":truncated,
+            "procedure_state":"candidate_links" if refs else "no_specific_link"}
+
 def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     import math
     from collections import Counter
@@ -389,6 +435,11 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
              and r.get("source")=="canonical_skill"}
     context_refs=contextual_manual_refs(query,rows) if kind=="manual" else {}
     conceptual=kind=="manual" and any(r.get("coordination_ref") for r in rows) and clearly_conceptual(query)
+    route_supported=kind=="manual" and any(
+        len(q&manual_tokens(e["example"]))>=2 and
+        len(q&manual_tokens(e["example"]))/max(1,len(manual_tokens(e["example"])))>=.60
+        for r in rows if r["id"]!="buscar-comparar-productos"
+        for e in r.get("routing_examples",[]))
     docs=[]
     for r in rows:
         if kind!="all" and r["kind"]!=kind:continue
@@ -408,6 +459,11 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     df=Counter(w for r,a,b,c in docs for w in a|b|c)
     hits=[]
     for r,a,b,c in docs:
+        # A context-supported operational query can incidentally match the shopping
+        # manual via generic terms. Preserve explicit/mixed shopping requests.
+        if kind=="manual" and (context_refs or route_supported) and r["id"]=="buscar-comparar-productos":
+            shopping={"compra","comprar","precio","oferta","producto","productos","stock","tienda","amazon","chollo","presupuesto","vendedor","comprame","adquirir","coste","cuesta","barato","barata","baratos","baratas","cable","cargador","portatil","aspiradora","recomienda","recomiendame","recomendacion","mejor","mejores","compara","comparativa","marca","modelo"}
+            if not q&shopping and query.strip()!=r["id"]:continue
         score=sum(math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*
           (3 if w in a else 1 if w in b else .65)
           for w in expanded&(a|b|c))
@@ -435,7 +491,11 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     hits.sort(key=lambda x:(-x[0],x[1]["id"]))
     out=[]
     for score,r in hits[:limit]:
-        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle","routing_examples","lab_context_ref","lab_context_examples","coordination_ref")}
+        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle","routing_examples","lab_context_ref","lab_context_examples","coordination_ref","_skill_root")}
+        if r["kind"]=="manual":
+            try:item.update(procedure_candidates(query,r))
+            except (OSError,ValueError,TypeError):
+                item.update(procedure_state="unavailable",procedure_refs=[],caution_refs=[])
         item.update(score=round(score,3),summary=r["description"][:220],
             live_verified=False,authorization_granted=False)
         out.append(item)
@@ -480,3 +540,34 @@ def catalog_query(query,kind="all",limit=5,group=None,source=None):
     result["complete_selected_sources"]=all(v["status"]=="read" for v in coverage.values())
     result["counts"]={k:sum(r["kind"]==k for r in rows) for k in ("manual","tool")}
     return result
+
+
+def recover_operation(db,query,works,limit=5):
+    """Local reference-only packet, scoped history plus existing sanitized catalog.
+    Caller must independently authorize the exact works. No new MCP scope.
+    """
+    if (type(works) is not list or not 1<=len(works)<=30
+        or any(type(w) is not str or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}",w) for w in works)
+        or len(set(works))!=len(works) or type(limit) is not int or not 1<=limit<=5
+        or type(query) is not str or not 1<=len(query)<=200 or not query.strip()
+        or any(ord(c)<32 for c in query)):
+        raise ValueError("explicit_scope_and_valid_query_required")
+    experience=search(db,query,works,limit)
+    from catalog_mcp_readonly import search as catalog_readonly
+    catalog=catalog_readonly({"query":query,"kind":"all","limit":limit})
+    return {"schema":1,"catalog":catalog,"experience":experience,
+            "execution_ready":False,"authorization_granted":False,
+            "limitation":"Candidate procedures and historical references only. Verify current scope, version, pitfalls, prerequisites, permission and evidence separately."}
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("database");p.add_argument("query");p.add_argument("works",nargs="+")
+    p.add_argument("--limit",type=int)
+    p.add_argument("--operational",action="store_true",help="Local scoped catalog and experience references")
+    a=p.parse_args()
+    if a.operational:
+        result=recover_operation(a.database,a.query,a.works,5 if a.limit is None else a.limit)
+    else:
+        result=search(a.database,a.query,a.works,8 if a.limit is None else a.limit)
+    print(json.dumps(result,ensure_ascii=False))

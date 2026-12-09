@@ -37,4 +37,30 @@ class PlanTests(unittest.TestCase):
   result=po.batch(t,{"a":"unknown"},2)
   self.assertEqual(result["held_mutations"],["b"])
   self.assertEqual(result["manual_mutations"],[])
+class CoverageTests(unittest.TestCase):
+ def setUp(self):
+  self.requirements=[dict(id="delivery",required=True),dict(id="visual",required=False)]
+  self.phases=[dict(id="deliver",depends_on=[],criteria=[dict(id="receipt",evidence_type="external_confirmation",required=True)]),
+               dict(id="extras",depends_on=["deliver"],criteria=[dict(id="preview",evidence_type="review",required=True)])]
+ def test_required_coverage_and_no_completion(self):
+  r=po.coverage(self.requirements,self.phases,[dict(requirement="delivery",criterion="receipt"),dict(requirement="visual",criterion="preview")])
+  self.assertEqual(r["state"],"ready_for_review")
+  self.assertFalse(r["completed"])
+  self.assertFalse(r["evidence_verified"])
+ def test_missing_and_orphan_phases(self):
+  r=po.coverage(self.requirements,self.phases,[])
+  self.assertEqual(r["state"],"gaps")
+  self.assertEqual(r["missing_required"],["delivery"])
+  self.assertEqual(r["unmapped_phases"],["deliver","extras"])
+  self.assertEqual(r["unmapped_required_criteria"],["preview","receipt"])
+ def test_optional_criterion_cannot_cover_required_requirement(self):
+  self.phases[0]["criteria"].append(dict(id="nice",evidence_type="review",required=False))
+  r=po.coverage(self.requirements,self.phases,[dict(requirement="delivery",criterion="nice"),dict(requirement="visual",criterion="preview")])
+  self.assertEqual(r["missing_required"],["delivery"])
+ def test_unknown_or_duplicate_links_rejected(self):
+  for links in ([dict(requirement="invented",criterion="receipt")],
+                [dict(requirement="delivery",criterion="invented")],
+                [dict(requirement="delivery",criterion="receipt")]*2):
+   with self.assertRaises(ValueError):po.coverage(self.requirements,self.phases,links)
+
 if __name__=="__main__":unittest.main()

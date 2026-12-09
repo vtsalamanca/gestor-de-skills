@@ -223,9 +223,36 @@ def delivery_state(expected, stages):
  return {"state":"ready_for_independent_review" if not missing else "unconfirmed","missing":missing,"limitation":"Validate receipt origin and meaning separately; supplied hashes are not independent proof."}
 
 
+METHOD_CHECKS={"activation","context_recovery","tool_selection","authorization","plan_coverage","execution","verification","delivery","learning"}
+METHOD_SOURCES={"native_trace","verified_receipt","artifact","visual","reported"}
+def methodology(run,checks,events):
+ """Review explicit expected evidence classes; absence is not proof of omission."""
+ if not valid_id(run) or type(checks) is not list or not 1<=len(checks)<=len(METHOD_CHECKS) or type(events) is not list or len(events)>1000:raise ValueError("invalid methodology review")
+ expected={}
+ for x in checks:
+  if type(x) is not dict or set(x)!={"check","sources"} or x["check"] not in METHOD_CHECKS or x["check"] in expected or type(x["sources"]) is not list or not x["sources"] or any(s not in METHOD_SOURCES-{"reported"} for s in x["sources"]) or len(set(x["sources"]))!=len(x["sources"]):raise ValueError("invalid expected check")
+  expected[x["check"]]=set(x["sources"])
+ seen={};observed={k:[] for k in expected}
+ for e in events:
+  if type(e) is not dict or set(e)!={"run","id","check","state","source","evidence_sha256"} or e["run"]!=run or not valid_id(e["id"]) or e["check"] not in expected or e["state"] not in AGENT_DIAGNOSTICS_STATES or e["source"] not in METHOD_SOURCES or not isinstance(e["evidence_sha256"],str) or not AGENT_DIAGNOSTICS_SHA.fullmatch(e["evidence_sha256"]):raise ValueError("invalid observation")
+  if e["id"] in seen:
+   if seen[e["id"]]!=e:raise ValueError("event conflict")
+   continue
+  seen[e["id"]]=e;observed[e["check"]].append(e)
+ rows=[]
+ for check,allowed in expected.items():
+  values=observed[check];eligible=[e for e in values if e["source"] in allowed]
+  states={e["state"] for e in eligible}
+  status="unobserved" if not values else "insufficient_source" if not eligible else next(iter(states)) if len(states)==1 else "conflicting"
+  rows.append({"check":check,"state":status,"eligible_events":[e["id"] for e in eligible],"other_events":len(values)-len(eligible)})
+ return {"run":run,"checks":rows,"state":"ready_for_review" if all(r["state"]=="passed" for r in rows) else "unresolved",
+         "root_cause_proven":False,"provenance_verified":False,"automatic_retry":False,
+         "automatic_approval":False,"authorization_granted":False,
+         "limitation":"Declared evidence classes only. Verify provenance and meaning; missing observations are not proof of noncompliance."}
+
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
- actions={"diagnose":(diagnose,{"events","run"}),"route":(select,{"requirements","agents"}),"capabilities":(capabilities,{"requirements","observations"}),"connector":(connector,{"contract","receipt"}),"resources":(resources,{"available_mib","cpus","requested_mib","workers","reserve_mib"}),"specialists":(specialists,{"needed","inventory"}),"review":(review,{"subject_sha","criteria","reviews"}),"benchmark":(benchmark,{"cases","agents","runs"}),"configuration":(configuration,{"entries","expected"}),"canary":(canary,{"required","checks"}),"delivery":(delivery_state,{"expected","stages"})}
+ actions={"methodology":(methodology,{"run","checks","events"}),"diagnose":(diagnose,{"events","run"}),"route":(select,{"requirements","agents"}),"capabilities":(capabilities,{"requirements","observations"}),"connector":(connector,{"contract","receipt"}),"resources":(resources,{"available_mib","cpus","requested_mib","workers","reserve_mib"}),"specialists":(specialists,{"needed","inventory"}),"review":(review,{"subject_sha","criteria","reviews"}),"benchmark":(benchmark,{"cases","agents","runs"}),"configuration":(configuration,{"entries","expected"}),"canary":(canary,{"required","checks"}),"delivery":(delivery_state,{"expected","stages"})}
  ap.add_argument("action",choices=tuple(actions)+("ledger",))
  ap.add_argument("--input",type=Path,required=True)
  a=ap.parse_args()

@@ -102,15 +102,42 @@ def validate(phases):
  return {"phases":len(phases),"criteria":len(criteria),"initial_ready":flow["ready"],"state":"plan_valid_for_review","completed":False}
 
 
+def coverage(requirements,phases,links):
+ """Check explicit requirement-to-criterion links; no inferred satisfaction."""
+ graph=validate(phases)
+ if type(requirements) is not list or not 1<=len(requirements)<=500 or type(links) is not list or len(links)>5000:raise ValueError("invalid requirements or links")
+ req={}
+ for r in requirements:
+  if type(r) is not dict or set(r)!={"id","required"} or not valid_id(r["id"]) or r["id"] in req or type(r["required"]) is not bool:raise ValueError("invalid requirement")
+  req[r["id"]]=r["required"]
+ criteria={c["id"]:(p["id"],c["required"]) for p in phases for c in p["criteria"]}
+ pairs=set(); mapped={k:set() for k in req}
+ for link in links:
+  if type(link) is not dict or set(link)!={"requirement","criterion"}:raise ValueError("invalid link")
+  a,c=link["requirement"],link["criterion"]
+  if not valid_id(a) or not valid_id(c) or a not in req or c not in criteria or (a,c) in pairs:raise ValueError("unknown or duplicate link")
+  pairs.add((a,c));mapped[a].add(c)
+ used={c for _,c in pairs}
+ missing=sorted(k for k,v in req.items() if v and not any(criteria[c][1] for c in mapped[k]))
+ optional=sorted(k for k,v in req.items() if not v and not mapped[k])
+ unmapped=sorted(c for c,(_,required) in criteria.items() if required and c not in used)
+ phases_unmapped=sorted(p["id"] for p in phases if not any(c["id"] in used for c in p["criteria"]))
+ return {"state":"gaps" if missing or unmapped or phases_unmapped else "ready_for_review",
+         "requirements":len(req),"criteria":graph["criteria"],"links":len(pairs),
+         "missing_required":missing,"unmapped_optional":optional,
+         "unmapped_required_criteria":unmapped,"unmapped_phases":phases_unmapped,
+         "completed":False,"evidence_verified":False,"authorization_granted":False,
+         "limitation":"Explicit structural coverage only; semantic alignment and receipts need independent review."}
+
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
- ap.add_argument("action",choices=("next","metrics","retry","policy","parallel","validate"))
+ ap.add_argument("action",choices=("next","metrics","retry","policy","parallel","validate","coverage"))
  ap.add_argument("--input",type=Path,required=True)
  a=ap.parse_args()
  try:
   if a.input.is_symlink() or not a.input.is_file() or a.input.stat().st_size>2_000_000:raise ValueError("invalid input")
   d=json.loads(a.input.read_text())
-  expected={"next":{"phases","states"},"metrics":{"events"},"retry":{"attempts","hypothesis","max_attempts"},"policy":{"action","policy"},"parallel":{"tasks","states","capacity"},"validate":{"phases"}}
+  expected={"next":{"phases","states"},"metrics":{"events"},"retry":{"attempts","hypothesis","max_attempts"},"policy":{"action","policy"},"parallel":{"tasks","states","capacity"},"validate":{"phases"},"coverage":{"requirements","phases","links"}}
   if not isinstance(d,dict) or set(d)!=expected[a.action]:raise ValueError("invalid request")
   if a.action=="next":r=next_steps(**d)
   elif a.action=="metrics":r=metrics(**d)
@@ -119,6 +146,7 @@ def main():
    if not isinstance(d["policy"],list) or any(not isinstance(x,list) or len(x)!=3 or not valid_id(x[0]) or not valid_id(x[1]) or x[2] not in ("read","write") for x in d["policy"]):raise ValueError("invalid policy")
    r={"state":assess(d["action"],{tuple(x) for x in d["policy"]}),"authorization_granted":False}
   elif a.action=="parallel":r=batch(**d)
+  elif a.action=="coverage":r=coverage(**d)
   else:r=validate(**d)
   print(json.dumps(r,ensure_ascii=False));return 0
  except (ValueError,TypeError,KeyError,OSError) as exc:

@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.116
+# Gestor de Skills 0.4.117
+
+**Novedades 0.4.117:** Bibliotecario 0.3.21 recupera referencias de procedimientos y cautelas junto al catálogo, conserva referencias en MCP y permite combinar antecedentes de expedientes explícitos mediante consulta local acotada. Ingeniería fiable 0.1.3 comprueba cobertura requisito–criterio–fase. Control del Laboratorio 0.2.26 incorpora revisión metodológica por clases de evidencia; ausencia de observación no implica incumplimiento. El despliegue y la evaluación independiente de agentes requieren verificación separada.
 
 **Novedades 0.4.116:** Control del Laboratorio 0.2.25 consolida la apertura, envío único y recuperación visual de respuestas finales entre conversaciones de ChatGPT. Reutiliza una sola ventana Firefox verificada, pestañas propias, capturas solapadas y retorno al chat de origen. Distingue comunicación completa, resolución del encargo, disponibilidad MCP y transferencia literal por CDC. Evidencias privadas en Bibliotecario.
 
