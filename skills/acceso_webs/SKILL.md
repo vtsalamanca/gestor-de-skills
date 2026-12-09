@@ -1,7 +1,7 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.18
+version: 0.5.19
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
@@ -90,3 +90,6 @@ Para catálogos de cualquier sector, usar `tools/evidencia_navegacion.py` y [el 
 
 ## Detección de desafíos basada en evidencia (0.5.13)
 Una palabra como CAPTCHA, access denied o checking your browser dentro de scripts, comentarios, plantillas o atributos no acredita un bloqueo. Usar `tools/detector_desafios.py` para separar títulos, texto de verificación visible, formularios y rutas de desafío de código inactivo. Un HTML indeterminado no demuestra acceso ni bloqueo confirmado: detener la extracción automática si hay incertidumbre de seguridad. HTTP 401/403/429, CAPTCHA confirmado, error de certificado y denegación explícita no autorizan reintentos ni cambios de método para sortearlos. Si no hay señales positivas y faltan datos, conservar el estado contenido no verificado; solo considerar la navegación ordinaria autorizada y detenerse ante cualquier desafío. No confundir la ausencia de señales con prueba de datos correctos. Añadir regresiones de falsos positivos y bloqueos reales.
+
+## Contenido multimedia público
+M10: descubrir oEmbed/reproductor oficial; M20: leer JSON estructurado del HTML público. Validar ID exacto, estado y campos; separar descripción, subtítulos y reproducción real. Error del lector no implica denegación del origen. No sortear restricciones ni registrar URLs firmadas.
