@@ -16,7 +16,7 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión empaquetada | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.39 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `organizaciondeltrabajo` | 0.2.40 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
 | `control-laboratorio` | 0.2.22 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.17 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.2 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
@@ -28,6 +28,9 @@
 | `crear-skills` | sin versión individual | Diseñar habilidad y tests | `skills/crear-skills/SKILL.md` | L0 |
 | `integrar-skills` | 0.1.2 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
 | `inventariar-skills` | 0.1.1 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
+
+## Personalización compartida
+Para instrucciones de varios asistentes: `organizaciondeltrabajo` → `references/personalizacion-maestra.md`. Separar generación, aplicación, carga y comportamiento; mantener configuraciones privadas fuera del repositorio.
 
 ## Conversaciones independientes
 Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-laboratorio` → [22-conversaciones-chatgpt.md](22-conversaciones-chatgpt.md), más `acceso_webs` si procede. Apertura y respuesta visible acreditadas; extracción literal completa solo cuando se verifica.

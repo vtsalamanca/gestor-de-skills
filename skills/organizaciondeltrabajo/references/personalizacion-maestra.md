@@ -1,0 +1,19 @@
+# Personalización maestra y verificación por cliente
+
+## Principio
+Mantener una fuente común versionada de metodología y perfiles específicos por función y límite de cada cliente. La fuente de instrucciones privadas, los recibos de aplicación, las rutas de proyectos y los datos de cuenta permanecen en almacenamiento local autorizado. No publicar instrucciones particulares ni credenciales. La fuente canónica de procedimientos sigue siendo el Gestor de Skills; el Bibliotecario conserva la continuidad y las evidencias.
+
+## Procedimiento
+1. Recuperar las instrucciones vigentes, capacidades y permisos efectivos. Identificar propietario, perfil, cliente y destino. No deducir activación por instalar una skill o copiar un archivo.
+2. Generar propuestas desde reglas comunes y roles específicos; preservar reglas particulares de cada entorno. Validar Unicode, longitud real y límite vigente del proveedor, inventario, hashes y reproducibilidad. Mantener versiones anteriores y rechazar cambios de una misma versión sin revisión.
+3. Revisar diferencias, permisos y coste; aplicar solo mediante mecanismo soportado y autorizado. No eludir restricciones de edición. No crear automatizaciones, puentes ni privilegios por cambiar instrucciones.
+4. ChatGPT: comprobar la cuenta, guardar en el campo oficial y reabrir; verificar texto e instrucciones vigentes. Dot: comprobar sus instrucciones propias y acceso real; declaración del titular no equivale a lectura independiente. Codex local: comprobar el mecanismo global AGENTS.md y las instrucciones de repositorio, conservar overrides y verificar carga en nueva sesión. Si la versión instalada ofrece un diagnóstico de entrada, comprobar inclusión sin imprimir el contexto completo ni invocar un modelo; no confundirlo con prueba de comportamiento. Otros agentes: identificar el mecanismo de configuración real, preservar restricciones de herramientas y datos, no alterar prompts de seguridad fijados ni código operativo sin revisión.
+5. Para instalaciones nuevas y portables, generar versión reducida dentro del límite comprobado, conservar onboarding, identidad propia y aislamiento. Ensayar en staging, sin escribir discos físicos ni declarar una imagen instalada.
+6. Registrar por cliente versión, huella, evidencia de guardado, prueba de carga, prueba de comportamiento, fecha, pendiente y rollback. Estados distintos: generado, distribuido, guardado, carga verificada, comportamiento comprobado, bloqueado. Conservar los perfiles activos si no hay una mejora demostrada.
+7. Aplicar autorización de catalogación, resguardo y distribución del lote. No publicar la fuente privada en repositorios públicos. Reutilizar la versión canónica de habilidades, el procedimiento oficial de publicación y las pruebas existentes.
+
+## Coordinación
+Definir objetivo, expediente, responsable, ejecutor autorizado, verificador, recurso y versión inicial. Evitar encargos duplicados o cambios concurrentes; usar mecanismos de entrega existentes si están realmente disponibles y comprobar recepción y resultado. Al terminar devolver evidencia, estado y próximos pasos. Un asistente puede auditar a otro mediante una prueba independiente autorizada; no presumir visibilidad de sus sesiones ni de sus razonamientos. Para evaluación de activación, utilizar casos inocuos y criterios observables en sesiones nuevas; no crear tareas recurrentes sin autorización.
+
+## Evidencia y límites
+El patrón fue probado localmente con un generador determinista de seis perfiles, comprobaciones de integridad, límites, Unicode, versiones y detección de alteraciones. La aplicación por cliente es independiente. Un diagnóstico de carga de Codex acredita inclusión del archivo en contexto, no la obediencia universal. Un paquete portátil probado en staging no acredita arranque físico. Cualquier incapacidad de consultar o editar un cliente debe permanecer explícita. Presupuesto adicional cero por defecto.

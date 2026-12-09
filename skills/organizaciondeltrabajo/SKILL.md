@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.39
+version: 0.2.40
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -56,6 +56,10 @@ Medir fricción de las tareas ordinarias: minutos, intervenciones manuales y rei
 
 ## Selección de herramientas locales y comparación
 Consultar [elección del entorno, capacidades y coste](references/seleccion-entorno-y-herramientas.md); priorizar Control Debian conectado y herramientas autorizadas, no la mención histórica de Desktop Commander.
+
+## Personalización compartida entre asistentes
+
+Al revisar o distribuir instrucciones de varios asistentes, aplicar [personalización maestra y verificación](references/personalizacion-maestra.md). Conservar las restricciones específicas, versiones y recibos de carga por cliente. Una propuesta generada no es una configuración activa.
 
 ## Distribución de trabajo
 

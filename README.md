@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.110
+# Gestor de Skills 0.4.111
+
+**Novedades 0.4.111:** organización del trabajo 0.2.40: personalización maestra multiasistente, distribución por cliente y verificación de carga.
 
 **Novedades 0.4.110:** consolidación de WMCTRL, reloj/MFA, conectividad privada, recuperación transversal y control de cierre.
 
