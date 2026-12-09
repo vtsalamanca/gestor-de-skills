@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.117
+# Gestor de Skills 0.4.118
+
+**Novedades 0.4.118:** ensayo de carga progresiva del Bibliotecario 0.3.22: manual principal compacto, reglas críticas visibles y contratos detallados en referencias canónicas. Sin nueva memoria ni cambios en permisos, motor de búsqueda o ejecución. La recuperación de candidatos y la aplicación conductual se evalúan por separado.
 
 **Novedades 0.4.117:** Bibliotecario 0.3.21 recupera referencias de procedimientos y cautelas junto al catálogo, conserva referencias en MCP y permite combinar antecedentes de expedientes explícitos mediante consulta local acotada. Ingeniería fiable 0.1.3 comprueba cobertura requisito–criterio–fase. Control del Laboratorio 0.2.26 incorpora revisión metodológica por clases de evidencia; ausencia de observación no implica incumplimiento. El despliegue y la evaluación independiente de agentes requieren verificación separada.
 
