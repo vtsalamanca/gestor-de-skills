@@ -666,12 +666,15 @@ def personal_export_reference(skill):
         return None
 
 
+_DECLARED_FUNCTIONS=("external_reusable","artifact_template","explicit_router","project_candidate")
+
 def merge_client_skills(rows, path):
     """Merge a bounded observation of the client's advertised skills into the existing index.
     Metadata only: no execution, permission, installation or activation inferred.
     Preserve local versions independently of observed versions and namespace external IDs.
     """
     import hashlib
+    from datetime import date as calendar_date
     if path.is_symlink() or not path.is_file() or path.stat().st_size>1000000:
         raise ValueError("invalid_client_skill_snapshot")
     raw=path.read_bytes()
@@ -682,11 +685,12 @@ def merge_client_skills(rows, path):
     skills=data["skills"]
     if type(date) is not str or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",date):
         raise ValueError("invalid_observation_date")
+    calendar_date.fromisoformat(date)
     if type(skills) is not list or not 1<=len(skills)<=1000:
         raise ValueError("invalid_snapshot_size")
     seen=set(); validated=[]
     for item in skills:
-        if type(item) is not dict or not {"uri","description"}<=set(item) or set(item)-{"uri","description","version"}:
+        if type(item) is not dict or not {"uri","description"}<=set(item) or set(item)-{"uri","description","version","observed_at","announced","declared_function"}:
             raise ValueError("invalid_skill_entry")
         uri=item["uri"]; desc=item["description"]; version=item.get("version")
         m=_SKILL_URI.fullmatch(uri) if isinstance(uri,str) and len(uri)<=240 else None
@@ -696,10 +700,23 @@ def merge_client_skills(rows, path):
             raise ValueError("invalid_or_duplicate_skill")
         if version is not None and (not isinstance(version,str) or not re.fullmatch(r"[0-9A-Za-z.+_-]{1,60}",version)):
             raise ValueError("invalid_observed_version")
-        seen.add(uri); validated.append((uri,m[1],m[2],desc,version))
+        seen_at=item.get("observed_at",date)
+        announced=item.get("announced",True)
+        if (type(announced) is not bool or not isinstance(seen_at,str)
+            or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",seen_at)
+            or calendar_date.fromisoformat(seen_at)>calendar_date.fromisoformat(date)
+            or (announced and seen_at!=date)):
+            raise ValueError("invalid_entry_observation")
+        declared=item.get("declared_function")
+        if declared is not None:
+            if (not isinstance(declared,dict) or set(declared)!={"type","description_sha256"}
+                or declared["type"] not in _DECLARED_FUNCTIONS
+                or declared["description_sha256"]!=hashlib.sha256(desc.encode()).hexdigest()):
+                raise ValueError("invalid_declared_function")
+        seen.add(uri); validated.append((uri,m[1],m[2],desc,version,seen_at,announced,declared))
     local={r["skill_uri"]:r for r in rows if r.get("skill_uri")}
     added=matched=0
-    for uri,plugin,skill,desc,version in validated:
+    for uri,plugin,skill,desc,version,seen_at,announced,declared in validated:
         if uri in local:
             row=local[uri]; matched+=1
         else:
@@ -713,9 +730,11 @@ def merge_client_skills(rows, path):
                 export=personal_export_reference(skill)
                 if export is not None:row["private_export"]=export
             rows.append(row);added+=1
-        row.update(client_observed=True,observed_at=date,observed_version=version)
+        row.update(client_observed=True,client_announced=announced,observed_at=seen_at,observed_version=version)
+        if declared is not None:row["declared_function"]=declared["type"]
+    current=[x for x in validated if x[6]]
     return {"status":"read","scope":data["scope"],"observed_at":date,
-            "observed_count":len(seen),"plugin_count":len({x[1] for x in validated}),
+            "observed_count":len(current),"retained_count":len(seen)-len(current),"indexed_count":len(seen),"plugin_count":len({x[1] for x in current}),
             "matched_local":matched,"entries":added,
             "sha256":hashlib.sha256(raw).hexdigest(),
             "live_verified":False,"authorization_granted":False}
@@ -795,8 +814,13 @@ def classify_catalog_rows(rows,path):
             row.update(functional_type="project_manual",project_ref=binding)
         elif row["source"]=="canonical_skill" and row.get("plugin") in ("gestor-de-skills","cdc-laboratorio"):
             row["functional_type"]="general_skill"
+        elif row["source"]=="observed_skill" and row.get("declared_function") in _DECLARED_FUNCTIONS:
+            row.update(functional_type=row["declared_function"],functional_basis="advertised_description")
         else:row["functional_type"]="unclassified_manual"
     counts={k:sum(r["functional_type"]==k for r in rows) for k in ("general_skill","project_manual","unclassified_manual","tool")}
+    for k in _DECLARED_FUNCTIONS:
+        count=sum(r["functional_type"]==k for r in rows)
+        if count:counts[k]=count
     return counts,{"state":state,"scope":"selected_manual_sources","confirmed_project_manuals":counts["project_manual"],"distinct_project_labels":len({r["project_ref"]["label"] for r in rows if r["functional_type"]=="project_manual"}),"authorization_granted":False}
 
 def catalog_query(query,kind="all",limit=5,group=None,source=None):

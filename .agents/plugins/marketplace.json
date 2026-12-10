@@ -7,7 +7,7 @@
     {
       "name": "gestor-de-skills",
       "description": "Doce habilidades con control-laboratorio e inventario individual MCP verificable, LAB-AUTH y Bibliotecario.",
-      "version": "0.4.128",
+      "version": "0.4.129",
       "source": {
         "source": "local",
         "path": "."

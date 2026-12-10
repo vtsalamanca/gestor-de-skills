@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.128
+# Gestor de Skills 0.4.129
+
+**Novedades 0.4.129:** observaciones de cliente con fecha por entrada, conservación explícita de referencias no anunciadas y clasificación externa por finalidad declarada ligada a la descripción; sin inferir permisos ni publicar metadatos particulares.
 
 **Novedades 0.4.128:** clasificación funcional de manuales de proyectos, habilidades generales, entradas sin clasificar y herramientas; vínculos privados explícitos en el índice de proyectos existente, con compatibilidad de identificadores y recuentos técnicos. Sin datos particulares en el paquete.
 

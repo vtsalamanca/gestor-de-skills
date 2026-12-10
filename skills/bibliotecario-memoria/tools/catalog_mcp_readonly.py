@@ -4,7 +4,7 @@ Not installed or attached by importing this module. No shell, writes or new stor
 """
 import json
 import re
-from recuperacion_capacidades import catalog_query
+from recuperacion_capacidades import catalog_query, _DECLARED_FUNCTIONS
 
 NAME = "debian_bibliotecario_catalog_search"
 KINDS = ("all", "manual", "tool")
@@ -37,8 +37,11 @@ _CANONICAL_REF = re.compile(r"[a-z0-9_-]+/(?:SKILL\.md|references/[a-z0-9_-]+\.m
 
 def _project_row(row):
     out={k:row[k] for k in FIELDS if k in row}
-    if row.get("functional_type") in ("general_skill","project_manual","unclassified_manual","tool"):
+    if type(row.get("client_announced")) is bool:out["client_announced"]=row["client_announced"]
+    if row.get("functional_type") in ("general_skill","project_manual","unclassified_manual","tool")+_DECLARED_FUNCTIONS:
         out["functional_type"]=row["functional_type"]
+    if row.get("functional_type") in _DECLARED_FUNCTIONS and row.get("functional_basis")=="advertised_description":
+        out["functional_basis"]="advertised_description"
     ref=row.get("project_ref")
     if row.get("functional_type")=="project_manual" and isinstance(ref,dict) and set(ref)=={"label","index_state"}:
         label=ref["label"]
