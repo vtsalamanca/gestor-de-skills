@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.129
+# Gestor de Skills 0.4.130
+
+**Novedades 0.4.130:** frontera entre procedimientos reutilizables de autenticación y datos de proyectos, identidad y evidencia de autonomía, renovación autorizada y clasificación de fallos. Sin datos particulares ni cambios de ejecución.
 
 **Novedades 0.4.129:** observaciones de cliente con fecha por entrada, conservación explícita de referencias no anunciadas y clasificación externa por finalidad declarada ligada a la descripción; sin inferir permisos ni publicar metadatos particulares.
 

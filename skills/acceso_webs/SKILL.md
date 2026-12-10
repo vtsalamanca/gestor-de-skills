@@ -1,7 +1,7 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.19
+version: 0.5.20
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
@@ -17,7 +17,7 @@ En nuestro contexto, toda comprobación operativa de BrowserLearn (emparejamient
 
 
 ## Propósito
-Metodología transversal de investigación de fuentes web, autenticación autorizada, extracción y diseño de conectores. Generaliza el aprendizaje acumulado en proyectos anteriores sin incorporar dependencias, rutas o supuestos exclusivos de una web. La habilidad original «autenticarse» no fue localizada; no se afirma una migración íntegra.
+Metodología transversal de investigación de fuentes web, autenticación autorizada, extracción y diseño de conectores. Generaliza el aprendizaje acumulado en proyectos anteriores sin incorporar dependencias, rutas o supuestos exclusivos de una web. Los manuales particulares de autenticación pertenecen a su proyecto consumidor: consultar su original mediante Bibliotecario si procede. Esta habilidad consolida únicamente los patrones transversales; no presupone una migración íntegra ni acceso a credenciales.
 
 ## Frontera entre mecanismo general y conocimiento de dominio
 

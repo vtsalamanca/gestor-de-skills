@@ -59,6 +59,15 @@ Estados: DOCUMENTADO, PROBADO_SINTETICO, VERIFICADO_EN_ORIGEN, VERIFICADO_EXTREM
 - Debian privado: /home/labgestor/proyectos/_gestion/credenciales-laboratorio/almacen.py. Ruta opcional y local, NO dependencia obligatoria de la habilidad.
 - Catálogo versionado complementario: inventariar-skills/references/inventario-acceso-web-2026-10-27.md.
 
+## Frontera funcional y autonomía verificable
+
+Conservar la configuración de cuentas, orígenes, adaptadores, formularios, selectores y pruebas de cada portal en su proyecto particular. El procedimiento general no autoriza el traslado de secretos entre dispositivos o proveedores.
+
+- Distinguir herramienta ausente, coste desconocido, fallo de red, formulario visible, intervención humana, caducidad explícita, identidad distinta, permiso denegado y credencial rechazada. Ante identidad distinta, detener la lectura privada; ante credencial rechazada, no repetir el envío. El acceso no comprobado nunca equivale a ausencia de novedades.
+- La identidad esperada y la lectura privada inocua deben acreditarse en el entorno de destino. Una pestaña nueva, un proceso nuevo y un ejecutor limpio prueban propiedades diferentes. Para autonomía, exigir otra ejecución independiente y registrar intervalo y alcance; una renovación simulada no demuestra renovación real.
+- Con OAuth autorizado, proteger la rotación mediante exclusión mutua y persistencia atómica en el almacén aprobado; validar callback, state y PKCE cuando proceda. No registrar códigos o tokens ni revocar sesiones preexistentes durante una limpieza de prueba.
+- Separar la autenticación de las acciones de negocio. Un éxito de transporte o un proceso con salida cero no acredita acceso, cobertura, persistencia o entrega. Los clasificadores de evidencia trabajan con señales verificadas, no sustituyen al adaptador ni son pruebas de login.
+
 ## Criterio de cierre
 
 Producir matriz «infraestructura | sesión | credenciales | consentimiento | transporte | DOM | dato | archivo | seguimiento | recuperación», con estado y evidencia POR CASILLA. No declarar un login por haber leído una contraseña; no declarar autorización OAuth por haber redactado el cliente.
