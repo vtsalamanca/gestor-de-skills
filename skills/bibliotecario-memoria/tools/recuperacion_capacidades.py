@@ -374,6 +374,64 @@ def catalog_rows(skill_root,inventory,tool_catalogs=()):
                 "source":"local_catalog","ref":path.name+":"+str(n)})
     return rows,meta
 
+# Bounded discovery from headings of directly linked canonical references.
+# No private exports, historical corpus, unlinked files, body text or commands.
+_REFERENCE_GENERIC=set("manual referencia guia detalle procedimiento operativo operativa actual estado consulta consultar comprueba busca recupera localiza encuentra lee leer revisa verifica prueba skill herramienta herramientas sistema laboratorio debian mcp version seguridad uso casos ejemplo ejemplos paso pasos general".split())
+
+def reference_heading_hits(query,rows):
+    """High-coverage lexical evidence; one distinctive word only if one owner.
+
+    Read the same canonical files as the existing locator, not a second index.
+    Explicit IDs, ordinary explanations and structured IDs skip this pass.
+    """
+    from pathlib import Path
+    if clearly_conceptual(query):return {}
+    clauses=[manual_tokens(s)-_REFERENCE_GENERIC for s in re.split(r"\by\b|[;\n]",query,flags=re.I)]
+    clauses=[q for q in clauses if q]
+    if not clauses:return {}
+    single=len(clauses)==1 and len(clauses[0])==1
+    if single and len(next(iter(clauses[0])))<5:return {}
+    matches={}
+    for row in rows:
+        if row.get("source")!="canonical_skill" or not row.get("_skill_root"):continue
+        sid=row["id"]
+        if not re.fullmatch(r"[a-z0-9_-]+",sid):continue
+        root=Path(row["_skill_root"])
+        manual=root/sid/"SKILL.md"
+        if manual.resolve()!=manual or manual.is_symlink() or not manual.is_file():continue
+        try:
+            with manual.open(encoding="utf-8") as f:raw=f.read(32769)
+            if len(raw)>32768:raw=raw[:32768].rsplit("\n",1)[0]
+            names=list(dict.fromkeys(re.findall(r"\]\(references/([a-z0-9_-]+\.md)(?:#[^)\s]+)?\)",raw)))[:64]
+            for name in names:
+                if re.search(r"histor(?:ico|ica|icos|icas)|obsolete|obsolet|archive|archivado",name):continue
+                path=root/sid/"references"/name
+                if path.resolve()!=path or path.is_symlink() or not path.is_file():continue
+                with path.open(encoding="utf-8") as f:body=f.read(12289)
+                if len(body)>12288:body=body[:12288].rsplit("\n",1)[0]
+                fence=None
+                for n,line in enumerate(body.splitlines(),1):
+                    mark=re.match(r"^\s*(`{3,}|~{3,})",line)
+                    if mark:
+                        if fence is None:fence=mark[1][0]
+                        elif mark[1][0]==fence:fence=None
+                        continue
+                    if fence is not None:continue
+                    heading=re.match(r"^#{1,4}\s+(.{1,220})$",line)
+                    if not heading:continue
+                    words=manual_tokens(heading[1])-_REFERENCE_GENERIC
+                    for clause in clauses:
+                        common=clause&words
+                        if not ((single and common==clause) or
+                                (len(common)>=2 and len(common)/len(clause)>=.75)):continue
+                        score=10+min(len(common),4)
+                        ref=str(path.relative_to(root))
+                        matches.setdefault(sid,[]).append((score,ref,ref+":"+str(n)))
+        except (OSError,ValueError,TypeError):
+            continue
+    if single and len(matches)!=1:return {}
+    return {sid:sorted(set(hits),key=lambda x:(-x[0],x[1],x[2]))[:4] for sid,hits in matches.items()}
+
 def procedure_candidates(query,row):
     """Resolve only references explicitly linked by a selected canonical manual.
     Return bounded locators, not executable text or inferred instructions.
@@ -406,7 +464,8 @@ def procedure_candidates(query,row):
             score=4*len(specific)+len(common)
             ref=str(path.relative_to(root))
             scores[ref]=max(scores.get(ref,0),score)
-    refs=sorted(scores,key=lambda x:(-scores[x],x))[:2]
+    ranked=sorted(scores,key=lambda x:(-scores[x],x))
+    refs=list(dict.fromkeys([*row.get("_heading_refs",[]),*ranked]))[:2]
     cautions=[]
     for ref in refs:
         with (root/ref).open(encoding="utf-8") as f:body=f.read(12289)
@@ -461,6 +520,14 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
         for r in rows if r["id"]!="buscar-comparar-productos"
         for e in r.get("routing_examples",[]))
     chat_route=kind=="manual" and chat_only_route(query,rows)
+    exact=query.strip().casefold()
+    identifier_like=bool(re.fullmatch(r"[a-z0-9]+(?:[-_][a-z0-9]+)+",exact) and any(c.isdigit() for c in exact))
+    exact_known=any(exact==str(r.get("id","")).casefold() or exact==str(r.get("skill_uri","")).casefold()
+                    for r in rows)
+    heading_hits=(reference_heading_hits(query,rows)
+                  if kind=="manual" and not conceptual and not exact_known and not identifier_like else {})
+    exact_primary_ids={r["id"] for r in rows for e in r.get("routing_examples",[])
+                   if e["role"]=="primary" and manual_tokens(e["example"])==q} if kind=="manual" else set()
     docs=[]
     for r in rows:
         if kind!="all" and r["kind"]!=kind:continue
@@ -480,10 +547,13 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
     df=Counter(w for r,a,b,c in docs for w in a|b|c)
     hits=[]
     for r,a,b,c in docs:
+        # Structured identifiers are not loose bag-of-words queries: a fragment
+        # of an unknown ID cannot authorize a candidate, even with aliases.
+        if identifier_like and exact!=r["id"].casefold() and not q<=(a|b|c):continue
         if chat_route and r["id"]=="conectividad-local" and query.strip()!=r["id"]:continue
         # A context-supported operational query can incidentally match the shopping
         # manual via generic terms. Preserve explicit/mixed shopping requests.
-        if kind=="manual" and (context_refs or route_supported) and r["id"]=="buscar-comparar-productos":
+        if kind=="manual" and (context_refs or route_supported or heading_hits) and r["id"]=="buscar-comparar-productos":
             shopping={"compra","comprar","precio","oferta","producto","productos","stock","tienda","amazon","chollo","presupuesto","vendedor","comprame","adquirir","coste","cuesta","barato","barata","baratos","baratas","cable","cargador","portatil","aspiradora","recomienda","recomiendame","recomendacion","mejor","mejores","compara","comparativa","marca","modelo"}
             if not q&shopping and query.strip()!=r["id"]:continue
         score=sum(math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*
@@ -505,19 +575,26 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
             if matched:
                 score+=max(x[0] for x in matched)
                 r={**r,"routing_refs":sorted({x[1] for x in matched})}
+            if r["id"] in heading_hits:
+                evidence=heading_hits[r["id"]]
+                # The canonical explicit route has priority over indirect heading evidence.
+                if not exact_primary_ids or r["id"] in exact_primary_ids:score+=evidence[0][0]
+                r={**r,"_heading_refs":list(dict.fromkeys(x[1] for x in evidence))[:2],
+                   "routing_refs":sorted(set(r.get("routing_refs",[]))|{x[2] for x in evidence})}
             if r["id"] in context_refs:
                 score+=6
                 r={**r,"routing_refs":sorted(set(r.get("routing_refs",[]))|{context_refs[r["id"]]}),
                    "context_suggestion":True}
         exact=query.strip().casefold()
         if exact==r["id"].casefold() or exact==str(r.get("skill_uri","")).casefold():score+=1000
+        elif r.get("functional_type")=="project_manual" and exact==r["project_ref"]["label"].casefold():score+=950
         elif r.get("source")=="observed_skill" and exact==r["id"].rsplit("/",1)[-1].casefold():score+=900
         elif exact=="cdc" and r.get("skill_uri")=="skills://plugins/cdc-laboratorio/comunicacion-chats":score+=1000
         if score>0:hits.append((score,r))
     hits.sort(key=lambda x:(-x[0],x[1]["id"]))
     out=[]
     for score,r in hits[:limit]:
-        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle","routing_examples","lab_context_ref","lab_context_examples","coordination_ref","_skill_root")}
+        item={k:v for k,v in r.items() if k not in ("description","activation_description","subtitle","routing_examples","lab_context_ref","lab_context_examples","coordination_ref","_skill_root","_heading_refs")}
         if r["kind"]=="manual":
             try:item.update(procedure_candidates(query,r))
             except (OSError,ValueError,TypeError):
@@ -527,7 +604,7 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
         out.append(item)
     return {"results":out,"candidate_count":len(hits),"scope":kind,
         "group":group,"source":source,"authorization_granted":False,"execution":"disabled",
-        "catalog_engine":"routing-v2",
+        "catalog_engine":"routing-v3",
         "routing_hint":"conceptual_only" if conceptual else "candidate_reference",
         "limitation":"Candidate references only; contextual suggestions are not verified activation, contract or permission."}
 
@@ -643,6 +720,85 @@ def merge_client_skills(rows, path):
             "sha256":hashlib.sha256(raw).hexdigest(),
             "live_verified":False,"authorization_granted":False}
 
+_PROJECT_BINDINGS_SCHEMA="""CREATE TABLE IF NOT EXISTS manual_project_bindings (
+    uri TEXT PRIMARY KEY, project_label TEXT NOT NULL, indexed_project TEXT,
+    source TEXT NOT NULL CHECK(source='owner_confirmed'))"""
+
+def _binding_valid(uri,label,indexed):
+    return (isinstance(uri,str) and len(uri)<=240
+            and bool(_SKILL_URI.fullmatch(uri) or re.fullmatch(r"skill://user/[a-f0-9]{32}/[a-z0-9_-]+/SKILL[.]md",uri))
+            and isinstance(label,str) and 1<=len(label)<=100 and label==label.strip()
+            and all(c.isalnum() or c in " -_" for c in label)
+            and (indexed is None or indexed==label))
+
+def bind_project_manuals(path,bindings):
+    """Explicit owner-confirmed links in the existing project index. No automatic migration."""
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    p=Path(path)
+    if p.is_symlink() or not p.is_file():raise ValueError("project_index_required")
+    if type(bindings) is not list or not 1<=len(bindings)<=100:raise ValueError("invalid_bindings")
+    seen=set()
+    for b in bindings:
+        if type(b) is not dict or set(b)!={"uri","project_label","indexed_project"} or not _binding_valid(b["uri"],b["project_label"],b["indexed_project"]) or b["uri"] in seen:
+            raise ValueError("invalid_binding")
+        seen.add(b["uri"])
+    with closing(sqlite3.connect(p.resolve().as_uri()+"?mode=rw",uri=True,timeout=10)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute(_PROJECT_BINDINGS_SCHEMA)
+        count=0
+        for b in bindings:
+            u,l,i=b["uri"],b["project_label"],b["indexed_project"]
+            if i is not None and not db.execute("SELECT 1 FROM files WHERE project=? LIMIT 1",(i,)).fetchone():
+                raise ValueError("project_not_indexed")
+            old=db.execute("SELECT project_label,indexed_project,source FROM manual_project_bindings WHERE uri=?",(u,)).fetchone()
+            if old is not None:
+                if old!=(l,i,"owner_confirmed"):raise ValueError("binding_conflict")
+                continue
+            db.execute("INSERT INTO manual_project_bindings VALUES (?,?,?,'owner_confirmed')",(u,l,i))
+            count+=1
+        return count
+
+def project_manual_bindings(path):
+    """Read only confirmed relationships; never expose files or project contents."""
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    p=Path(path)
+    if p.is_symlink() or not p.is_file():raise ValueError("project_index_required")
+    with closing(sqlite3.connect(p.resolve().as_uri()+"?mode=ro",uri=True,timeout=3)) as db:
+        db.execute("BEGIN")
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='manual_project_bindings'").fetchone():return None
+        rows=db.execute("SELECT uri,project_label,indexed_project,source FROM manual_project_bindings LIMIT 1001").fetchall()
+        if len(rows)>1000:raise ValueError("binding_limit")
+        out={}
+        for u,l,i,s in rows:
+            if s!="owner_confirmed" or not _binding_valid(u,l,i) or u in out:raise ValueError("invalid_binding")
+            state="scope_only" if i is None else ("indexed" if db.execute("SELECT 1 FROM files WHERE project=? LIMIT 1",(i,)).fetchone() else "not_currently_indexed")
+            out[u]={"label":l,"index_state":state}
+        return out
+
+def classify_catalog_rows(rows,path):
+    import sqlite3
+    try:
+        bindings=project_manual_bindings(path)
+        state="read" if bindings is not None else "not_configured"
+    except (OSError,ValueError,TypeError,sqlite3.Error):
+        state="unavailable" if path.exists() or path.is_symlink() else "not_configured"
+        bindings=None
+    bindings=bindings or {}
+    for row in rows:
+        binding=bindings.get(row.get("skill_uri"))
+        if row["kind"]=="tool":row["functional_type"]="tool"
+        elif binding:
+            row.update(functional_type="project_manual",project_ref=binding)
+        elif row["source"]=="canonical_skill" and row.get("plugin") in ("gestor-de-skills","cdc-laboratorio"):
+            row["functional_type"]="general_skill"
+        else:row["functional_type"]="unclassified_manual"
+    counts={k:sum(r["functional_type"]==k for r in rows) for k in ("general_skill","project_manual","unclassified_manual","tool")}
+    return counts,{"state":state,"scope":"selected_manual_sources","confirmed_project_manuals":counts["project_manual"],"distinct_project_labels":len({r["project_ref"]["label"] for r in rows if r["functional_type"]=="project_manual"}),"authorization_granted":False}
+
 def catalog_query(query,kind="all",limit=5,group=None,source=None):
     from pathlib import Path
     home=Path.home()
@@ -696,6 +852,7 @@ def catalog_query(query,kind="all",limit=5,group=None,source=None):
         for row in rows:
             row.pop("routing_examples",None)
         add_route_examples(home/"proyectos/gestor-de-skills/skills",rows)
+    functional_counts,classification=classify_catalog_rows(rows,home/"bibliotecario-piloto/proyectos_indice.sqlite3")
     if kind=="all":
         result={"manuals":discover_catalog(query,rows,"manual",limit,None,source),
             "tools":discover_catalog(query,rows,"tool",limit,group,source),
@@ -706,6 +863,8 @@ def catalog_query(query,kind="all",limit=5,group=None,source=None):
     result["coverage"]=coverage
     result["complete_selected_sources"]=all(v["status"]=="read" for v in coverage.values())
     result["counts"]={k:sum(r["kind"]==k for r in rows) for k in ("manual","tool")}
+    result["functional_counts"]=functional_counts
+    result["classification"]=classification
     return result
 
 

@@ -1,4 +1,8 @@
-# Gestor de Skills 0.4.126
+# Gestor de Skills 0.4.128
+
+**Novedades 0.4.128:** clasificación funcional de manuales de proyectos, habilidades generales, entradas sin clasificar y herramientas; vínculos privados explícitos en el índice de proyectos existente, con compatibilidad de identificadores y recuentos técnicos. Sin datos particulares en el paquete.
+
+**Novedades 0.4.127:** recuperación de candidatos mediante encabezados de referencias canónicas, precedencia de rutas explícitas y abstención ante identificadores estructurados desconocidos; piloto dinámico sin desplegar.
 
 **Novedades 0.4.126:** revisión paginada de acciones históricas sin reabrirlas, paquetes de contexto que no confunden revisión pendiente con cierre, rutas naturales del índice operativo y autorización expresa de ejecutores tarificados.
 

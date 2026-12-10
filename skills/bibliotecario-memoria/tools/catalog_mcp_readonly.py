@@ -37,6 +37,13 @@ _CANONICAL_REF = re.compile(r"[a-z0-9_-]+/(?:SKILL\.md|references/[a-z0-9_-]+\.m
 
 def _project_row(row):
     out={k:row[k] for k in FIELDS if k in row}
+    if row.get("functional_type") in ("general_skill","project_manual","unclassified_manual","tool"):
+        out["functional_type"]=row["functional_type"]
+    ref=row.get("project_ref")
+    if row.get("functional_type")=="project_manual" and isinstance(ref,dict) and set(ref)=={"label","index_state"}:
+        label=ref["label"]
+        if isinstance(label,str) and 1<=len(label)<=100 and all(c.isalnum() or c in " -_" for c in label) and ref["index_state"] in ("indexed","scope_only","not_currently_indexed"):
+            out["project_ref"]={"label":label,"index_state":ref["index_state"]}
     if row.get("kind")=="manual" and row.get("source")=="observed_skill" and row.get("plugin")=="user":
         out["native_read_state"]="observed_only"
         export=row.get("private_export")
@@ -67,8 +74,8 @@ def _section(section):
     out={"results":[_project_row(row) for row in section["results"]],
          "candidate_count":section["candidate_count"],"scope":section["scope"],
          "execution":"disabled","authorization_granted":False}
-    if section.get("catalog_engine")=="routing-v2":
-        out["catalog_engine"]="routing-v2"
+    if section.get("catalog_engine") in ("routing-v2","routing-v3"):
+        out["catalog_engine"]=section["catalog_engine"]
     if section.get("routing_hint") in ("conceptual_only","candidate_reference"):
         out["routing_hint"]=section["routing_hint"]
     return out
@@ -96,6 +103,8 @@ def search(args):
     out = {k:result[k] for k in ("coverage","counts","complete_selected_sources","sources")}
     if "client_catalog" in result:
         out["client_catalog"]=result["client_catalog"]
+    for key in ("functional_counts","classification"):
+        if key in result:out[key]=result[key]
     if kind=="all":
         out.update(manuals=_section(result["manuals"]), tools=_section(result["tools"]))
     else:

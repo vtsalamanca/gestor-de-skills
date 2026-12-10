@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.42
+version: 0.2.43
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -14,6 +14,8 @@ Antes de diagnosticar o sustituir una capacidad previamente operativa, aplicar l
 **Lectura progresiva:** primero metadatos, luego resumen e índice; abrir instrucciones específicas solo si aplican. Conservar condiciones críticas en la entrada. Para nuevas skills usar [formato](../crear-skills/SKILL.md); para contexto, [vista compacta](../bibliotecario-memoria/references/contexto-operativo.md).
 
 ## Alcance y activación
+
+**Proyectos:** contienen habilidades, herramientas y datos; no son habilidades generales. Bibliotecario vincula manuales y expedientes confirmados. Gestor distribuye conocimiento reutilizable, no proyectos personales. SKILL.md no determina el tipo funcional.
 
 **Primero conocimiento consolidado:** consultar la skill y su referencia concreta. Histórico solo ante vacío, contradicción o fallo; estado vigente si la tarea lo necesita. No cargar contexto ajeno.
 Para transferencias o conexiones entre dispositivos, seleccionar [conectividad-local](../conectividad-local/SKILL.md). Leer especialistas por necesidad operativa, no por palabras aisladas ni por inventario. Distinguir especialista principal, dependencias obligatorias y complementarias justificadas. Una habilidad adicional solo se abre si contribuye al objetivo o una obligación explícita; no cargar el catálogo entero. Para cualquier búsqueda de compra (también breve y sin nombrar Debian), leer y aplicar buscar-comparar-productos antes de responder; no recomendar una oferta sin ficha vigente, precio y stock contrastados en la tienda solicitada; para estado de skills leer inventariar-skills; para seguridad o licencias leer auditar-skills. Las consultas conceptuales ordinarias no requieren esta organización. Ingeniería ante diagnóstico técnico profundo, código, regresión o publicación, no por una consulta simple de estado; memoria ante recuperación o continuidad concreta. No cargar creación, integración o inventario por una mera auditoría si no son necesarios.
