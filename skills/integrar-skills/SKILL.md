@@ -1,7 +1,7 @@
 ---
 name: integrar-skills
 description: Comprueba la versión efectiva, caché, marketplace, disponibilidad y lectura de skills en Codex y ChatGPT; planifica integración en agentes y GitHub Actions, compatibilidad, permisos y pruebas. No instala ni distribuye sin autorización.
-version: 0.1.2
+version: 0.1.3
 ---
 # Integrar skills por entorno
 
@@ -40,4 +40,4 @@ Tras modificar una skill del Gestor de Skills, aplicar el procedimiento de `inge
 
 ## Puente binario verificado: GitHub Actions → Plugin Creator (23-10-2026)
 
-El [caso histórico del puente binario](references/publicacion-historica.md) documenta la prueba original de octubre (ocho skills entonces), **no es el procedimiento vigente**. Usar el runbook canónico de publicación anterior, con las doce habilidades actuales, permisos explícitos, hash y control de release. No repetir rutas antiguas ni activar publicación automática.
+El [caso histórico del puente binario](references/publicacion-historica.md) documenta la prueba original de octubre (ocho skills entonces), **no es el procedimiento vigente**. Usar el runbook canónico de publicación anterior, con el inventario canónico vigente, permisos explícitos, hash y control de release. No repetir rutas antiguas ni activar publicación automática.

@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.30
+version: 0.3.31
 ---
 # Bibliotecario — memoria y documentación
 

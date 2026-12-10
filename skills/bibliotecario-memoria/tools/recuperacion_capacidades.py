@@ -570,8 +570,10 @@ def discover_catalog(query,rows,kind="all",limit=5,group=None,source=None):
                 common=terms&q
                 if terms==q or (len(common)>=2 and len(common)/len(terms)>=.60):
                     weight=1.0 if e["role"]=="primary" else .70
-                    exact_primary=e["role"]=="primary" and terms==q
-                    matched.append((weight*len(common)/len(terms)*(15 if exact_primary else 5),e["ref"]))
+                    # Fully covered, sufficiently specific primary phrases keep their
+                    # weight inside longer requests. Partial matches stay weaker.
+                    covered_primary=e["role"]=="primary" and (terms==q or (len(terms)>=4 and terms<=q))
+                    matched.append((weight*len(common)/len(terms)*(15 if covered_primary else 5),e["ref"]))
             if matched:
                 score+=max(x[0] for x in matched)
                 r={**r,"routing_refs":sorted({x[1] for x in matched})}

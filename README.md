@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.130
+# Gestor de Skills 0.4.131
+
+**Novedades 0.4.131:** especialista configuracion-chatgpt para ajustes oficiales del cliente, plugins/MCP y onboarding LUP, sin duplicar permisos, fuentes ni servicios. Mejora de recuperación de autenticación de portales.
 
 **Novedades 0.4.130:** frontera entre procedimientos reutilizables de autenticación y datos de proyectos, identidad y evidencia de autonomía, renovación autorizada y clasificación de fallos. Sin datos particulares ni cambios de ejecución.
 
@@ -58,7 +60,8 @@ LAB-HOOKS: seguimiento local, verificacion de evidencias y agentes. Los hooks na
 
 Repositorio canónico independiente para skills transversales de ChatGPT y Codex.
 
-Complemento privado con doce skills especializadas. [Índice de activación y procedimientos vigentes](skills/control-laboratorio/references/20-indice-operativo.md):
+Complemento privado con trece skills especializadas. [Índice de activación y procedimientos vigentes](skills/control-laboratorio/references/20-indice-operativo.md):
+- `configuracion-chatgpt`: configuración del cliente, personalización, plugins/MCP y onboarding portátil; sin permisos automáticos.
 - `conectividad-local`: LocalSend, Tailscale, Taildrop y seleccion de canales autorizados; LAB-CONNECT.
 - `control-laboratorio`: **habilidad principal** para operar Debian, LAB-AUTH, Bibliotecario y GitHub; incluye inventario MCP, análisis de eficiencia y registro de BrowserLearn local para grabación manual de procedimientos web.
 - `descubrir-skills`: búsqueda y comparación de skills en GitHub, Skills.sh y Agensi (fichas; no importar contenidos sin licencia y auditoría).

@@ -16,18 +16,20 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión fuente local | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.43 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.33 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
-| `bibliotecario-memoria` | 0.3.30 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
-| `ingenieria-fiable` | 0.1.3 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
+| `organizaciondeltrabajo` | 0.2.44 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.34 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `bibliotecario-memoria` | 0.3.31 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
+| `ingenieria-fiable` | 0.1.4 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `conectividad-local` | 0.1.4 | Transferencias y conexiones entre dispositivos (LocalSend, Taildrop, Tailscale) | `skills/conectividad-local/SKILL.md` | L0 + sondas LAN |
 | `acceso_webs` | 0.5.20 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
 | `buscar-comparar-productos` | 0.3.23 | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
 | `descubrir-skills` | sin versión individual | Buscar alternativas de habilidades | `skills/descubrir-skills/SKILL.md` | L0 |
 | `auditar-skills` | sin versión individual | Seguridad/coste/licencia de habilidades | `skills/auditar-skills/SKILL.md` | L0 |
 | `crear-skills` | sin versión individual | Diseñar habilidad y tests | `skills/crear-skills/SKILL.md` | L0 |
-| `integrar-skills` | 0.1.2 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
+| `integrar-skills` | 0.1.3 | Compatibilidad, plugin y Codex | `skills/integrar-skills/SKILL.md` | L0 |
 | `inventariar-skills` | 0.1.1 | Inventario de versiones y permisos | `skills/inventariar-skills/SKILL.md` | L0 |
+
+| `configuracion-chatgpt` | 0.1.0 | Ajustes del cliente, plugins, MCP, onboarding LUP | `skills/configuracion-chatgpt/SKILL.md` | Candidata: L0/L1; escritura larga no homologada |
 
 ## Personalización compartida
 Para instrucciones de varios asistentes: `organizaciondeltrabajo` → `references/personalizacion-maestra.md`. Separar generación, aplicación, carga y comportamiento; mantener configuraciones privadas fuera del repositorio.
@@ -48,6 +50,14 @@ Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-
 | envia archivo por LocalSend | `conectividad-local` | `control-laboratorio` si opera Debian; verificar receptor |
 | actualiza el complemento | `control-laboratorio` | `ingenieria-fiable` → `actualizar-skills.md` vigente |
 | publica el plugin sin ZIP manual | `ingenieria-fiable` | `publicacion-autonoma-complemento.md` |
+| modifica la personalizacion de ChatGPT | `configuracion-chatgpt` | `organizaciondeltrabajo`; fuente maestra, editor oficial y relectura |
+| comprueba las instrucciones personalizadas de ChatGPT | `configuracion-chatgpt` | comparar perfil guardado, no reescribir por defecto |
+| actualiza herramientas MCP en ChatGPT | `configuracion-chatgpt` | `control-laboratorio` si hay diagnóstico de servidor; Refresh tools |
+| no aparecen las nuevas herramientas MCP en ChatGPT | `configuracion-chatgpt` | `control-laboratorio`; contrastar servidor y catálogo |
+| conecta un plugin en ChatGPT | `configuracion-chatgpt` | identidad, plan, autorización y cuenta del proveedor |
+| configura ChatGPT Free para el laboratorio portatil | `configuracion-chatgpt` | `organizaciondeltrabajo`, `control-laboratorio` si se prueba Debian |
+| autenticar un portal y separar su configuracion del conocimiento general | `acceso_webs` | `bibliotecario-memoria` si se recupera el proyecto; frontera funcional |
+| autenticar un portal | `acceso_webs` | `control-laboratorio` si es un portal del laboratorio; no abrir sin permiso |
 | repara BrowserLearn | `acceso_webs` | `control-laboratorio` + `ingenieria-fiable` y referencia BrowserLearn |
 | comprueba emparejamiento BrowserLearn | `acceso_webs` | `control-laboratorio` obligatorio; ingeniería si hay reparación de código |
 | entra en InfoJobs | `acceso_webs` | `control-laboratorio` + LAB-AUTH |

@@ -23,6 +23,7 @@ EXPECTED_SKILLS = {
     "bibliotecario-memoria",
     "control-laboratorio",
     "conectividad-local",
+    "configuracion-chatgpt",
     "acceso_webs",
     "buscar-comparar-productos",
     "auditar-skills",

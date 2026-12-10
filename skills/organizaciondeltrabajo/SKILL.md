@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.43
+version: 0.2.44
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -79,7 +79,7 @@ Antes de editar, revisar estado Git, rama y commit; pruebas locales primero. CI 
 Tras obtener autorización específica para el lote, seguir el [runbook vigente](../ingenieria-fiable/references/actualizar-skills.md), incluyendo pruebas, preservación de cambios locales, GitHub, paquete exacto, plugin privado existente, postflight y registro con readback. No usar como receta actual el material histórico anterior a las once habilidades ni exigir ZIP manual.
 
 ### Ruta vigente de publicación y recuperación
-Consultar el [índice operativo](../control-laboratorio/references/20-indice-operativo.md) y [publicación autónoma](../ingenieria-fiable/references/publicacion-autonoma-complemento.md). La fuente canónica tiene doce habilidades; no enviar ZIP al usuario ni seguir la ruta histórica sin justificar por qué falló la autónoma. Los procedimientos sustituidos se conservan en [histórico operativo](references/historico-operativo.md), solo para investigación y reversión.
+Consultar el [índice operativo](../control-laboratorio/references/20-indice-operativo.md) y [publicación autónoma](../ingenieria-fiable/references/publicacion-autonoma-complemento.md). Comprobar el inventario canónico; no enviar ZIP al usuario ni seguir la ruta histórica sin justificar por qué falló la autónoma. Los procedimientos sustituidos se conservan en [histórico operativo](references/historico-operativo.md), solo para investigación y reversión.
 
 ## Puerta de detección y autorización previa para catalogación y resguardo (29/10/2026)
 **Mantener los mismos disparadores que antes, pero detener la escritura hasta obtener permiso.** Si se ha instalado, creado, cambiado, sustituido, retirado o verificado materialmente una habilidad, herramienta, MCP, servicio, pasarela, agente o automatización, detectar proactivamente la necesidad de catalogación y resguardo **sin esperar un recordatorio**. Identificar qué catálogos, Bibliotecario, copias, ZIP, repositorios, publicaciones o índices se actualizarían.

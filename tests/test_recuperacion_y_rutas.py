@@ -7,7 +7,7 @@ class TestRutas(unittest.TestCase):
     def test_canonical_index_has_all_versions(self):
         text=INDEX.read_text()
         skills=list((ROOT/'skills').glob('*/SKILL.md'))
-        self.assertEqual(len(skills),12)
+        self.assertEqual(len(skills),13)
         for path in skills:
             name=path.parent.name
             self.assertIn(f'| `{name}` |',text)
