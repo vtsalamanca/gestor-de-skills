@@ -85,7 +85,7 @@ def compact(snap,budget=6000,include_text=False):
         # Reserve characters for omission counters and state changes.
         if size(out)+80>budget:
             out["records"].pop();out["omitted"]+=1;out["essential_omitted"]+=int(essential)
-    out["state"]="incomplete" if out["essential_omitted"] or out["pending_truncated"] else "ready_for_review"
+    out["state"]="incomplete" if out["essential_omitted"] or out["pending_truncated"] or out["historical_unreviewed"] else "ready_for_review"
     if size(out)>budget:raise ValueError("budget_exceeded")
     return out
 

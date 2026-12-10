@@ -22,7 +22,11 @@ class ContextoTests(unittest.TestCase):
   p=co.compact(self.snap(),500,True);self.assertLessEqual(co.size(p),500);self.assertEqual(p["state"],"incomplete")
  def test_match(self):
   s=self.snap();e=co.handoff(co.compact(s),"chatgpt","codex")
-  r=co.reconcile(e,self.snap(),"codex");self.assertEqual(r["state"],"references_match");self.assertFalse(r["permissions_transferred"])
+  r=co.reconcile(e,self.snap(),"codex");self.assertEqual(r["state"],"recovery_required");self.assertFalse(r["permissions_transferred"])
+  self.assertTrue(r["incomplete"])
+  ks.transition(self.db,"one",1,1,"resolved",2,0,"fixture-review-history")
+  s=self.snap();e=co.handoff(co.compact(s),"chatgpt","codex")
+  self.assertEqual(co.reconcile(e,s,"codex")["state"],"references_match")
  def test_tamper(self):
   s=self.snap();e=co.handoff(co.compact(s),"chatgpt","codex");e["body"]["sender"]="goose"
   with self.assertRaises(ValueError):co.reconcile(e,s,"codex")

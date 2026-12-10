@@ -49,6 +49,8 @@ class TestKnowledgeStatus(unittest.TestCase):
   with self.assertRaises(ValueError):m.transition(self.db,'w',2,0,'blocked',4,1,'otro-op')
  def test_supersedes_with_new_action_only(self):
   with self.assertRaises(ValueError):
+   m.transition(self.db,'w',2,0,'superseded',2,0,'no-self-supersedes')
+  with self.assertRaises(ValueError):
    m.transition(self.db,'w',2,0,'superseded',3,0,'bad-supersedes')
   result=m.transition(self.db,'w',2,0,'superseded',4,0,'reemplazo-justificado')
   self.assertEqual(result['status'],'saved')
@@ -70,6 +72,45 @@ class TestKnowledgeStatus(unittest.TestCase):
   self.assertEqual(b['jobs'][0]['pending']['open_count'],0)
   self.assertIsNone(b['next_offset'])
   self.assertEqual(before,self.db.read_bytes())
+ def test_information_checkpoint_does_not_hide_unreviewed_work(self):
+  with closing(sqlite3.connect(self.db)) as c,c:
+   c.execute("UPDATE jobs SET revision=5 WHERE id='w'")
+   c.execute("INSERT INTO checkpoints VALUES ('w',5,?)",(json.dumps([{"kind":"verified_result","text":"Resultado no relacionado"}]),))
+  p=m.pending(self.db,'w',limit=1)
+  self.assertEqual(p["open_count"],0)
+  self.assertTrue(p["review_required"])
+  self.assertEqual(p["historical_unreviewed_count"],2)
+  self.assertEqual(p["review_actions"][0]["revision"],4)
+  self.assertEqual(p["review_actions"][0]["status"],"historical_unreviewed")
+  self.assertTrue(p["review_truncated"])
+  self.assertEqual(p["next_review_offset"],1)
+  older=m.pending(self.db,'w',limit=1,review_offset=p["next_review_offset"])
+  self.assertEqual(older["review_actions"][0]["revision"],2)
+  self.assertFalse(older["review_truncated"])
+  self.assertIsNone(older["next_review_offset"])
+  m.transition(self.db,'w',4,0,'open',5,0,'review-open-fixture')
+  p=m.pending(self.db,'w')
+  self.assertEqual(p["open_count"],1)
+  self.assertEqual(p["review_actions"][0]["revision"],2)
+ def test_new_action_remains_open_across_checkpoints_atomically(self):
+  with closing(sqlite3.connect(self.db)) as c,c:
+   c.executescript("ALTER TABLE checkpoints ADD COLUMN id TEXT; ALTER TABLE checkpoints ADD COLUMN at TEXT;")
+   c.execute("INSERT INTO checkpoints VALUES ('w',5,?,'new-action','2026-12-10')",(json.dumps([{"kind":"next_action","text":"Pendiente declarado"}]),))
+   self.assertEqual(m.declare_checkpoint_actions(c,'new-action'),1)
+   c.execute("UPDATE jobs SET revision=5 WHERE id='w'")
+  with closing(sqlite3.connect(self.db)) as c,c:
+   c.execute("INSERT INTO checkpoints VALUES ('w',6,?,'result','2026-12-10')",(json.dumps([{"kind":"verified_result","text":"Otro resultado"}]),))
+   self.assertEqual(m.declare_checkpoint_actions(c,'result'),0)
+   c.execute("UPDATE jobs SET revision=6 WHERE id='w'")
+  p=m.pending(self.db,'w')
+  self.assertEqual(p["open_count"],1)
+  self.assertEqual(p["pending_actions"][0]["revision"],5)
+  self.assertEqual(p["historical_unreviewed_count"],2)
+  with closing(sqlite3.connect(self.db)) as c,c:
+   c.execute("BEGIN")
+   with self.assertRaises(ValueError):m.declare_checkpoint_actions(c,'new-action')
+  with closing(sqlite3.connect(self.db)) as c:
+   self.assertEqual(c.execute("SELECT count(*) FROM knowledge_action_events").fetchone()[0],1)
  def test_invalid_page(self):
   for kwargs in ({'offset':-1},{'limit':0},{'action_limit':0}):
    with self.assertRaises(ValueError):m.overview(self.db,**kwargs)

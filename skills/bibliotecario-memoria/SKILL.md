@@ -1,7 +1,7 @@
 ---
 name: bibliotecario-memoria
 description: Recupera expedientes, procedimientos aprendidos e hitos vigentes del laboratorio Debian; consulta Bibliotecario y registra hitos autorizados en SQLite. Para recuperar procedimientos de EducamosCLM o InfoJobs, incluso sin abrir sesión, leer también control-laboratorio. Contrasta la última revisión.
-version: 0.3.26
+version: 0.3.27
 ---
 # Bibliotecario — memoria y documentación
 
@@ -15,8 +15,8 @@ version: 0.3.26
 
 1. Descubrir herramientas efectivamente anunciadas. No inferir disponibilidad, permisos ni identidad del expediente. Usar búsqueda por título y ámbito confirmado; contrastar coincidencias, reutilizar ID real y consultar última revisión y pendientes. No crear registros de prueba para simular activación. No mezclar proyectos ni reutilizar IDs de ejemplo.
 2. Sin expediente identificado, resolverlo con find/brief o las herramientas tipadas visibles, como debian_bibliotecario_buscar y debian_bibliotecario_resumen cuando existan. Para consulta transversal usar knowledge_status.py paginado hasta next_offset=null o declarar cobertura parcial. Leer [contexto operativo](references/contexto-operativo.md) para contratos exactos, búsqueda por proyecto, estados y registro.
-3. Priorizar pending_knowledge/knowledge_pending, no next_actions histórico. Nunca cerrar por semejanza o antigüedad. Una transición requiere evidencia posterior del mismo expediente y clave idempotente; un pendiente bloqueado no está resuelto. Confirmar originales, versión y condiciones.
-4. Para recuperar un procedimiento de EducamosCLM, InfoJobs, BrowserLearn o un servicio del laboratorio, leer también [control-laboratorio](../control-laboratorio/SKILL.md) y su referencia operativa, incluso en solo lectura. Para continuar un incidente web, leer [acceso_webs](../acceso_webs/SKILL.md). Una consulta conceptual sin petición operativa no exige esas dependencias.
+3. Priorizar pending_knowledge/knowledge_pending, no next_actions histórico. Nunca cerrar por semejanza o antigüedad. Una transición requiere evidencia posterior del mismo expediente y clave idempotente; un pendiente bloqueado no está resuelto. Confirmar originales, versión y condiciones. `review_required` exige revisar y paginar `review_actions`: cero abiertos no significa cierre; no ejecutar históricos.
+4. Para recuperar un procedimiento de EducamosCLM, InfoJobs, BrowserLearn o un servicio del laboratorio, leer también [control-laboratorio](../control-laboratorio/SKILL.md) y su referencia operativa, incluso en solo lectura. Para continuar un incidente web, leer [acceso_webs](../acceso_webs/SKILL.md). Omitir dependencias en consultas conceptuales.
 5. Python estándar y SQLite local; coste adicional 0 €. Si las herramientas tipadas faltan, usar interfaz_chat.py con JSON por stdin en Debian autorizado. Si falla el canal, consultar [continuidad y alternativas](references/interpretacion-y-continuidad.md); no simular acceso ni eludir denegaciones. No exponer credenciales ni datos de otros expedientes.
 
 ## Biblioteca central: manuales y herramientas

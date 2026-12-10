@@ -16,9 +16,9 @@
 ## Tabla canónica de enrutamiento
 | Skill | Versión fuente local | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
-| `organizaciondeltrabajo` | 0.2.41 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.32 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
-| `bibliotecario-memoria` | 0.3.26 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
+| `organizaciondeltrabajo` | 0.2.42 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
+| `control-laboratorio` | 0.2.33 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `bibliotecario-memoria` | 0.3.27 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
 | `ingenieria-fiable` | 0.1.3 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `conectividad-local` | 0.1.4 | Transferencias y conexiones entre dispositivos (LocalSend, Taildrop, Tailscale) | `skills/conectividad-local/SKILL.md` | L0 + sondas LAN |
 | `acceso_webs` | 0.5.19 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
@@ -52,6 +52,10 @@ Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-
 | comprueba emparejamiento BrowserLearn | `acceso_webs` | `control-laboratorio` obligatorio; ingeniería si hay reparación de código |
 | entra en InfoJobs | `acceso_webs` | `control-laboratorio` + LAB-AUTH |
 | InfoJobs | `user/busqueda-de-empleo-personal` | `control-laboratorio` |
+| busca curro | `user/busqueda-de-empleo-personal` | `control-laboratorio` |
+| busca empleo | `user/busqueda-de-empleo-personal` | `control-laboratorio` |
+| recupera pendientes del proyecto | `bibliotecario-memoria` | `organizaciondeltrabajo` |
+| continua con los pendientes | `bibliotecario-memoria` | `organizaciondeltrabajo` |
 | consulta Educamos | `control-laboratorio` | LAB-AUTH y automatizaciones |
 | busca oferta en Amazon | `buscar-comparar-productos` | comprobación de vendedor y precio real |
 | busca ofertas o histórico de precios | `buscar-comparar-productos` | fichas y fuente histórica; organización si no trivial |

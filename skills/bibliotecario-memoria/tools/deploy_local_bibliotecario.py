@@ -15,6 +15,7 @@ import stat
 
 MAPPING={
  "recuperacion_capacidades.py":"recuperacion_capacidades.py",
+ "resguardo_manual_personal.py":"importar_manual_personal.py",
  "catalog_mcp_readonly.py":"catalog_mcp_readonly.py",
  "busqueda_fts5.py":"busqueda.py",
  "knowledge_status.py":"knowledge_status.py",
@@ -24,12 +25,17 @@ MAPPING={
 }
 
 def patch_interface(text):
-    if 'if action=="knowledge_transition":' in text:return text
+    if 'if action=="knowledge_transition":' in text:
+        old='return knowledge_status.pending(b.DB,req["work"],limit=req.get("limit",10))'
+        new='return knowledge_status.pending(b.DB,req["work"],limit=req.get("limit",10),review_offset=req.get("review_offset",0))'
+        if text.count(old)==1:return text.replace(old,new,1)
+        if text.count(new)==1:return text
+        raise ValueError("pending_interface_conflict")
     needle=' if action=="resume":'
     if text.count(needle)!=1:raise ValueError("interface_unknown_version")
     text=text.replace('import sys,json,uuid','import sys,json,uuid\nimport knowledge_status',1)
     return text.replace(needle,''' if action=="knowledge_pending":
-  return knowledge_status.pending(b.DB,req["work"],limit=req.get("limit",10))
+  return knowledge_status.pending(b.DB,req["work"],limit=req.get("limit",10),review_offset=req.get("review_offset",0))
  if action=="knowledge_transition":
   return knowledge_status.transition(b.DB,req["work"],req["source_revision"],req["source_ordinal"],
                                     req["status"],req["evidence_revision"],req["evidence_ordinal"],
@@ -97,6 +103,24 @@ def patch_catalog_interface(text):
     if text.count(needle)!=1:raise ValueError("interface_unknown_version")
     return text.replace(needle,block+needle,1)
 
+def patch_action_writer(text, kind):
+    """Integrate durable new actions in the two existing atomic writers."""
+    if kind=="direct":
+        needle='  db.execute("UPDATE jobs SET revision=?,updated=? WHERE id=?",(revision,now,work))'
+        line='  knowledge_status.declare_checkpoint_actions(db,operation_id)'
+    elif kind=="session":
+        needle='  db.execute("UPDATE jobs SET revision=?,updated=? WHERE id=?",(revision+1,b.now(),job))'
+        line='  knowledge_status.declare_checkpoint_actions(db,opid)'
+    else:raise ValueError("unknown_writer")
+    if text.count(needle)!=1:raise ValueError("writer_conflict")
+    if line in text:
+        if 'import knowledge_status' not in text:raise ValueError("writer_import_conflict")
+        return text
+    if "declare_checkpoint_actions" in text:raise ValueError("writer_conflict")
+    if text.count("import bibliotecario as b")!=1:raise ValueError("writer_import_conflict")
+    text=text.replace("import bibliotecario as b","import bibliotecario as b\nimport knowledge_status",1)
+    return text.replace(needle,line+"\n"+needle,1)
+
 def plan(source_dir,target_dir):
     source_dir=Path(source_dir);target_dir=Path(target_dir)
     if not target_dir.is_dir() or target_dir.is_symlink():
@@ -113,6 +137,15 @@ def plan(source_dir,target_dir):
         old=path.read_text()
         new=transform(old)
         if new!=old:changes[name]=new.encode()
+    # Existing deployments contain both writers; reject partial installations.
+    writers=(("registro_directo.py","direct"),("sesiones.py","session"))
+    present=[(name,kind) for name,kind in writers if (target_dir/name).exists()]
+    if present and len(present)!=len(writers):raise ValueError("partial_writers")
+    for name,kind in present:
+        path=target_dir/name
+        if not path.is_file() or path.is_symlink():raise ValueError("unsafe_writer")
+        old=path.read_text();new=patch_action_writer(old,kind)
+        if old!=new:changes[name]=new.encode()
     return changes
 
 def apply(source_dir,target_dir,backup_root):

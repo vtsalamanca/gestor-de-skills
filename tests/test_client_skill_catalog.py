@@ -35,6 +35,19 @@ class ClientSkillIndexTests(unittest.TestCase):
           {"uri":"skills://plugins/example-a/deploy","description":"Deploy projects"},
           {"uri":"skills://plugins/example-b/deploy","description":"Deploy other projects"}]
         self.snapshot(self.entries)
+    def test_natural_project_recovery_routes(self):
+        self.manual(self.main,"bibliotecario-memoria","Recupera expedientes y estado", "0.3.26")
+        self.manual(self.main,"buscar-comparar-productos","Busca productos", "0.1.0")
+        ref=self.main/"control-laboratorio/references/20-indice-operativo.md"
+        with ref.open("a") as f:
+            f.write("| busca curro | `user/busqueda-de-empleo-personal` | `control-laboratorio` |\n"
+                    "| recupera pendientes del proyecto | `bibliotecario-memoria` | `control-laboratorio` |\n")
+        self.snapshot(self.entries+[
+            {"uri":"skill://user/"+"b"*32+"/busqueda-de-empleo-personal/SKILL.md","description":"Ofertas y candidaturas"},
+            {"uri":"skills://plugins/example-a/project-kickoff","description":"Recupera pendientes del proyecto y busca curro; genera una plantilla"}])
+        with patch("pathlib.Path.home",return_value=self.home):
+            for query,want in [("busca curro","user/busqueda-de-empleo-personal"),("recupera pendientes del proyecto","bibliotecario-memoria")]:
+                self.assertEqual(adapter.search({"query":query,"kind":"manual","limit":1})["results"][0]["id"],want)
     def test_personal_skill_uri(self):
         uri = "skill://user/" + "a" * 32 + "/sample/SKILL.md"
         self.snapshot([{"uri": uri, "description": "Sample manual"}])

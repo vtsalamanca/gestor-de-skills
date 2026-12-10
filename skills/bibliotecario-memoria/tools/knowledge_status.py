@@ -70,10 +70,13 @@ def _at(conn, work, revision, ordinal, allowed):
 def _sha(item):
     return hashlib.sha256(json.dumps(item,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
-def pending(db_path, work, limit=10):
-    if not isinstance(limit,int) or not 1<=limit<=100:
+def pending(db_path, work, limit=10, review_offset=0):
+    if type(limit) is not int or not 1<=limit<=100:
         raise ValueError("invalid_limit")
+    if type(review_offset) is not int or review_offset<0:
+        raise ValueError("invalid_review_offset")
     with closing(_connect(db_path,True)) as c:
+        c.execute("BEGIN")
         jobs=c.execute("SELECT revision FROM jobs WHERE id=?",(work,)).fetchone()
         if jobs is None:
             return {"status":"not_found"}
@@ -84,6 +87,7 @@ def pending(db_path, work, limit=10):
                 c.execute("SELECT source_revision,source_ordinal,status,content_sha,evidence_revision,evidence_ordinal FROM knowledge_action_status WHERE job_id=?",(work,))}
         rows=c.execute("SELECT revision,content FROM checkpoints WHERE job_id=? ORDER BY revision DESC",(work,)).fetchall()
         result=[]
+        review=[]
         unreviewed=0
         for rev,body in rows:
             try: entries=json.loads(body)
@@ -99,6 +103,9 @@ def pending(db_path, work, limit=10):
                 # Only the latest checkpoint's unclassified actions are provisional.
                 state=mark[0] if mark else ("open" if rev==jobs[0] else "historical_unreviewed")
                 if state=="historical_unreviewed":
+                    if review_offset<=unreviewed<review_offset+limit:
+                        review.append({"revision":rev,"ordinal":ordinal,"text":item["text"],
+                                       "sha256":digest,"status":state})
                     unreviewed+=1
                 if state in ("open","blocked"):
                     result.append({"revision":rev,"ordinal":ordinal,"text":item["text"],"status":state,
@@ -107,7 +114,44 @@ def pending(db_path, work, limit=10):
         return {"work":work,"latest_revision":jobs[0],"open_count":sum(x["status"]=="open" for x in result),
                 "blocked_count":sum(x["status"]=="blocked" for x in result),
                 "historical_unreviewed_count":unreviewed,"pending_actions":result[:limit],
-                "truncated":len(result)>limit}
+                "truncated":len(result)>limit,
+                "review_required":bool(unreviewed),"review_actions":review,
+                "review_truncated":review_offset+len(review)<unreviewed,
+                "next_review_offset":review_offset+len(review) if review and review_offset+len(review)<unreviewed else None}
+
+def declare_checkpoint_actions(conn, checkpoint_id):
+    """Persist explicit new next_action entries within the existing checkpoint transaction.
+
+    The declaration itself is evidence of an open action, not evidence of execution.
+    Never backfill old checkpoints or commit independently of the caller.
+    """
+    if not conn.in_transaction:
+        raise ValueError("declaration_requires_checkpoint_transaction")
+    row=conn.execute("SELECT job_id,revision,content,at FROM checkpoints WHERE id=?",(checkpoint_id,)).fetchone()
+    if not row:
+        raise ValueError("checkpoint_not_found")
+    work,revision,raw,at=row
+    current=conn.execute("SELECT revision FROM jobs WHERE id=?",(work,)).fetchone()
+    if current is None or revision!=current[0]+1:
+        raise ValueError("declaration_requires_new_checkpoint")
+    try:entries=json.loads(raw)
+    except (TypeError,ValueError):return 0
+    if not isinstance(entries,list) or not all(isinstance(e,dict) and e.get("kind") in {"decision","verified_result","failure","next_action","constraint"} and isinstance(e.get("text"),str) for e in entries):
+        return 0
+    actions=[(i,e) for i,e in enumerate(entries) if e["kind"]=="next_action"]
+    if not actions:return 0
+    for sql in SCHEMA.strip().split(";"):
+        if sql.strip():conn.execute(sql)
+    for ordinal,item in actions:
+        content_sha=_sha(item)
+        request=[work,revision,ordinal,content_sha,"open",revision,ordinal]
+        fingerprint=hashlib.sha256(json.dumps(request).encode()).hexdigest()
+        op="declare:"+hashlib.sha256(json.dumps([checkpoint_id,work,revision,ordinal]).encode()).hexdigest()
+        conn.execute("INSERT INTO knowledge_action_status VALUES (?,?,?,?,?,?,?,?)",
+                     (work,revision,ordinal,content_sha,"open",revision,ordinal,at))
+        conn.execute("INSERT INTO knowledge_action_events VALUES (?,?,?,?,?,?,?,?,?,?)",
+                     (op,work,revision,ordinal,content_sha,"open",revision,ordinal,fingerprint,at))
+    return len(actions)
 
 def transition(db_path,work,source_revision,source_ordinal,status,evidence_revision,evidence_ordinal,operation_id):
     if status not in STATES:
@@ -116,6 +160,8 @@ def transition(db_path,work,source_revision,source_ordinal,status,evidence_revis
         raise ValueError("invalid_operation_id")
     if not isinstance(evidence_revision,int) or evidence_revision<source_revision:
         raise ValueError("evidence_must_follow_source")
+    if status=="superseded" and (evidence_revision,evidence_ordinal)==(source_revision,source_ordinal):
+        raise ValueError("self_supersession")
     with closing(_connect(db_path)) as c:
         # Additive migration, committed before the guarded state transition.
         for sql in SCHEMA.strip().split(";"):

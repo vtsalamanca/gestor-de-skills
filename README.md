@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.125
+# Gestor de Skills 0.4.126
+
+**Novedades 0.4.126:** revisión paginada de acciones históricas sin reabrirlas, paquetes de contexto que no confunden revisión pendiente con cierre, rutas naturales del índice operativo y autorización expresa de ejecutores tarificados.
 
 **Novedades 0.4.125:** el Bibliotecario referencia resguardos privados de exportaciones oficiales con verificación de integridad; separa acceso local autorizado de lectura y activación nativas. No contiene archivos personales.
 
