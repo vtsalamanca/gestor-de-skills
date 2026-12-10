@@ -20,6 +20,9 @@ class FirefoxGesturePreflightTests(unittest.TestCase):
     def test_keyboard(self):
         self.assertTrue(preflight([{"kind":"key","key":"Page_Down"}])["ok"])
         self.assertFalse(preflight([{"kind":"key","key":"ctrl+v"}])["ok"])
+    def test_new_tab_navigation(self):
+        self.assertEqual(preflight([dict(kind="key",key="ctrl+t")])["code"],"KEY_NOT_ALLOWED")
+        self.assertTrue(preflight([dict(kind="click",x=100,y=20,button=1),dict(kind="type",text="https://example.test/"),dict(kind="key",key="Return")],1366,611)["ok"])
     def test_coordinates(self):
         self.assertEqual(preflight([{"kind":"click","x":100,"y":1,"button":1}],100,100)["code"],"WINDOW_BOUNDS")
         self.assertTrue(preflight([{"kind":"click","x":99,"y":1,"button":1}],100,100)["ok"])

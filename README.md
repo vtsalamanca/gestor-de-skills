@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.131
+# Gestor de Skills 0.4.132
+
+**Novedades 0.4.132:** validacion previa de gestos Firefox y regresion de apertura de pestanas.
 
 **Novedades 0.4.131:** especialista configuracion-chatgpt para ajustes oficiales del cliente, plugins/MCP y onboarding LUP, sin duplicar permisos, fuentes ni servicios. Mejora de recuperación de autenticación de portales.
 
