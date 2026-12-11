@@ -1,13 +1,14 @@
 ---
 name: acceso_webs
 description: Acceso web autorizado, autenticación y sesiones, diagnóstico BrowserLearn/Firefox y extracción eficiente; diseño de conectores genéricos. Prioriza verificación de cobertura, bajo consumo y coste adicional cero.
-version: 0.5.21
+version: 0.5.22
 ---
 # acceso_webs — acceso, extracción y conectores eficientes
 
 **Firefox del laboratorio:** recuperar primero la [ruta homologada y su contrato](../control-laboratorio/references/25-recuperar-procedimiento.md). Distinguir el adaptador de lectura pública, el controlador de gestos y el controlador nativo alternativo. No usar una ruta distinta para eludir una denegación de seguridad.
 
 **Gestos Firefox:** consultar [contrato y escritura revisada](references/firefox-gestos-escritura.md) y validar con tools/firefox_gesture_preflight.py antes de invocar. Validar el lote exacto completo, no solo el texto. Ctrl+T no admitido en 8.13.2: usar el boton visible de nueva pestana con clic validado y geometria actual. Verificar captura posterior; nunca ampliar permisos para corregir un atajo.
+**Verificación de escritura:** no equiparar éxito del gesto con valor introducido. Comprobar campo, foco y lectura exacta; detener el lote si difiere. Aplicar la regla de cierre de campo de la referencia anterior y respetar cualquier bloqueo de seguridad.
 
 ## Decisión inicial: operativo frente a conceptual
 Emparejar, comprobar, diagnosticar o reparar BrowserLearn en Firefox es una operación del laboratorio: antes de consultar estado, leer **también** [control-laboratorio](../control-laboratorio/SKILL.md) por el lector de skills disponible. Esta dependencia es obligatoria incluso en solo lectura o planificación; si no se puede leer, informar de la limitación. Una pregunta sobre qué es Firefox o qué significa CAPTCHA no exige esta habilidad ni acceso al perfil.

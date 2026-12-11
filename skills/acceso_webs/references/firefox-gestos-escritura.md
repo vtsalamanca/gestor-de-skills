@@ -19,3 +19,8 @@ Candidato de ampliación: nueva acción tipada, diferenciada de type, con revisi
 En sesión real se verificó scroll con formato exacto y Page_Down; los formatos con coordenadas adicionales y las entradas incompatibles fueron rechazados. El preflight y sus tests son una mejora del software de planificación, no una ampliación de permisos del MCP.
 
 Prueba adicional: fixture local Firefox de cinco campos con texto largo Unicode y saltos de línea, comprobación exacta del valor enviado a loopback, éxito; no prueba de entrada MCP. Batería de acceso_webs: 93 tests OK.
+
+## Lectura posterior obligatoria (2026-12-11)
+
+Prueba Firefox aislada: cuatro gestos declarados correctos dejaron dos campos vacíos. El vaciado inmediato del portapapeles es hipótesis, no causa raíz demostrada. Una interfaz de accesibilidad también devolvió éxito sin efecto; otra prueba sintética verificó dos valores exactos sin portapapeles.
+Regla de cierre de campo: confirmar destino inequívoco, foco, permiso y lectura exacta; ante discrepancia detener el lote y reconciliar antes de repetir. No registrar valores privados. Un éxito sintético no acredita permisos ni funcionamiento en una cuenta real. Si la ejecución se bloquea por seguridad, detener esa operación sin cambiar de vía.

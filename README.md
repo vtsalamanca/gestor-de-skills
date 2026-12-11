@@ -1,6 +1,6 @@
-# Gestor de Skills 0.4.134
+# Gestor de Skills 0.4.135
 
-**Novedades 0.4.134:** diagnostico AT-SPI y contratos de gestos, con regresiones sinteticas.
+**Novedades 0.4.135:** verificación de escritura y pruebas de regresión de formularios.
 
 **Novedades 0.4.133:** revision explicita del cierre y continuidad de fases autorizadas, con pruebas de regresion.
 
