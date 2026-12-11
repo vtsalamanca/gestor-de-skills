@@ -24,3 +24,7 @@ Prueba adicional: fixture local Firefox de cinco campos con texto largo Unicode 
 
 Prueba Firefox aislada: cuatro gestos declarados correctos dejaron dos campos vacíos. El vaciado inmediato del portapapeles es hipótesis, no causa raíz demostrada. Una interfaz de accesibilidad también devolvió éxito sin efecto; otra prueba sintética verificó dos valores exactos sin portapapeles.
 Regla de cierre de campo: confirmar destino inequívoco, foco, permiso y lectura exacta; ante discrepancia detener el lote y reconciliar antes de repetir. No registrar valores privados. Un éxito sintético no acredita permisos ni funcionamiento en una cuenta real. Si la ejecución se bloquea por seguridad, detener esa operación sin cambiar de vía.
+
+## Plazo del ensayo local (2026-12-11)
+
+El fixture DOM local necesitó 10,466 s para recibir sus cinco campos. El límite anterior de 9 s generaba falsos fallos. Nuevo plazo de 25 s, con diagnóstico de arranque, envío, salida del navegador y discrepancia de datos. No modifica permisos ni valida la entrada MCP o formularios externos.

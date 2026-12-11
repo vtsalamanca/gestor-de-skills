@@ -1,6 +1,6 @@
-# Gestor de Skills 0.4.135
+# Gestor de Skills 0.4.136
 
-**Novedades 0.4.135:** verificación de escritura y pruebas de regresión de formularios.
+**Novedades 0.4.136:** plazo acotado y diagnóstico del ensayo local de formularios Firefox.
 
 **Novedades 0.4.133:** revision explicita del cierre y continuidad de fases autorizadas, con pruebas de regresion.
 

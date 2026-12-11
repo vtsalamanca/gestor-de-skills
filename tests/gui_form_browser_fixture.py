@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import time
 
+STARTUP_DEADLINE_SECONDS=25
+
 BODY="Información de prueba: ñ, € y ☀. \n\n"*100
 PAGE="""<!doctype html><meta charset="utf-8"><form method="post" enctype="multipart/form-data">
 <textarea name="body"></textarea><select name="category"><option value="service">Servicio</option></select>
@@ -27,6 +29,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         if self.path!="/":self.send_error(404);return
+        self.server.page_requested=True
         self.send_response(200)
         self.send_header("Content-Type","text/html; charset=utf-8")
         self.send_header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; form-action 'self'")
@@ -43,24 +46,31 @@ class Handler(http.server.BaseHTTPRequestHandler):
             observed[name]=(part.get_filename(),part.get_payload(decode=True))
         self.server.observed=observed
         self.send_response(200);self.end_headers();self.wfile.write(b"synthetic receipt")
+def classify(observed,expected,page_requested,exit_code):
+    if observed is not None:return "verified" if observed==expected else "readback_mismatch"
+    if exit_code is not None:return "browser_exited"
+    return "submission_timeout" if page_requested else "startup_timeout"
+
 def main():
     with tempfile.TemporaryDirectory(prefix="lab-form-fixture-") as tmp:
         with http.server.HTTPServer(("127.0.0.1",0),Handler) as server:
             server.timeout=.25
             server.observed=None
+            server.page_requested=False
             cmd=["firefox-esr","--headless","--no-remote","--profile",tmp,
                  "http://127.0.0.1:%s/"%server.server_port]
             p=subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             try:
-                end=time.monotonic()+9
+                start=time.monotonic();end=start+STARTUP_DEADLINE_SECONDS
                 while server.observed is None and time.monotonic()<end and p.poll() is None:
                     server.handle_request()
                 expected={"body":(None,BODY.replace("\n","\r\n").encode()),"category":(None,b"service"),
                           "date":(None,b"2026-12-04"),"check":(None,b"yes"),
                           "attachment":("fixture.txt",b"fixture")}
-                ok=server.observed==expected
+                status=classify(server.observed,expected,server.page_requested,p.poll());ok=status=="verified"
                 print(json.dumps({"local_browser_fixture":ok,"fields":len(server.observed or {}),
-                                  "external_submission":False,"mcp_input_test":False}))
+                                  "status":status,"elapsed_seconds":round(time.monotonic()-start,3),
+                                  "deadline_seconds":STARTUP_DEADLINE_SECONDS,"external_submission":False,"mcp_input_test":False}))
             finally:
                 if p.poll() is None:
                     p.terminate()
