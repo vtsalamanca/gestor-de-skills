@@ -31,6 +31,27 @@ def next_steps(phases,states):
  if any(s[k] in ("passed","running") and any(s[d]!="passed" for d in deps[k]) for k in deps):raise ValueError("active or passed phase with unmet dependency")
  ready=[k for k in deps if s[k]=="pending" and all(s[d]=="passed" for d in deps[k])]
  return {"ready":ready,"reconcile":[k for k in deps if s[k]=="unknown"],"blocked":[k for k in deps if s[k] in ("blocked","failed")],"running":[k for k in deps if s[k]=="running"],"waiting":[k for k in deps if s[k]=="pending" and k not in ready],"all_passed":all(v=="passed" for v in s.values())}
+def closure(phases,states,receipts,stops):
+ """Review a proposed end of turn using declared phase evidence, not model intent."""
+ plan=next_steps(phases,states)
+ ids={p["id"] for p in phases}
+ reasons={"user_action","permission","tool_unavailable","safety","external_dependency","execution_limit"}
+ if type(receipts) is not dict or type(stops) is not dict:raise ValueError("invalid closure evidence")
+ if any(k not in ids or not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v) for k,v in receipts.items()):raise ValueError("invalid receipt")
+ if any(k not in plan["blocked"] or v not in reasons for k,v in stops.items()):raise ValueError("invalid stop reason")
+ missing=sorted(k for k in ids if states.get(k) in ("passed","blocked","failed") and k not in receipts)
+ unexplained=sorted(k for k in plan["blocked"] if k not in stops)
+ if plan["reconcile"]:decision="reconcile"
+ elif plan["ready"]:decision="continue"
+ elif plan["running"]:decision="await_result"
+ elif missing or unexplained:decision="review_evidence"
+ elif plan["all_passed"]:decision="complete_for_review"
+ else:decision="blocked_for_review"
+ return {**plan,"decision":decision,"missing_receipts":missing,"unexplained_stops":unexplained,
+         "closure_candidate":decision in ("complete_for_review","blocked_for_review"),
+         "evidence_verified":False,"automatic_execution":False,
+         "limitation":"Declared plan and receipt hashes only; verify coverage, provenance and stop reasons. Cannot intercept or resume a chat."}
+
 def metrics(events):
  if not isinstance(events,list):raise ValueError("invalid events")
  seen={}; totals={}; unknown_cost=0; unknown_duration=0
@@ -131,15 +152,16 @@ def coverage(requirements,phases,links):
 
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
- ap.add_argument("action",choices=("next","metrics","retry","policy","parallel","validate","coverage"))
+ ap.add_argument("action",choices=("next","metrics","retry","policy","parallel","validate","coverage","closure"))
  ap.add_argument("--input",type=Path,required=True)
  a=ap.parse_args()
  try:
   if a.input.is_symlink() or not a.input.is_file() or a.input.stat().st_size>2_000_000:raise ValueError("invalid input")
   d=json.loads(a.input.read_text())
-  expected={"next":{"phases","states"},"metrics":{"events"},"retry":{"attempts","hypothesis","max_attempts"},"policy":{"action","policy"},"parallel":{"tasks","states","capacity"},"validate":{"phases"},"coverage":{"requirements","phases","links"}}
+  expected={"closure":{"phases","states","receipts","stops"},"next":{"phases","states"},"metrics":{"events"},"retry":{"attempts","hypothesis","max_attempts"},"policy":{"action","policy"},"parallel":{"tasks","states","capacity"},"validate":{"phases"},"coverage":{"requirements","phases","links"}}
   if not isinstance(d,dict) or set(d)!=expected[a.action]:raise ValueError("invalid request")
-  if a.action=="next":r=next_steps(**d)
+  if a.action=="closure":r=closure(**d)
+  elif a.action=="next":r=next_steps(**d)
   elif a.action=="metrics":r=metrics(**d)
   elif a.action=="retry":r={"state":decide(**d),"automatic_retry":False}
   elif a.action=="policy":

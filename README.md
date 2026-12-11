@@ -1,4 +1,6 @@
-# Gestor de Skills 0.4.132
+# Gestor de Skills 0.4.133
+
+**Novedades 0.4.133:** revision explicita del cierre y continuidad de fases autorizadas, con pruebas de regresion.
 
 **Novedades 0.4.132:** validacion previa de gestos Firefox y regresion de apertura de pestanas.
 

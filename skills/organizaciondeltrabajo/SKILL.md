@@ -1,7 +1,7 @@
 ---
 name: organizaciondeltrabajo
 description: Metodología general predeterminada de planificación y ejecución eficiente. Aplicar al iniciar, retomar, organizar o cambiar de fase de un trabajo no trivial: recuperar contexto y skills, elegir entorno de menor coste, agrupar pruebas, continuar hasta bloqueo real y verificar resultados. Presupuesto adicional cero.
-version: 0.2.44
+version: 0.2.45
 ---
 # &organizaciondeltrabajo — metodología general
 
@@ -32,7 +32,8 @@ Al retomar un proyecto, leer `brief` y el campo `pending_knowledge` si está des
 
 **Defecto que corrige:** indicar «continúa» en una skill no crea una ejecución autónoma ni garantiza que se registre un checkpoint. Ante una tarea autorizada de varias fases, el asistente debe ejecutar en el **mismo turno** todos los pasos independientes viables, sin cerrar tras un informe parcial, una primera prueba o un aviso de progreso. No solicitar confirmaciones rituales («sigue», «ya», «¿continúo?»), ni reiterar autorizaciones otorgadas. Los mensajes de progreso no sustituyen la ejecución.
 
-**Puerta de cierre comprobable:** antes de finalizar un trabajo no trivial, contrastar el objetivo inicial y sus criterios de aceptación con (a) fases ejecutadas y evidencia, (b) fases restantes con acceso/permisos disponibles, (c) bloqueos reales y alternativas, (d) estado del registro de hitos. Si queda una fase factible, realizarla ahora; ante bloqueo parcial, continuar con las demás. No declarar «terminado» si solo se diseñó, desarrolló, probó localmente o publicó una parte. Detenerse por límite de herramienta, seguridad, autorización indispensable o contexto de ejecución realmente agotado, documentando el mínimo paso restante. **Nunca prometer trabajo futuro en segundo plano** sin un mecanismo de automatización creado y comprobado.
+**Puerta de cierre comprobable (usar `closure` de `plan_operativo.py`):** antes de finalizar un trabajo no trivial, contrastar el objetivo inicial y sus criterios de aceptación con (a) fases ejecutadas y evidencia, (b) fases restantes con acceso/permisos disponibles, (c) bloqueos reales y alternativas, (d) estado del registro de hitos. Si queda una fase factible, realizarla ahora; ante bloqueo parcial, continuar con las demás. No declarar «terminado» si solo se diseñó, desarrolló, probó localmente o publicó una parte. Detenerse por límite de herramienta, seguridad, autorización indispensable o contexto de ejecución realmente agotado, documentando el mínimo paso restante. **Nunca prometer trabajo futuro en segundo plano** sin un mecanismo de automatización creado y comprobado.
+
 
 **Hitos persistentes:** identificar al comienzo el proyecto existente por título y recuperar su último estado. Tras una fase sustancial, una decisión o antes del cierre, aplicar el procedimiento de `bibliotecario-memoria`: registro idempotente por operación, revisión devuelta y **relectura**. Distinguir guardado confirmado de mensaje de intención. Si no hay herramienta real o el permiso de registro falta, escribir en la respuesta `REGISTRO_PENDIENTE` con la causa, no inventar una revisión; conservar un traspaso legible cuando exista destino permitido. No guardar saludos, pasos ínfimos ni datos sensibles.
 

@@ -63,4 +63,45 @@ class CoverageTests(unittest.TestCase):
                 [dict(requirement="delivery",criterion="receipt")]*2):
    with self.assertRaises(ValueError):po.coverage(self.requirements,self.phases,links)
 
+class ClosureTests(unittest.TestCase):
+ def setUp(self):
+  self.phases=[dict(id="inspect",depends_on=[]),dict(id="prepare",depends_on=["inspect"]),dict(id="unlock",depends_on=["prepare"]),dict(id="integrate",depends_on=["unlock"]),dict(id="independent",depends_on=[])]
+  self.sha="a"*64
+ def assess(self,states,stops=None,missing=()):
+  receipts={k:self.sha for k,v in states.items() if v in ("passed","failed","blocked") and k not in missing}
+  return po.closure(self.phases,states,receipts,stops or {})
+ def test_premature_end_after_inspection(self):
+  r=self.assess({"inspect":"passed"})
+  self.assertEqual(r["decision"],"continue")
+  self.assertIn("prepare",r["ready"])
+  self.assertFalse(r["closure_candidate"])
+ def test_blocker_does_not_stop_independent_work(self):
+  r=self.assess({"inspect":"passed","prepare":"passed","unlock":"blocked"},{"unlock":"user_action"})
+  self.assertEqual(r["decision"],"continue")
+  self.assertEqual(r["ready"],["independent"])
+ def test_real_blocker_after_independent_work(self):
+  r=self.assess({"inspect":"passed","prepare":"passed","unlock":"blocked","independent":"passed"},{"unlock":"user_action"})
+  self.assertEqual(r["decision"],"blocked_for_review")
+  self.assertEqual(r["waiting"],["integrate"])
+  self.assertFalse(r["all_passed"])
+ def test_missing_receipt_and_stop_reason(self):
+  states={"inspect":"passed","prepare":"passed","unlock":"blocked","independent":"passed"}
+  r=self.assess(states,missing=("inspect",))
+  self.assertEqual(r["decision"],"review_evidence")
+  self.assertEqual(r["missing_receipts"],["inspect"])
+  self.assertEqual(r["unexplained_stops"],["unlock"])
+ def test_unknown_prevents_closure(self):
+  self.assertEqual(self.assess({"inspect":"unknown"})["decision"],"reconcile")
+ def test_running_prevents_closure(self):
+  r=self.assess({"inspect":"passed","prepare":"running","independent":"passed"})
+  self.assertEqual(r["decision"],"await_result")
+ def test_complete_is_not_external_verification(self):
+  r=self.assess({p["id"]:"passed" for p in self.phases})
+  self.assertEqual(r["decision"],"complete_for_review")
+  self.assertFalse(r["evidence_verified"])
+  self.assertFalse(r["automatic_execution"])
+ def test_invalid_reason_or_hash_rejected(self):
+  with self.assertRaises(ValueError):self.assess({"inspect":"blocked"},{"inspect":"finished"})
+  with self.assertRaises(ValueError):po.closure(self.phases,{"inspect":"passed"},{"inspect":"invalid"},{})
+
 if __name__=="__main__":unittest.main()
