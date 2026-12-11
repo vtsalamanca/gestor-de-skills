@@ -17,9 +17,9 @@
 | Skill | Versión fuente local | Activación principal | Referencia | Situación de la prueba |
 |---|---:|---|---|---|
 | `organizaciondeltrabajo` | 0.2.45 | Planificar/retomar trabajo no trivial | `skills/organizaciondeltrabajo/SKILL.md` | L0 + escenarios |
-| `control-laboratorio` | 0.2.34 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
+| `control-laboratorio` | 0.2.35 | Debian/TPM2/Bibliotecario/servicios | `skills/control-laboratorio/SKILL.md y references/14-guia-rapida.md` | L0/L3; E2E total pendiente |
 | `bibliotecario-memoria` | 0.3.31 | Recuperar, registrar, releer | `skills/bibliotecario-memoria/SKILL.md` | L0/L3 recuperación probada |
-| `ingenieria-fiable` | 0.1.5 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
+| `ingenieria-fiable` | 0.1.6 | Reparación y pruebas de software | `skills/ingenieria-fiable/SKILL.md y references/actualizar-skills.md` | L0 + escenarios |
 | `conectividad-local` | 0.1.4 | Transferencias y conexiones entre dispositivos (LocalSend, Taildrop, Tailscale) | `skills/conectividad-local/SKILL.md` | L0 + sondas LAN |
 | `acceso_webs` | 0.5.21 | Web, sesiones, BrowserLearn | `skills/acceso_webs/SKILL.md` | L0 + escenarios |
 | `buscar-comparar-productos` | 0.3.23 | Productos, precios, historial público | `skills/buscar-comparar-productos/SKILL.md` | L0 + escenarios |
@@ -72,6 +72,7 @@ Abrir chats, enviar consultas, recuperar respuestas y contrastar L4-R: `control-
 | continúa el trabajo pendiente | `organizaciondeltrabajo` | `bibliotecario-memoria` → buscar/brief |
 | qué hemos aprendido sobre FTS5 | `bibliotecario-memoria` | proyecto + procedencia + actualidad |
 | Control Debian da error | `control-laboratorio` | Doctor + diagnóstico por capas |
+| resuelve los errores AT-SPI | `control-laboratorio` | `atspi-diagnostico.md` + `ingenieria-fiable` |
 | necesito una skill nueva | `descubrir-skills` | `auditar-skills`, luego `crear-skills` |
 | inventaría herramientas | `inventariar-skills` | autorización específica para escrituras |
 | audita estado instalado / versiones | `inventariar-skills` | integrar si verifica cliente; auditar solo si hay examen de riesgos |

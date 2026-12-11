@@ -1,7 +1,7 @@
 ---
 name: ingenieria-fiable
 description: Corrige funciones Python y otros programas del laboratorio, diagnostica fallos, diseña planes operativos con dependencias y criterios de aceptación, pruebas de regresión y verifica automatizaciones e integraciones. Prepara, prueba y verifica actualizaciones y publicación autorizada del complemento de habilidades. Presupuesto adicional cero.
-version: 0.1.5
+version: 0.1.6
 ---
 # Ingeniería fiable · metodología adaptada
 
@@ -28,6 +28,8 @@ Esta es una **adaptación propia** inspirada conceptualmente en el proyecto abie
 ## Control de cierre y aprendizaje revisable
 
 En trabajos con criterios verificables, usar [control-evidencias.md](references/control-evidencias.md) y `tools/control_evidencias.py` para validar recibos locales, no para afirmar automáticamente su veracidad. Las incidencias revisadas pueden generar propuestas de aprendizaje acotadas; nunca promocionarlas por frecuencia sin comprobar independencia, contradicciones, alcance y autorización. No registrar secretos ni trazas completas.
+
+Regresiones de control gráfico: [AT-SPI y contratos de gestos](references/atspi-regresion.md).
 
 ## Planificación y reintentos controlados
 

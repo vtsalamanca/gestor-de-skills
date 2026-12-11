@@ -1,7 +1,7 @@
 ---
 name: control-laboratorio
 description: Coordina el laboratorio con Control Debian, diagnóstico MCP y salud de conexión del host, automatizaciones y recuperación de procedimientos (Educamos (EducamosCLM), InfoJobs, Buscar Curro, ATE), incluso sin abrir sesión. BrowserLearn, Firefox, LAB-AUTH, GitHub, publicación de skills y agentes Goose/Igor. Contrasta Bibliotecario y especialistas. Apertura de chats ChatGPT, CDC: encargos/respuestas, recuperación verificada.
-version: 0.2.34
+version: 0.2.35
 ---
 
 # Control del laboratorio — entrada principal
@@ -61,7 +61,7 @@ Consultar primero el procedimiento consolidado del [índice operativo](reference
 Consultar [capacidades y enrutamiento detallado](references/15-herramientas-y-capacidades.md) antes de elegir ejecutor.
 - Control Debian: preferir operación tipada autorizada, recoger tickets [02](references/02-control-debian.md); Bibliotecario: expediente exacto, lectura posterior [03](references/03-bibliotecario.md).
 - Autenticación: comprobar sesión, LAB-AUTH, puente TPM2 y colección correcta antes de pedir desbloqueo; [04](references/04-lab-auth.md). BrowserLearn solo para recorridos consentidos [16](references/16-procedimientos-especializados.md).
-- Automatizaciones: no repetir colector por fallo de entrega [05](references/05-automatizaciones.md); GUI y mantenimiento [06](references/06-escritorio-y-mantenimiento.md); Igor, Goose, Ollama y CDC [07](references/07-agentes-y-cdc.md).
+- Automatizaciones: no repetir colector por fallo de entrega [05](references/05-automatizaciones.md); GUI y mantenimiento [06](references/06-escritorio-y-mantenimiento.md); [AT-SPI](references/atspi-diagnostico.md); Igor, Goose, Ollama y CDC [07](references/07-agentes-y-cdc.md).
 - Código, publicación y recuperación: [08](references/08-git-y-skills.md), [09](references/09-rutas-y-fuentes.md), [12](references/12-recuperacion.md).
 - Incidencias y permisos [10](references/10-incidencias-y-seguridad.md); Doctor, Supervisor y reconciliación [18](references/18-fiabilidad-y-recuperacion.md); agentes y gasto [19](references/19-controles-agentes.md).
 
